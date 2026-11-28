@@ -21,21 +21,40 @@ release publication still need the documented human process; see the
 accTitle: A platform change moves from contribution through evidence and release
 accDescr: CI checks the commit and produces evidence for human review before a versioned release reaches a consumer repository.
 
-flowchart TD
-  author((Contributor))
-  source[(Git source)]
-  checks([CI checks])
-  evidence[(Results for commit SHA)]
-  reviewer((Human reviewer))
-  release[(Authorized versioned release)]
-  consumer((Consumer repo))
+flowchart LR
+  subgraph scope["1. Scope the change"]
+    direction TB
+    author((Contributor))
+    assignment[Task and allowed paths]
+    author -->|task + baseline SHA| assignment
+  end
 
-  author -->|code, policy, docs| source
-  source -->|commit SHA and lockfile| checks
-  checks -->|test, docs, security results| evidence
-  evidence -->|review evidence for same SHA| reviewer
-  reviewer -->|approval and release authorization| release
-  release -->|package, docs, policies| consumer
+  subgraph work["2. Prepare a candidate"]
+    direction TB
+    candidate([Agent on feature branch])
+    commit[(Candidate commit SHA)]
+    candidate -->|scoped diff| commit
+  end
+
+  subgraph verify["3. Build evidence"]
+    direction TB
+    checks([CI checks])
+    evidence[(Results for same SHA)]
+    checks -->|status + logs| evidence
+  end
+
+  subgraph release["4. Approve and deliver"]
+    direction TB
+    reviewer((Independent reviewer))
+    version[(Authorized release)]
+    consumer((Consumer repo))
+    reviewer -->|approval + authorization| version
+    version -->|package + docs| consumer
+  end
+
+  scope -->|approved paths| work
+  work -->|candidate SHA| verify
+  verify -->|diff + results| release
 ```
 
 The SHA ties code, checks, and review together. A green CI run shows that the
@@ -55,20 +74,35 @@ improvement; a later release can then carry that improvement back to consumers.
 accTitle: A project team applies platform patterns and feeds gaps back
 accDescr: A project selects profiles, runs matching checks, reviews results, and reports gaps for future platform improvements.
 
-flowchart TD
-  team((Project team))
-  repo[(Source and project manifest)]
-  checks([Profile checks])
-  results[(Test, security, docs results)]
-  feedback[(Gaps and improvement requests)]
-  release[(Platform release)]
+flowchart LR
+  subgraph choose["1. Choose controls"]
+    direction TB
+    team((Project team))
+    manifest[Selected profiles]
+    team -->|project needs| manifest
+  end
 
-  team -->|code and selected profiles| repo
-  repo -->|source and configuration| checks
-  checks -->|findings and passing evidence| results
-  results -->|reviewed gaps| feedback
-  feedback -->|regression and policy updates| release
-  release -->|updated contracts and guidance| repo
+  subgraph apply["2. Apply in the project"]
+    direction TB
+    repo[(Project repository)]
+    checks([Selected CI checks])
+    evidence[(Results for commit SHA)]
+    repo -->|source + manifest| checks
+    checks -->|findings + evidence| evidence
+  end
+
+  subgraph improve["3. Feed improvements back"]
+    direction TB
+    gaps[Reviewed gaps]
+    platform[(Platform guidance + contracts)]
+    team2((Project team))
+    gaps -->|proposed regression| platform
+    platform -->|versioned update| team2
+  end
+
+  choose -->|adopted profiles| apply
+  apply -->|manual feedback today| improve
+  improve -->|updated guidance| choose
 ```
 
 The feedback loop is a required design direction. Consumers currently need to

@@ -5,8 +5,8 @@ from pathlib import Path
 
 site = Path("docs/_build/html")
 index = (site / "index.html").read_text(encoding="utf-8")
-flows = (site / "architecture/data-flows.html").read_text(encoding="utf-8")
 diagram_css = (site / "_static/diagrams.css").read_text(encoding="utf-8")
+mermaid_config = Path("docs/conf.py").read_text(encoding="utf-8")
 
 required_index_content = (
     "Python package of validated governance contracts",
@@ -30,9 +30,22 @@ for page, expected_count in diagram_pages.items():
     if rendered.count('<pre data-zoom-id="') != expected_count:
         sys.exit(f"Expected {expected_count} zoom-enabled diagrams in {page}")
 
-required_styles = ("overflow-x: auto", "min-width: 36rem", "height: auto !important")
+diagram_sources = {
+    "docs/architecture/data-flows.md": 7,
+    "docs/architecture/agent-boundaries.md": 4,
+    "docs/architecture/ci-and-toolchain.md": 3,
+}
+for page, expected_count in diagram_sources.items():
+    source = Path(page).read_text(encoding="utf-8")
+    if source.count("subgraph ") != expected_count:
+        sys.exit(f"Expected {expected_count} Mermaid subgraphs in {page}")
+
+required_styles = ("overflow-x: auto", "min-width: 40rem", "height: auto !important")
 missing_styles = [style for style in required_styles if style not in diagram_css]
 if missing_styles:
     sys.exit(f"Responsive Mermaid styles are missing: {missing_styles}")
+
+if '"htmlLabels": False' not in mermaid_config or '"fontSize"' in mermaid_config:
+    sys.exit("Mermaid must use measured SVG text labels at the default font size")
 
 print("Documentation entry points and responsive diagrams are present.")

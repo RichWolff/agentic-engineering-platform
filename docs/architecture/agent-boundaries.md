@@ -14,21 +14,41 @@ evaluate.
 accTitle: Agent change path from assignment to independently reviewed merge
 accDescr: A human records owner, baseline, allowed paths, and acceptance criteria; the agent proposes a scoped change; CI checks its commit; an independent human reviews before integration.
 
-flowchart TD
-  request((Task request))
-  assignment[(Owner, baseline SHA, allowed paths, acceptance criteria)]
-  agent([Agent works in feature branch and worktree])
-  diff[(Candidate diff and commit SHA)]
-  ci([CI quality, tests, docs, security, package])
-  reviewer((Independent human reviewer))
-  main[(Main branch)]
+flowchart LR
+  subgraph authority["1. Set the authority"]
+    direction TB
+    request((Task request))
+    assignment[(Owner + baseline SHA + paths)]
+    request -->|expected outcome| assignment
+  end
 
-  request -->|task and expected outcome| assignment
-  assignment -->|approved scope and baseline| agent
-  agent -->|changes only within assigned paths| diff
-  diff -->|same immutable SHA| ci
-  ci -->|check results for SHA| reviewer
-  reviewer -->|independent approval| main
+  subgraph change["2. Make a scoped change"]
+    direction TB
+    agent([Agent in feature worktree])
+    diff[(Candidate diff + SHA)]
+    agent -->|proposed edits| diff
+  end
+
+  subgraph check["3. Check scope and quality"]
+    direction TB
+    scope{Within assigned paths?}
+    update[Stop and update assignment]
+    ci([CI checks exact SHA])
+    diff -->|compare paths| scope
+    scope -->|no| update
+    scope -->|yes| ci
+  end
+
+  subgraph decide["4. Review and integrate"]
+    direction TB
+    reviewer((Independent reviewer))
+    main[(Main branch)]
+    reviewer -->|approval| main
+  end
+
+  authority -->|approved scope| change
+  change -->|candidate diff| check
+  check -->|results + changed paths| decide
 ```
 
 The policy limits an agent's **authorized change**, not its operating-system

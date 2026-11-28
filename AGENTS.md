@@ -44,4 +44,13 @@ not configured by this checkout; see `docs/governance/bootstrap.md`.
   trust, persistence, workflow, or release boundaries. Label arrows with the
   data or event being passed, explain the diagram in nearby prose, and keep one
   diagram focused on one flow.
+- Group separable phases with Mermaid `subgraph`s. Keep node and arrow labels
+  short; use subgraph-to-subgraph edges for phase transitions so each group's
+  internal layout stays clear. Do not increase global label font sizes to make
+  a graph look larger.
+- A successful Sphinx build is not a visual review. After changing a diagram,
+  inspect its rendered HTML in a browser at desktop and narrow viewport sizes.
+  Confirm every word is visible, nodes and arrows do not overlap, and narrow
+  pages scroll the diagram instead of shrinking it. Revise the graph until it
+  passes; report visual verification only when you have inspected the page.
 - Preserve backward compatibility or document a migration and rollback plan.

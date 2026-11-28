@@ -51,11 +51,22 @@ fences render on GitHub and in the Sphinx HTML build. CI uses strict Sphinx
 warnings so broken documentation references fail validation.
 
 For browser readability, use the shared responsive Sphinx styling: keep one
-flow per diagram, use concise labels, and let the SVG keep its natural aspect
-ratio at the page's full content width. Enable the diagram zoom or fullscreen
-control for detail. On narrow screens, allow horizontal scrolling instead of
-shrinking labels until they are unreadable. Review the built HTML page at normal
-browser width and at a narrow viewport whenever a diagram changes.
+flow per diagram and use Mermaid `subgraph`s to group phases that have separate
+logic. Keep node and arrow labels short. Link phase groups to each other rather
+than linking their internal nodes across groups; Mermaid may ignore a subgraph's
+internal direction when its nodes connect outside that group. See the Mermaid
+[subgraph direction guidance](https://mermaid.js.org/syntax/flowchart.html#direction-in-subgraphs).
+
+Use the shared responsive Sphinx styling and let the SVG keep its natural aspect
+ratio at the page's full content width. Keep Mermaid's measured label size;
+increasing global font sizes can make text exceed the node shape. Enable zoom
+or fullscreen for detail. On narrow screens, allow horizontal scrolling instead
+of shrinking labels. After editing, build the docs and inspect the rendered page
+in a browser at desktop and narrow viewport sizes. Confirm every word is visible,
+nodes and arrows do not overlap, and the graph remains usable without relying on
+zoom. CI checks diagram structure and styling but cannot detect visual
+clipping. A successful Sphinx build alone is not a visual check; the agent must
+inspect the browser rendering and report that check before handoff.
 
 The CI documentation check also protects the home page's project summary and
 direct consumer links, plus the responsive styles and zoom controls for the

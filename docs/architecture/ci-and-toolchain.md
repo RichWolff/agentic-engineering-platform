@@ -14,29 +14,35 @@ replace an independent reviewer or automatically configure branch protection.
 accTitle: One candidate SHA flows through five checks and an aggregate gate
 accDescr: The same pull request commit is checked by quality, tests, security, docs, and package jobs; the aggregate gate passes only if every job succeeds, after which a reviewer decides whether to integrate it.
 
-flowchart TD
-  sha[(Pull request commit SHA)]
-  quality([Ruff, Black, mypy])
-  tests([pytest and coverage])
-  security([Gitleaks and pip-audit])
-  docs([Strict Sphinx and docs-site check])
-  package([Build wheel and source archive; import wheel])
-  gate{All five jobs pass?}
-  review((Independent human review))
-  integrate[(Merge to main)]
+flowchart TB
+  subgraph candidate["1. Candidate"]
+    sha[(Pull request commit SHA)]
+  end
 
-  sha -->|same source revision| quality
-  sha -->|same source revision| tests
-  sha -->|same source revision| security
-  sha -->|same source revision| docs
-  sha -->|same source revision| package
-  quality -->|result| gate
-  tests -->|result| gate
-  security -->|result| gate
-  docs -->|result| gate
-  package -->|result| gate
-  gate -->|green quality-gate| review
-  review -->|approval and repository rules| integrate
+  subgraph checks["2. Parallel CI jobs"]
+    direction TB
+    quality([Quality])
+    tests([Tests])
+    security([Security])
+    docs([Docs])
+    package([Package])
+    gate{All five jobs pass?}
+    quality -->|result| gate
+    tests -->|result| gate
+    security -->|result| gate
+    docs -->|result| gate
+    package -->|result| gate
+  end
+
+  subgraph decision["3. Gate and decision"]
+    direction TB
+    review((Independent human review))
+    integrate[(Merge to main)]
+    review -->|approval + repository rules| integrate
+  end
+
+  candidate -->|same source revision| checks
+  checks -->|green quality-gate| decision
 ```
 
 These jobs are defined in `.github/workflows/ci.yml`. Pull requests and pushes

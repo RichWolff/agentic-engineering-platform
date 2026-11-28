@@ -21,12 +21,11 @@ extensions = [
 myst_fence_as_directive = ["mermaid"]
 mermaid_config = {
     "theme": "neutral",
-    "themeVariables": {"fontSize": "24px", "fontFamily": "Arial, sans-serif"},
+    "htmlLabels": False,
     "flowchart": {
         "useMaxWidth": True,
-        "nodeSpacing": 72,
-        "rankSpacing": 84,
-        "htmlLabels": True,
+        "nodeSpacing": 48,
+        "rankSpacing": 56,
     },
 }
 mermaid_width = "100%"
