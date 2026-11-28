@@ -1,0 +1,30 @@
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+project = "Agentic Engineering Platform"
+copyright = "2026, Agentic Engineering Platform contributors"
+author = "Agentic Engineering Platform contributors"
+extensions = [
+    "myst_parser",
+    "sphinx.ext.autodoc",
+    "sphinx.ext.autosummary",
+    "sphinx.ext.napoleon",
+    "sphinx.ext.intersphinx",
+    "sphinx.ext.doctest",
+]
+autosummary_generate = True
+nitpicky = True
+exclude_patterns = ["_build"]
+html_theme = " alabaster".strip()
+intersphinx_mapping = {}
+if os.environ.get("SPHINX_INTERSPHINX"):
+    intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}
+autodoc_typehints = "none"
+autodoc_default_options = {"exclude-members": "model_config,model_fields"}
+if os.environ.get("SPHINX_STRICT"):
+    keep_warnings = True

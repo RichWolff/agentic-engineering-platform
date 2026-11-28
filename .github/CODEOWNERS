@@ -1,0 +1,7 @@
+# Replace the placeholder with the authorized governance maintainers.
+/.engineering/ @repository-admins
+/AGENTS.md @repository-admins
+/docs/governance/ @repository-admins
+/.github/ @repository-admins
+/pyproject.toml @repository-admins
+/uv.lock @repository-admins

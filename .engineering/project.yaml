@@ -1,0 +1,23 @@
+schema_version: 1
+project:
+  name: agentic-engineering-platform
+  role: consumer-zero
+  version: 0.0.0
+  python: ">=3.11"
+profiles:
+  required:
+    - git-core
+    - python-core
+    - python-library
+    - docs
+    - security-enhanced
+  conditional:
+    pydantic-ai: when-platform-agents-exist
+    performance: when-performance-sensitive-capabilities-exist
+policies:
+  integration_contracts: pydantic
+  llm_agent_framework: pydantic-ai
+  docs_build: sphinx-strict
+  self_governance: mandatory
+  self_approval: prohibited
+  candidate_as_trusted_governance: prohibited

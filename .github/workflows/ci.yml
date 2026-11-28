@@ -1,0 +1,77 @@
+name: platform-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv python install 3.11
+      - run: uv sync --locked --all-groups
+      - run: uv run ruff check .
+      - run: uv run black --check .
+      - run: uv run mypy src
+  platform-unit-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.11
+      - run: uv sync --locked --all-groups
+      - run: uv run pytest --cov=agentic_engineering_platform --cov-report=term-missing --cov-fail-under=80
+  platform-docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.11
+      - run: uv sync --locked --all-groups
+      - run: SPHINX_STRICT=1 SPHINX_INTERSPHINX=1 uv run sphinx-build -W -b html docs docs/_build/html
+  platform-security:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.11
+      - run: uv sync --locked --all-groups
+      - run: uv run pip-audit
+  platform-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install 3.11
+      - run: uv sync --locked --all-groups
+      - run: uv build
+      - run: uv run --with dist/*.whl python -c 'import agentic_engineering_platform'
+  quality-gate:
+    if: always()
+    needs: [python-quality, platform-unit-tests, platform-docs, platform-security, platform-package]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all applicable checks
+        env:
+          QUALITY: ${{ needs.python-quality.result }}
+          UNIT_TESTS: ${{ needs.platform-unit-tests.result }}
+          DOCS: ${{ needs.platform-docs.result }}
+          SECURITY: ${{ needs.platform-security.result }}
+          PACKAGE: ${{ needs.platform-package.result }}
+        run: test "$QUALITY $UNIT_TESTS $DOCS $SECURITY $PACKAGE" = "success success success success success"
