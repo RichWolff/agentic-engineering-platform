@@ -12,6 +12,16 @@ This repository is building that path for agent-assisted software projects.
 It is also the platform's first consumer: its own code, policies, and releases
 follow the standards it distributes.
 
+The platform is a Python package of validated governance contracts plus
+reusable policies and engineering patterns. Add it to a project, select the
+practices that fit, and wire those checks into that project's CI. The package
+does not yet install profiles or enforce the manifest automatically.
+
+**New here?** Follow the `project integration guide
+<getting-started/using-the-platform.html>`_ for installation, a starter
+manifest, CI checks, and contract examples. Browse the `engineering patterns
+<architecture/patterns.html>`_ for reusable ways to apply it.
+
 Start with the story of a change, then follow the links to the details:
 
 .. toctree::

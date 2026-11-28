@@ -50,6 +50,17 @@ This repository uses MyST and Sphinx's Mermaid extension. Standard Mermaid
 fences render on GitHub and in the Sphinx HTML build. CI uses strict Sphinx
 warnings so broken documentation references fail validation.
 
+For browser readability, use the shared responsive Sphinx styling: keep one
+flow per diagram, use concise labels, and let the SVG keep its natural aspect
+ratio at the page's full content width. Enable the diagram zoom or fullscreen
+control for detail. On narrow screens, allow horizontal scrolling instead of
+shrinking labels until they are unreadable. Review the built HTML page at normal
+browser width and at a narrow viewport whenever a diagram changes.
+
+The CI documentation check also protects the home page's project summary and
+direct consumer links, plus the responsive styles and zoom controls for the
+platform's diagrams. Update those checks when the site structure changes.
+
 ## Consumer repository checklist
 
 For each consumer project:

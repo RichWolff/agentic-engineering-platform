@@ -1,0 +1,31 @@
+/* Keep Mermaid diagrams large enough to read in both desktop and mobile pages. */
+.mermaid-container {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.mermaid-container > pre.mermaid {
+  box-sizing: border-box;
+  height: auto !important;
+  min-height: 0;
+  min-width: 36rem;
+  width: 100%;
+}
+
+.mermaid-container > pre.mermaid > svg {
+  display: block;
+  height: auto !important;
+  margin-inline: auto;
+  max-height: none !important;
+  max-width: none !important;
+  min-width: 36rem;
+  width: 100% !important;
+}
+
+@media (max-width: 40rem) {
+  .mermaid-container > pre.mermaid,
+  .mermaid-container > pre.mermaid > svg {
+    min-width: 36rem;
+  }
+}

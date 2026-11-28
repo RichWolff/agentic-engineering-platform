@@ -16,6 +16,9 @@ and bootstrap exceptions for their current status.
 ```{mermaid}
 :zoom:
 
+accTitle: A platform change moves from contribution through evidence and release
+accDescr: CI checks the commit and produces evidence for human review before a versioned release reaches a consumer repository.
+
 flowchart TD
   author((Contributor))
   source[(Git source)]
@@ -46,6 +49,9 @@ improvement; a later release can then carry that improvement back to consumers.
 
 ```{mermaid}
 :zoom:
+
+accTitle: A project team applies platform patterns and feeds gaps back
+accDescr: A project selects profiles, runs matching checks, reviews results, and reports gaps for future platform improvements.
 
 flowchart TD
   team((Project team))

@@ -23,14 +23,16 @@ mermaid_config = {
     "theme": "neutral",
     "themeVariables": {"fontSize": "24px", "fontFamily": "Arial, sans-serif"},
     "flowchart": {
-        "useMaxWidth": False,
+        "useMaxWidth": True,
         "nodeSpacing": 72,
         "rankSpacing": 84,
         "htmlLabels": True,
     },
 }
 mermaid_width = "100%"
-mermaid_height = "680px"
+mermaid_height = "auto"
+html_static_path = ["_static"]
+html_css_files = ["diagrams.css"]
 autosummary_generate = True
 nitpicky = True
 exclude_patterns = ["_build"]
