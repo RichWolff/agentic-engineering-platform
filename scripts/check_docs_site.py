@@ -9,12 +9,13 @@ diagram_css = (site / "_static/diagrams.css").read_text(encoding="utf-8")
 mermaid_config = Path("docs/conf.py").read_text(encoding="utf-8")
 
 required_index_content = (
-    "Python package of validated governance contracts",
+    "A Python governance-contract library",
     "getting-started/using-the-platform.html",
+    "getting-started/developing-the-platform.html",
     "architecture/patterns.html",
     "architecture/agent-boundaries.html",
     "architecture/ci-and-toolchain.html",
-    "New here?",
+    "does not run or sandbox agents",
 )
 missing = [text for text in required_index_content if text not in index]
 if missing:
@@ -39,6 +40,13 @@ for page, expected_count in diagram_sources.items():
     source = Path(page).read_text(encoding="utf-8")
     if source.count("subgraph ") != expected_count:
         sys.exit(f"Expected {expected_count} Mermaid subgraphs in {page}")
+    for block in source.split("```{mermaid}")[1:]:
+        code = block.split("```", maxsplit=1)[0]
+        diagram_start = code.find("flowchart ")
+        title = code.find("accTitle:")
+        description = code.find("accDescr:")
+        if not diagram_start < title < description:
+            sys.exit(f"Mermaid accessibility metadata must follow its type in {page}")
 
 required_styles = ("overflow-x: auto", "min-width: 40rem", "height: auto !important")
 missing_styles = [style for style in required_styles if style not in diagram_css]

@@ -14,8 +14,31 @@ Add the released package to a `uv` project and keep the dependency pinned in
 uv add "agentic-engineering-platform @ git+https://github.com/RichWolff/agentic-engineering-platform.git@v0.0.1"
 ```
 
-Add a manifest that matches the project. This example is for a Python library
-with docs and no LLM agent:
+This installs the governance models and their Python dependencies. It does
+not install an agent, apply repository rules, or add CI jobs. Try a small
+validated record:
+
+```python
+from agentic_engineering_platform.governance import CheckResult
+
+result = CheckResult(
+    name="tests",
+    result="passed",
+    evidence="https://github.com/acme/catalog-api/actions/runs/123",
+)
+print(result.model_dump())
+```
+
+The model accepts only `passed`, `failed`, `not_run`, or `not_applicable` and
+requires evidence. It validates a result supplied by your CI; it does not run
+the tests or fetch the workflow URL.
+
+### Record the practices you intend to use
+
+This manifest is a policy record for maintainers and reviewers. The package
+does not parse it, resolve profile names, or enforce the selected practices.
+Wire the relevant tools into your repo's CI yourself. This example is for a
+Python library with docs and no LLM agent:
 
 ```yaml
 schema_version: 1
@@ -37,16 +60,19 @@ policies:
   data_flow_diagrams: required-at-component-and-data-boundaries
 ```
 
-The manifest records the project's policy choices. The current package does
-not yet install profiles or enforce the manifest automatically, so wire the
-selected tools into this repository's CI and review process.
+The manifest records the project's policy choices. Remove profiles that do
+not match your stack; do not add `pydantic-ai` unless your project actually
+has an LLM agent.
 
 ## Add checks to CI
 
-Run the same checks locally and in CI. A minimal job can use:
+Run the same checks locally and in CI. These commands assume your project has
+already declared the corresponding development tools in `pyproject.toml` and
+lockfile. The platform package does not install Ruff, pytest, Sphinx, or the
+security tools for your project.
 
 ```sh
-uv sync --locked --all-groups --extra docs
+uv sync --locked --all-groups
 uv run ruff check .
 uv run black --check .
 uv run mypy src

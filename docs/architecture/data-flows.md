@@ -1,52 +1,51 @@
-# From a code change to evidence another team can use
+# Repository architecture: from change to consumer
 
-The platform's goal is to make an engineering change reviewable from its
-commit through its release. A developer contributes code, policy, and docs.
-CI checks that exact source. A reviewer can see the results before deciding
-whether to approve it. A release carries the package, documentation, and
-evidence that consumers need.
+This page maps the repository's intended change path for contributors. Start at
+the [developer setup guide](../getting-started/developing-the-platform.md) to
+clone the repo and run its checks. The diagrams show how a candidate moves
+through assigned scope, CI evidence, independent review, and eventual consumer
+use. They describe the process; several steps are manual today.
 
-## How a platform change earns trust
+## Change path and release boundary
 
-This is the intended end-to-end flow. CI checks, strict docs, and the package
-build run today. The current workflow does not publish a package or GitHub
-release automatically. Scope assignments, independent approval records, and
-release publication still need the documented human process; see the
-[agent boundary](agent-boundaries.md) and
-[CI and toolchain](ci-and-toolchain.md) pages for current enforcement.
+CI checks, strict docs, and the package build run today. The current workflow
+does not publish a package or GitHub release automatically. Scope assignments,
+independent approval, and release publication still need the documented human
+process; see [agent boundaries](agent-boundaries.md) and
+[CI and toolchain](ci-and-toolchain.md) for what is checked and what is manual.
 
 ```{mermaid}
 :zoom:
 
+flowchart TB
 accTitle: A platform change moves from contribution through evidence and release
 accDescr: CI checks the commit and produces evidence for human review before a versioned release reaches a consumer repository.
 
-flowchart LR
   subgraph scope["1. Scope the change"]
-    direction TB
+    direction LR
     author((Contributor))
     assignment[Task and allowed paths]
     author -->|task + baseline SHA| assignment
   end
 
   subgraph work["2. Prepare a candidate"]
-    direction TB
+    direction LR
     candidate([Agent on feature branch])
     commit[(Candidate commit SHA)]
     candidate -->|scoped diff| commit
   end
 
   subgraph verify["3. Build evidence"]
-    direction TB
+    direction LR
     checks([CI checks])
     evidence[(Results for same SHA)]
     checks -->|status + logs| evidence
   end
 
   subgraph release["4. Approve and deliver"]
-    direction TB
+    direction LR
     reviewer((Independent reviewer))
-    version[(Authorized release)]
+    version[(Manually authorized release)]
     consumer((Consumer repo))
     reviewer -->|approval + authorization| version
     version -->|package + docs| consumer
@@ -61,29 +60,29 @@ The SHA ties code, checks, and review together. A green CI run shows that the
 configured checks passed; it does not replace human approval or prove that
 capabilities not yet implemented were exercised.
 
-## How a consumer project uses the platform
+## Consumer feedback path
 
-A consuming team chooses relevant profiles in its project manifest and applies
-the matching tools in its own repository. Checks return results to the team.
-Repeated gaps become a platform issue, regression test, or documented
-improvement; a later release can then carry that improvement back to consumers.
+A consumer records the practices it wants, wires relevant tools into its own
+CI, and reviews results for its commit. Repeated gaps become a platform issue,
+regression test, or documented improvement. Updated guidance can then return
+to consumers in a later authorized release.
 
 ```{mermaid}
 :zoom:
 
+flowchart TB
 accTitle: A project team applies platform patterns and feeds gaps back
 accDescr: A project selects profiles, runs matching checks, reviews results, and reports gaps for future platform improvements.
 
-flowchart LR
   subgraph choose["1. Choose controls"]
-    direction TB
+    direction LR
     team((Project team))
     manifest[Selected profiles]
     team -->|project needs| manifest
   end
 
   subgraph apply["2. Apply in the project"]
-    direction TB
+    direction LR
     repo[(Project repository)]
     checks([Selected CI checks])
     evidence[(Results for commit SHA)]
@@ -92,7 +91,7 @@ flowchart LR
   end
 
   subgraph improve["3. Feed improvements back"]
-    direction TB
+    direction LR
     gaps[Reviewed gaps]
     platform[(Platform guidance + contracts)]
     team2((Project team))

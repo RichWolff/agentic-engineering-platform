@@ -1,8 +1,9 @@
 # Agentic Engineering Platform
 
-The platform provides reusable engineering governance and tooling for
-AI-assisted software projects. It is its own first consumer: this repository
-maintains an engineering manifest and applies the standards it distributes.
+This is a Python library of validated governance contracts plus a reference
+repository for teams using coding agents. It documents how to scope agent work,
+check a candidate commit, and collect reviewable evidence. This repo is its own
+first consumer.
 
 ## Bootstrap status
 
@@ -10,6 +11,28 @@ Release 0.0 establishes repository policy, a Pydantic contract package,
 reproducible Python tooling, CI, security scanning, and strict Sphinx docs.
 Remote branch protection, required checks, and Read the Docs publication still
 require repository-administrator setup; see [bootstrap operations](docs/governance/bootstrap.md).
+
+This package does not run or sandbox agents, enforce allowed paths, resolve the
+sample manifest, or configure CI. Today those controls require repository
+instructions, manual review, and project-owned workflows.
+
+## Develop this repository
+
+```sh
+git clone https://github.com/RichWolff/agentic-engineering-platform.git
+cd agentic-engineering-platform
+uv sync --locked --all-groups --extra docs
+uv run ruff check .
+uv run black --check .
+uv run mypy src
+uv run pytest --cov=agentic_engineering_platform --cov-fail-under=80
+SPHINX_STRICT=1 uv run sphinx-build -W -b html docs docs/_build/html
+```
+
+Start with [the contributor code map](docs/getting-started/developing-the-platform.md),
+[`AGENTS.md`](AGENTS.md), and [contribution steps](CONTRIBUTING.md). The main
+areas are `src/` (contracts), `.engineering/` (policy records),
+`.github/workflows/` (CI), `tests/`, and `docs/`.
 
 ## Documentation and data flows
 
@@ -93,30 +116,23 @@ agent, use Pydantic AI and validate its tool inputs and outputs. For docs,
 configure a strict Sphinx build. Protect the default branch and require the
 quality gate and independent review in the repository's hosting settings.
 
-### 4. Use the contracts
+### 4. Validate evidence contracts
 
-The bootstrap package currently exports `BootstrapException`,
-`GovernanceChangeRequest`, and `ReleaseEvidence`:
+The package validates records produced by your workflow. It does not run the
+checks or fetch the evidence URL:
 
 ```python
-from agentic_engineering_platform import BootstrapException
+from agentic_engineering_platform.governance import CheckResult
 
-exception = BootstrapException.model_validate(record)
+result = CheckResult(
+    name="tests",
+    result="passed",
+    evidence="https://github.com/acme/project/actions/runs/123",
+)
+print(result.model_dump())
 ```
 
-Use these models when storing bootstrap exceptions or release evidence. Do not
-mark a lifecycle transition or release gate complete without evidence. The
-platform's acceptance criteria and automation are still being developed; see
-the [project engineering manifest](.engineering/project.yaml) and exception
-registry for the current self-governance status.
-
-## Development
-
-Install `uv`, then run:
-
-```sh
-uv sync --locked --all-groups --extra docs
-uv run pre-commit run --all-files
-uv run pytest
-SPHINX_STRICT=1 uv run sphinx-build -W -b html docs docs/_build/html
-```
+For the full project adoption path, see the
+[integration guide](docs/getting-started/using-the-platform.md). The project
+manifest and exception registry describe this repository's policies and
+temporary manual controls.

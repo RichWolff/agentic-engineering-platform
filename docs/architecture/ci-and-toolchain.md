@@ -11,10 +11,10 @@ replace an independent reviewer or automatically configure branch protection.
 ```{mermaid}
 :zoom:
 
+flowchart TB
 accTitle: One candidate SHA flows through five checks and an aggregate gate
 accDescr: The same pull request commit is checked by quality, tests, security, docs, and package jobs; the aggregate gate passes only if every job succeeds, after which a reviewer decides whether to integrate it.
 
-flowchart TB
   subgraph candidate["1. Candidate"]
     sha[(Pull request commit SHA)]
   end
@@ -57,23 +57,32 @@ a package or create a GitHub Release. The release evidence model can validate
 a record, but release approval and publication still require the authorized
 release process described in [bootstrap operations](../governance/bootstrap.md).
 
-## Why these tools are here
+## What gets installed with the package
 
-| Package or tool | Role | Why it is used here |
+These are the package's declared runtime dependencies. They are added to a
+consumer when it installs the platform from Git:
+
+| Dependency | Why it is here | Current limitation |
 | --- | --- | --- |
-| `uv` | Installs Python, resolves and syncs dependencies, and builds distributions | One lockfile-backed environment keeps local and CI dependency versions reproducible |
-| `hatchling` | PEP 517 build backend | Builds the package from the `src/` layout without including unrelated repo files |
-| `pydantic` | Runtime contract validation | Rejects missing or unexpected fields and freezes validated governance records |
-| `PyYAML` | YAML parsing in governance-record tests | Loads the bootstrap exception registry before each record is validated; it does not load `.engineering/project.yaml` for consumers yet |
-| `ruff` | Lint and import checks | Finds common errors quickly and runs as a pinned local pre-commit hook and CI check |
-| `black` | Formatting | Keeps Python formatting predictable and checked in CI |
-| `mypy` | Static type checking | Checks the package with strict typing before integration |
-| `pytest` and `pytest-cov` | Contract tests and coverage threshold | Exercises valid and rejected evidence; CI requires at least 80% coverage |
-| `pre-commit` hooks | Fast local checks for Python, YAML/TOML, whitespace, commit messages, and secrets | Catches common mistakes before a push; GitHub Actions repeats the important checks |
-| `gitleaks` | Secret scanning | Detects credentials and secret-like material in the repository history and changes |
-| `pip-audit` | Python dependency vulnerability audit | Flags known vulnerable installed packages |
-| `Sphinx`, `MyST`, and `sphinxcontrib-mermaid` | HTML documentation and Markdown/Mermaid rendering | Keeps guidance in version control, makes references strict, and shows data/control flows in the docs site |
-| Pydantic AI | Conditional policy for future platform agents | It is selected only when agents exist; the current platform package does not install an agent framework |
+| `pydantic` | Rejects missing or unexpected fields and freezes validated governance records | Validates supplied records; it does not enforce Git or CI policy |
+| `PyYAML` | Reads YAML-backed governance records; the repo's tests load and validate the bootstrap exception registry | The package itself does not load consumer `.engineering/project.yaml` yet, so this runtime dependency is a candidate for cleanup |
+
+## What contributors and CI use
+
+These tools belong to this repository's development and CI setup. Installing
+the package in a consumer project does **not** install them:
+
+| Tool | Where it runs | Why it is used |
+| --- | --- | --- |
+| `uv` | Developer machine and GitHub Actions | Installs Python, syncs the committed lockfile, and builds distributions reproducibly |
+| `hatchling` | Package build | Builds from the `src/` layout without including unrelated repository files |
+| `ruff`, `black`, `mypy` | Local hooks and quality job | Lint, format, and strictly type-check the Python package |
+| `pytest` and `pytest-cov` | Unit-test job | Exercise accepted and rejected contracts; CI requires 80% coverage |
+| `pre-commit` | Developer machine | Runs pinned Python, YAML/TOML, whitespace, commit-message, and secret checks before handoff |
+| `gitleaks` | Local hook and CI security job | Detects committed credentials and secret-like material |
+| `pip-audit` | CI security job | Reports known vulnerabilities in installed Python dependencies |
+| `Sphinx`, `MyST`, `sphinxcontrib-mermaid` | Docs job and Pages build | Build strict HTML docs from reStructuredText/Markdown and display Mermaid data flows |
+| Pydantic AI | Not installed today | The manifest selects it only if platform agents are introduced; no agent runtime is included in this release |
 
 The manifest and tool list describe the intended project profile. Not every
 profile is installed or enforced by a platform command today. See the

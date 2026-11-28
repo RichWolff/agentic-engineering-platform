@@ -11,44 +11,48 @@ evaluate.
 ```{mermaid}
 :zoom:
 
+flowchart TB
 accTitle: Agent change path from assignment to independently reviewed merge
 accDescr: A human records owner, baseline, allowed paths, and acceptance criteria; the agent proposes a scoped change; CI checks its commit; an independent human reviews before integration.
 
-flowchart LR
   subgraph authority["1. Set the authority"]
-    direction TB
+    direction LR
     request((Task request))
     assignment[(Owner + baseline SHA + paths)]
     request -->|expected outcome| assignment
   end
 
   subgraph change["2. Make a scoped change"]
-    direction TB
+    direction LR
     agent([Agent in feature worktree])
     diff[(Candidate diff + SHA)]
     agent -->|proposed edits| diff
   end
 
-  subgraph check["3. Check scope and quality"]
-    direction TB
-    scope{Within assigned paths?}
-    update[Stop and update assignment]
+  subgraph check["3. Run CI"]
+    direction LR
     ci([CI checks exact SHA])
-    diff -->|compare paths| scope
-    scope -->|no| update
-    scope -->|yes| ci
+    ci_results[(CI results)]
+    ci -->|checks + logs| ci_results
   end
 
-  subgraph decide["4. Review and integrate"]
+  subgraph decide["4. Human scope review and integration"]
     direction TB
-    reviewer((Independent reviewer))
+    reviewer((Human reviewer))
+    scope{Diff matches assigned paths?}
+    approval{Approve change?}
+    update[Stop. Update assignment before more edits]
+    reviewer -->|manual path review| scope
+    scope -->|yes| approval
+    scope -->|no| update
     main[(Main branch)]
-    reviewer -->|approval| main
+    approval -->|independent approval| main
   end
 
   authority -->|approved scope| change
-  change -->|candidate diff| check
-  check -->|results + changed paths| decide
+  change -->|candidate SHA + diff| check
+  check -->|CI results for candidate SHA| decide
+  authority -->|assignment paths for comparison| decide
 ```
 
 The policy limits an agent's **authorized change**, not its operating-system
