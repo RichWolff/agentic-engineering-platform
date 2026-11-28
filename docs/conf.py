@@ -11,6 +11,7 @@ copyright = "2026, Agentic Engineering Platform contributors"
 author = "Agentic Engineering Platform contributors"
 extensions = [
     "myst_parser",
+    "sphinx_design",
     "sphinxcontrib.mermaid",
     "sphinx.ext.autodoc",
     "sphinx.ext.autosummary",
@@ -35,7 +36,27 @@ html_css_files = ["diagrams.css"]
 autosummary_generate = True
 nitpicky = True
 exclude_patterns = ["_build"]
-html_theme = " alabaster".strip()
+html_theme = "pydata_sphinx_theme"
+html_theme_options = {
+    "show_nav_level": 1,
+    "navigation_depth": 3,
+    "show_toc_level": 2,
+    "search_bar_text": "Search platform docs...",
+    "use_edit_page_button": True,
+    "icon_links": [
+        {
+            "name": "GitHub",
+            "url": "https://github.com/RichWolff/agentic-engineering-platform",
+            "icon": "fa-brands fa-github",
+        }
+    ],
+}
+html_context = {
+    "github_user": "RichWolff",
+    "github_repo": "agentic-engineering-platform",
+    "github_version": "main",
+    "doc_path": "docs/",
+}
 intersphinx_mapping = {}
 if os.environ.get("SPHINX_INTERSPHINX"):
     intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}

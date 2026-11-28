@@ -23,7 +23,9 @@ dev = [
 
 [project.optional-dependencies]
 docs = [
+  "pydata-sphinx-theme>=0.24,<0.25",
   "sphinx>=8.2,<9",
+  "sphinx-design>=0.8,<0.9",
   "myst-parser>=4,<5",
   "sphinxcontrib-mermaid>=2.1.1,<3",
 ]

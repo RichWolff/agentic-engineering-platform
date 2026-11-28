@@ -82,6 +82,8 @@ the package in a consumer project does **not** install them:
 | `gitleaks` | Local hook and CI security job | Detects committed credentials and secret-like material |
 | `pip-audit` | CI security job | Reports known vulnerabilities in installed Python dependencies |
 | `Sphinx`, `MyST`, `sphinxcontrib-mermaid` | Docs job and Pages build | Build strict HTML docs from reStructuredText/Markdown and display Mermaid data flows |
+| PyData Sphinx Theme | Docs job and Pages build | Provide responsive navigation, keyboard search, and page-level table of contents; used by the pandas and NumPy docs |
+| Sphinx Design | Docs job and Pages build | Provide responsive task cards on the docs landing page without a custom HTML layout |
 | Pydantic AI | Not installed today | The manifest selects it only if platform agents are introduced; no agent runtime is included in this release |
 
 The manifest and tool list describe the intended project profile. Not every

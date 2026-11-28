@@ -16,10 +16,22 @@ required_index_content = (
     "architecture/agent-boundaries.html",
     "architecture/ci-and-toolchain.html",
     "does not run or sandbox agents",
+    "Search platform docs...",
+    "Edit on GitHub",
 )
 missing = [text for text in required_index_content if text not in index]
 if missing:
     sys.exit(f"Documentation home is missing expected content or links: {missing}")
+
+required_theme_assets = ("pydata-sphinx-theme.css", "sphinx-design.min.css")
+missing_assets = [asset for asset in required_theme_assets if asset not in index]
+if missing_assets or index.count("sd-card-hover") != 4:
+    sys.exit("Documentation home must render four task cards with the responsive theme")
+
+if '"pydata_sphinx_theme"' not in Path("docs/conf.py").read_text(
+    encoding="utf-8"
+):
+    sys.exit("Documentation must use the PyData Sphinx Theme")
 
 diagram_pages = {
     "architecture/data-flows.html": 2,

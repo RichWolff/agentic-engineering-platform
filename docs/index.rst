@@ -23,15 +23,36 @@ instructions, manual review, and wiring the checks into your own workflow.
 Choose your next step
 ---------------------
 
-- **Use it in a project:** follow the
-  :doc:`getting-started/using-the-platform` guide for the install command and
-  first validated contract.
-- **Develop this repository:** follow
-  :doc:`getting-started/developing-the-platform` for setup, checks, and the
-  code map.
-- **Understand the control model:** read
-  :doc:`architecture/agent-boundaries` and
-  :doc:`architecture/ci-and-toolchain`.
+.. grid:: 1 1 2 2
+   :gutter: 3
+
+   .. grid-item-card:: Adopt the platform
+      :link: getting-started/using-the-platform
+      :link-type: doc
+
+      Install the package, validate your first governance record, and wire
+      checks into a consumer project's CI.
+
+   .. grid-item-card:: Understand the patterns
+      :link: architecture/patterns
+      :link-type: doc
+
+      See practical patterns for scoped changes, evidence, documentation,
+      and project-level adoption.
+
+   .. grid-item-card:: Work on this repository
+      :link: getting-started/developing-the-platform
+      :link-type: doc
+
+      Set up the checkout, run its checks, and find the code and policy files
+      for a change.
+
+   .. grid-item-card:: Inspect the controls
+      :link: architecture/agent-boundaries
+      :link-type: doc
+
+      Follow an assigned change through agent work, CI, human path review,
+      approval, and integration.
 
 Repository map
 --------------
