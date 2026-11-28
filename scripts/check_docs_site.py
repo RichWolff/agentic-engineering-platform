@@ -1,8 +1,7 @@
 """Guard the rendered documentation's public entry points and diagrams."""
 
-from pathlib import Path
 import sys
-
+from pathlib import Path
 
 site = Path("docs/_build/html")
 index = (site / "index.html").read_text(encoding="utf-8")
