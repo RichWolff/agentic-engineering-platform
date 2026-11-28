@@ -28,9 +28,7 @@ missing_assets = [asset for asset in required_theme_assets if asset not in index
 if missing_assets or index.count("sd-card-hover") != 4:
     sys.exit("Documentation home must render four task cards with the responsive theme")
 
-if '"pydata_sphinx_theme"' not in Path("docs/conf.py").read_text(
-    encoding="utf-8"
-):
+if '"pydata_sphinx_theme"' not in Path("docs/conf.py").read_text(encoding="utf-8"):
     sys.exit("Documentation must use the PyData Sphinx Theme")
 
 diagram_pages = {
