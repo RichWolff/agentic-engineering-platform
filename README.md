@@ -13,11 +13,14 @@ require repository-administrator setup; see [bootstrap operations](docs/governan
 
 ## Documentation and data flows
 
-The docs tell the story from a change to evidence and consumer use. They use
-small Mermaid data-flow diagrams to show what moves across component and trust
-boundaries, and distinguish implemented controls from planned automation. See
+The docs explain how agents are scoped to assigned paths, how a candidate moves
+through CI and independent review, and which tools support those controls.
+The current scope controls rely on instructions and manual review; this repo
+does not yet sandbox agents or automatically lease file paths. See
 [the public documentation site](https://richwolff.github.io/agentic-engineering-platform/),
 [consumer setup guide](docs/getting-started/using-the-platform.md),
+[agent boundaries](docs/architecture/agent-boundaries.md),
+[CI and toolchain choices](docs/architecture/ci-and-toolchain.md),
 [reusable patterns](docs/architecture/patterns.md),
 [the architecture flow](docs/architecture/data-flows.md),
 [documentation standards](docs/governance/documentation-standards.md), and

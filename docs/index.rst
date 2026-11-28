@@ -17,6 +17,13 @@ reusable policies and engineering patterns. Add it to a project, select the
 practices that fit, and wire those checks into that project's CI. The package
 does not yet install profiles or enforce the manifest automatically.
 
+Its central constraint is that an agent receives a task, baseline SHA, and
+allowed paths, then hands off a candidate for CI and independent human review.
+Today those scope and approval rules are instructions and manual records;
+there is no agent sandbox or automatic path lease yet. Learn about the
+`agent change boundary <architecture/agent-boundaries.html>`_ and the
+`CI pipeline and tool choices <architecture/ci-and-toolchain.html>`_.
+
 **New here?** Follow the `project integration guide
 <getting-started/using-the-platform.html>`_ for installation, a starter
 manifest, CI checks, and contract examples. Browse the `engineering patterns
@@ -29,6 +36,8 @@ Start with the story of a change, then follow the links to the details:
    :caption: Understand the platform
 
    architecture/data-flows
+   architecture/agent-boundaries
+   architecture/ci-and-toolchain
    getting-started/using-the-platform
    architecture/patterns
    governance/documentation-standards
@@ -50,7 +59,8 @@ What works today
 
 The bootstrap release includes a Python package with Pydantic governance
 contracts, a locked Python toolchain, GitHub Actions quality and security
-checks, strict Sphinx builds, and versioned GitHub release artifacts.
+checks, strict Sphinx builds, and wheel build/import validation. The CI
+workflow does not publish packages or create GitHub releases automatically.
 
 Ownership leases, automated lifecycle operations, full adversarial governance,
 independent consumer validation, and upgrade validation are still being built.

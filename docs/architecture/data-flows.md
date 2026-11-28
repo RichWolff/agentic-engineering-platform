@@ -8,10 +8,12 @@ evidence that consumers need.
 
 ## How a platform change earns trust
 
-This is the target end-to-end flow. The checks, docs, package build, and GitHub
-release work today. Ownership leases, automated approval records, and several
-of the lifecycle steps are still manual or planned; see the release evidence
-and bootstrap exceptions for their current status.
+This is the intended end-to-end flow. CI checks, strict docs, and the package
+build run today. The current workflow does not publish a package or GitHub
+release automatically. Scope assignments, independent approval records, and
+release publication still need the documented human process; see the
+[agent boundary](agent-boundaries.md) and
+[CI and toolchain](ci-and-toolchain.md) pages for current enforcement.
 
 ```{mermaid}
 :zoom:
@@ -25,14 +27,14 @@ flowchart TD
   checks([CI checks])
   evidence[(Results for commit SHA)]
   reviewer((Human reviewer))
-  release[(Versioned release)]
+  release[(Authorized versioned release)]
   consumer((Consumer repo))
 
   author -->|code, policy, docs| source
   source -->|commit SHA and lockfile| checks
   checks -->|test, docs, security results| evidence
   evidence -->|review evidence for same SHA| reviewer
-  reviewer -->|approval decision| release
+  reviewer -->|approval and release authorization| release
   release -->|package, docs, policies| consumer
 ```
 
