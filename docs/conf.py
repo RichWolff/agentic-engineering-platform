@@ -11,12 +11,14 @@ copyright = "2026, Agentic Engineering Platform contributors"
 author = "Agentic Engineering Platform contributors"
 extensions = [
     "myst_parser",
+    "sphinxcontrib.mermaid",
     "sphinx.ext.autodoc",
     "sphinx.ext.autosummary",
     "sphinx.ext.napoleon",
     "sphinx.ext.intersphinx",
     "sphinx.ext.doctest",
 ]
+myst_fence_as_directive = ["mermaid"]
 autosummary_generate = True
 nitpicky = True
 exclude_patterns = ["_build"]

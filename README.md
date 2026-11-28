@@ -11,6 +11,16 @@ reproducible Python tooling, CI, security scanning, and strict Sphinx docs.
 Remote branch protection, required checks, and Read the Docs publication still
 require repository-administrator setup; see [bootstrap operations](docs/governance/bootstrap.md).
 
+## Documentation and data flows
+
+The docs tell the story from a change to evidence and consumer use. They use
+small Mermaid data-flow diagrams to show what moves across component and trust
+boundaries, and distinguish implemented controls from planned automation. See
+[the public documentation site](https://richwolff.github.io/agentic-engineering-platform/),
+[the architecture flow](docs/architecture/data-flows.md),
+[documentation standards](docs/governance/documentation-standards.md), and
+[publishing options](docs/hosting.md).
+
 ## Integrate into a project repository
 
 The current bootstrap release provides a small Python package with validated
@@ -108,7 +118,7 @@ registry for the current self-governance status.
 Install `uv`, then run:
 
 ```sh
-uv sync --locked --all-groups
+uv sync --locked --all-groups --extra docs
 uv run pre-commit run --all-files
 uv run pytest
 SPHINX_STRICT=1 uv run sphinx-build -W -b html docs docs/_build/html

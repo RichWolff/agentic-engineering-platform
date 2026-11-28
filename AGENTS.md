@@ -38,4 +38,10 @@ not configured by this checkout; see `docs/governance/bootstrap.md`.
 - Run Ruff, Black, mypy, and pytest. Keep type checking strict.
 - Never commit secrets, credentials, or private data.
 - Document public interfaces, policy changes, and operational changes.
+- Write documentation as a clear story: reader goal, important steps, then
+  outcomes and evidence. Keep the story grounded in implemented behavior.
+- Add a simple Mermaid data-flow diagram when a change crosses component,
+  trust, persistence, workflow, or release boundaries. Label arrows with the
+  data or event being passed, explain the diagram in nearby prose, and keep one
+  diagram focused on one flow.
 - Preserve backward compatibility or document a migration and rollback plan.

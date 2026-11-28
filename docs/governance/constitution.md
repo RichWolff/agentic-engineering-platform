@@ -22,6 +22,16 @@ or integration contracts use Pydantic. LLM agents use Pydantic AI. Least
 privilege applies to automation. Never claim a control prevents an action until
 its enforcement has been tested in the relevant environment.
 
+## Documentation as the product story
+
+Documentation explains the reader's task, the path through the system, and the
+resulting evidence. Keep the prose concrete and diagrams small. Use Mermaid
+data-flow diagrams for changes that cross component, trust, persistence,
+workflow, or release boundaries. Label each arrow with the data or event that
+moves, state what is implemented versus planned, and explain the diagram in
+nearby prose. These requirements apply to this platform and to every consumer
+project that selects the `docs` profile.
+
 ## Git and delivery
 
 Develop on short-lived feature branches, isolate concurrent work in worktrees,

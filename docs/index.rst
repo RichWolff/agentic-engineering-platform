@@ -1,16 +1,49 @@
 Agentic Engineering Platform
 ============================
 
-The platform provides reusable engineering governance and is its own first
-consumer. This documentation describes the bootstrap repository controls.
+Engineering work should leave evidence
+---------------------------------------
+
+A useful engineering standard does more than tell a team what to do. It makes
+the work understandable, checks important promises, and leaves evidence that
+another person can review.
+
+This repository is building that path for agent-assisted software projects.
+It is also the platform's first consumer: its own code, policies, and releases
+follow the standards it distributes.
+
+Start with the story of a change, then follow the links to the details:
 
 .. toctree::
    :maxdepth: 2
+   :caption: Understand the platform
+
+   architecture/data-flows
+   governance/documentation-standards
+   getting-started/consumer-repositories
+
+.. toctree::
+   :maxdepth: 2
+   :caption: Governance and operations
 
    governance/constitution
    governance/bootstrap
    governance/assignments
+   hosting
    architecture/decisions/0001-bootstrap-toolchain
+   architecture/decisions/0002-documentation-storytelling
+
+What works today
+----------------
+
+The bootstrap release includes a Python package with Pydantic governance
+contracts, a locked Python toolchain, GitHub Actions quality and security
+checks, strict Sphinx builds, and versioned GitHub release artifacts.
+
+Ownership leases, automated lifecycle operations, full adversarial governance,
+independent consumer validation, and upgrade validation are still being built.
+The documentation and release evidence call out those limits rather than
+presenting the target flow as finished automation.
 
 API reference
 -------------

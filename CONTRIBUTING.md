@@ -11,10 +11,14 @@ manager.
 
 Add or update Pydantic contracts for persisted and integration data. Add tests
 for behavior and adversarial rejection cases. Update Sphinx documentation with
-public interface and policy changes. Run:
+public interface and policy changes. Follow the
+[documentation standards](docs/governance/documentation-standards.md): use a
+reader-focused story, and add a simple Mermaid data-flow diagram for changes
+that move data across components, trust boundaries, persistence, workflows, or
+release steps. Run:
 
 ```sh
-uv sync --locked --all-groups
+uv sync --locked --all-groups --extra docs
 uv run ruff check .
 uv run black --check .
 uv run mypy src

@@ -17,7 +17,9 @@ profiles:
 policies:
   integration_contracts: pydantic
   llm_agent_framework: pydantic-ai
-  docs_build: sphinx-strict
+  docs_build: sphinx-strict-with-mermaid
+  documentation_storytelling: task-first
+  data_flow_diagrams: required-at-component-and-data-boundaries
   self_governance: mandatory
   self_approval: prohibited
   candidate_as_trusted_governance: prohibited
