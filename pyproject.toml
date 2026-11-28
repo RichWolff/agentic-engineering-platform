@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "agentic-engineering-platform"
-version = "0.0.0"
+version = "0.0.1"
 description = "Self-governing engineering standards and tooling for agentic software projects"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -12,10 +12,10 @@ dependencies = ["pydantic>=2.10,<3", "PyYAML>=6,<7"]
 
 [dependency-groups]
 dev = [
-  "black>=25,<26",
+  "black>=26.10.1,<27",
   "mypy>=1.15,<2",
   "pre-commit>=4,<5",
-  "pytest>=8.3,<9",
+  "pytest>=9.0.3,<10",
   "pytest-cov>=6,<7",
   "ruff>=0.11,<1",
   "sphinx>=8.2,<9",

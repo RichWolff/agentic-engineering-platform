@@ -30,10 +30,10 @@ gh auth setup-git
 ```
 
 In a `uv`-managed Python project, add the platform pinned to an approved commit
-or release tag. For the bootstrap commit:
+or release tag. For this release:
 
 ```sh
-uv add "agentic-engineering-platform @ git+https://github.com/RichWolff/agentic-engineering-platform.git@ed1fd231ace3c20bbebe656dcecd909f13afe954"
+uv add "agentic-engineering-platform @ git+https://github.com/RichWolff/agentic-engineering-platform.git@v0.0.1"
 ```
 
 Commit the resulting `pyproject.toml` and `uv.lock` changes. Upgrade only after
