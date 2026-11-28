@@ -1,5 +1,9 @@
 # Bring the standards into a project repository
 
+For the copyable manifest, dependency installation, CI example, and contract
+validation code, start with [Use the platform in a project](using-the-platform.md).
+This page is the adoption checklist to use during project planning and review.
+
 Start with the consumer's work, not with a list of tools. Decide what the
 project builds, who changes it, what data crosses its boundaries, and what
 evidence reviewers need. Then choose only the platform profiles that fit.

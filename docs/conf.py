@@ -19,6 +19,18 @@ extensions = [
     "sphinx.ext.doctest",
 ]
 myst_fence_as_directive = ["mermaid"]
+mermaid_config = {
+    "theme": "neutral",
+    "themeVariables": {"fontSize": "24px", "fontFamily": "Arial, sans-serif"},
+    "flowchart": {
+        "useMaxWidth": False,
+        "nodeSpacing": 72,
+        "rankSpacing": 84,
+        "htmlLabels": True,
+    },
+}
+mermaid_width = "100%"
+mermaid_height = "680px"
 autosummary_generate = True
 nitpicky = True
 exclude_patterns = ["_build"]

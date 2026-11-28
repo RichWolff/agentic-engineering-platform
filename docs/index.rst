@@ -19,6 +19,8 @@ Start with the story of a change, then follow the links to the details:
    :caption: Understand the platform
 
    architecture/data-flows
+   getting-started/using-the-platform
+   architecture/patterns
    governance/documentation-standards
    getting-started/consumer-repositories
 

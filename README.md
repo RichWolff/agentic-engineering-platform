@@ -17,6 +17,8 @@ The docs tell the story from a change to evidence and consumer use. They use
 small Mermaid data-flow diagrams to show what moves across component and trust
 boundaries, and distinguish implemented controls from planned automation. See
 [the public documentation site](https://richwolff.github.io/agentic-engineering-platform/),
+[consumer setup guide](docs/getting-started/using-the-platform.md),
+[reusable patterns](docs/architecture/patterns.md),
 [the architecture flow](docs/architecture/data-flows.md),
 [documentation standards](docs/governance/documentation-standards.md), and
 [publishing options](docs/hosting.md).
@@ -30,16 +32,8 @@ manually.
 
 ### 1. Install the package
 
-The GitHub repository is private. A maintainer must grant your GitHub account
-repository access. Install GitHub CLI and authenticate, then configure Git to
-use that authentication:
-
-```sh
-gh auth login -h github.com
-gh auth setup-git
-```
-
-In a `uv`-managed Python project, add the platform pinned to an approved commit
+The repository is public, so no GitHub authentication is needed to install the
+package. In a `uv`-managed Python project, add the platform pinned to an approved commit
 or release tag. For this release:
 
 ```sh

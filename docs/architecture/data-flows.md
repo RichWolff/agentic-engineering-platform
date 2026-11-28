@@ -13,8 +13,10 @@ release work today. Ownership leases, automated approval records, and several
 of the lifecycle steps are still manual or planned; see the release evidence
 and bootstrap exceptions for their current status.
 
-```mermaid
-flowchart LR
+```{mermaid}
+:zoom:
+
+flowchart TD
   author((Contributor))
   source[(Git source)]
   checks([CI checks])
@@ -42,8 +44,10 @@ the matching tools in its own repository. Checks return results to the team.
 Repeated gaps become a platform issue, regression test, or documented
 improvement; a later release can then carry that improvement back to consumers.
 
-```mermaid
-flowchart LR
+```{mermaid}
+:zoom:
+
+flowchart TD
   team((Project team))
   repo[(Source and project manifest)]
   checks([Profile checks])
