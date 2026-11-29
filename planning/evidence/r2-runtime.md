@@ -112,3 +112,23 @@ import-mode change, test skip, assertion change or coverage relaxation was made.
 Earlier command logs retain the historical filenames accurately. Exact f415e59
 PostgreSQL retest: 2 passed in 9.20s; no owned containers remained. Strict Sphinx
 also passed at that commit. Full-regression rerun follows the naming correction.
+
+## Domain-owned completion and private SQLite creation
+
+Root requested artifact finalization ownership without scanning arbitrary output
+JSON. Added three tests first; all failed on absent finalize_run, newly created
+namespace mode 0775 instead of 0700, and readiness creating an empty SQLite file
+(/tmp/r2-red-domain-finalization.log). execute_steps now accepts finalize_run=True
+by default; False leaves successful checkpoints running for the domain's explicit
+repository.finish(..., artifacts=[typed refs]) transaction. Failure/cancel behavior
+is unchanged. New SQLite parents use 0700 and new files use 0600; existing modes
+are preserved. Missing-file readiness/session calls do not create a database
+before explicit migration.
+
+Green focused suite: 44 passed, 2 PostgreSQL tests deselected; 90.68% combined
+statement/branch coverage at the new-code 90% gate. Strict mypy and Ruff pass.
+Earlier full regression after module renaming: 108 passed, 3 integration tests
+excluded by their explicit markers, 89.71% combined global coverage against the
+repository's existing 80% threshold; strict mypy checked 66 source files. Standard
+pre-commit hooks, real HTTP startup/redirect/health and pip-audit all passed;
+pip-audit found no known vulnerabilities. These are author checks, not approval.

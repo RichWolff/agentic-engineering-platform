@@ -44,3 +44,10 @@ short transactions; this helper cannot preempt arbitrary blocking Python code.
 Checkpoint reuse is not distributed exactly-once execution. A crash after an
 external effect but before its checkpoint may require domain recovery. The
 website reference workflow performs read-only external work.
+
+A domain that owns artifact references can pass finalize_run=False. Successful
+steps then leave the run running, and the application calls repository.finish
+with its explicitly typed artifact list. The helper never scans arbitrary JSON
+for URIs. Failure/cancellation handling stays active. If final persistence fails,
+explicit recovery can reuse all completed checkpoints before retrying the domain
+commit. Confirm the previous executor has stopped before manual recovery.

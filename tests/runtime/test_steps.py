@@ -322,3 +322,40 @@ def test_sdk_usage_limit_is_categorized_as_budget_failure(tmp_path: Path) -> Non
         )
     assert error.value.code == ErrorCode.BUDGET_EXCEEDED
     assert "private usage" not in repo.get(run.id).model_dump_json()
+
+
+def test_domain_can_own_finalization_and_explicit_artifact_references(
+    tmp_path: Path,
+) -> None:
+    """The domain commits known refs after complete checkpoints, without JSON scanning."""
+    from uuid import uuid4
+    from app.contracts.artifacts import ArtifactRef
+
+    repo = repository(tmp_path)
+    run = repo.create(
+        workflow_id="sample", workflow_version="1.0.0", request={}, configuration={}
+    )
+
+    async def report(inputs: Mapping[str, JsonValue]) -> JsonValue:
+        return {"report": "complete"}
+
+    outputs = asyncio.run(
+        execute_steps(
+            [StepTask(StepSpec(id="report", capability_id="sample.report"), report)],
+            run_id=run.id,
+            repository=repo,
+            limits=ExecutionLimits(),
+            finalize_run=False,
+        )
+    )
+    assert repo.get(run.id).status == RunStatus.RUNNING
+    assert repo.get(run.id).steps[0].status == StepStatus.SUCCEEDED
+    reference = ArtifactRef(
+        id=uuid4(),
+        uri="file:///synthetic/report",
+        media_type="text/plain",
+        size_bytes=8,
+    )
+    finished = repo.finish(run.id, outputs, artifacts=[reference])
+    assert finished.status == RunStatus.SUCCEEDED
+    assert finished.artifacts == [reference]

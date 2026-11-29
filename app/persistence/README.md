@@ -34,3 +34,8 @@ revision. Application rollback is safe only while its expected schema remains
 compatible. Do not run destructive downgrade against user data automatically.
 
 [Parent guide](../README.md) · [Runtime](../runtime/README.md)
+
+New SQLite namespace directories are created with mode 0700 and new database
+files with mode 0600. Existing directory/file modes are not changed; operators
+own existing access policy. Missing-file readiness and pre-migration state calls
+do not create an empty database. Actual migrations are an explicit write action.

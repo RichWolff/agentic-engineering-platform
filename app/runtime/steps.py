@@ -157,10 +157,13 @@ async def execute_steps(
     run_id: UUID,
     repository: RunRepository,
     limits: ExecutionLimits,
+    finalize_run: bool = True,
 ) -> dict[str, JsonValue]:
     """Run a fixed DAG with bounded concurrency, deadlines and persisted results.
 
     A successful run stores/returns the mapping of step IDs to JSON outputs.
+    With finalize_run=False, complete checkpoints leave the run running so the
+    application can finish with explicit typed artifact refs in one transaction.
     An explicit recover call requeues interrupted state; completed checkpoints
     are reused. Effects preceding an uncommitted checkpoint are not exactly-once.
     No callable is loaded from a config expression, and no model is selected.
@@ -206,7 +209,8 @@ async def execute_steps(
                     raise asyncio.CancelledError
                 for task in ready:
                     del pending[task.spec.id]
-        repository.finish(run_id, outputs)
+        if finalize_run:
+            repository.finish(run_id, outputs)
         return outputs
     except asyncio.CancelledError:
         repository.cancel(run_id)

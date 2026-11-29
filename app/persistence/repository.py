@@ -109,6 +109,8 @@ class RunRepository:
 
     @contextmanager
     def _session(self) -> Iterator[Session]:
+        if self._sqlite_path is not None and not self._sqlite_path.exists():
+            raise RuntimeFailure(ErrorCode.STORAGE_UNAVAILABLE)
         try:
             with Session(self.engine, expire_on_commit=False) as session:
                 with session.begin():
@@ -124,7 +126,9 @@ class RunRepository:
         )
         try:
             if self._sqlite_path is not None:
-                self._sqlite_path.parent.mkdir(parents=True, exist_ok=True)
+                self._sqlite_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+                if not self._sqlite_path.exists():
+                    self._sqlite_path.touch(mode=0o600, exist_ok=False)
             with self.engine.begin() as connection:
                 configuration.attributes["connection"] = connection
                 command.upgrade(configuration, revision)
@@ -133,6 +137,8 @@ class RunRepository:
 
     def current_revision(self) -> str | None:
         """Return the actual database revision, without claiming schema readiness."""
+        if self._sqlite_path is not None and not self._sqlite_path.exists():
+            return None
         try:
             with self.engine.connect() as connection:
                 return MigrationContext.configure(connection).get_current_revision()

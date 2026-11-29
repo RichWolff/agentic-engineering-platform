@@ -271,3 +271,30 @@ def test_injected_engine_requires_explicit_trust(tmp_path: Path) -> None:
         trusted.close()
     finally:
         engine.dispose()
+
+
+def test_new_sqlite_namespace_and_file_are_private_without_chmod_existing_data(
+    tmp_path: Path,
+) -> None:
+    """New state is private, while user-owned existing permissions stay untouched."""
+    from stat import S_IMODE
+
+    database = tmp_path / "new" / "project" / "state.sqlite3"
+    repo = RunRepository(f"sqlite+pysqlite:///{database}")
+    repo.migrate()
+    assert S_IMODE(database.parent.stat().st_mode) == 0o700
+    assert S_IMODE(database.stat().st_mode) == 0o600
+    database.parent.chmod(0o750)
+    database.chmod(0o640)
+    repo.migrate()
+    assert S_IMODE(database.parent.stat().st_mode) == 0o750
+    assert S_IMODE(database.stat().st_mode) == 0o640
+
+
+def test_missing_sqlite_readiness_does_not_create_a_database(tmp_path: Path) -> None:
+    """Inspecting readiness cannot create a database ahead of secure migration."""
+    database = tmp_path / "not-created.sqlite3"
+    repo = RunRepository(f"sqlite+pysqlite:///{database}")
+    assert repo.current_revision() is None
+    assert not repo.is_ready()
+    assert not database.exists()
