@@ -20,6 +20,12 @@ class EchoOutput(BaseModel):
     text: str
 
 
+class SearchOutput(BaseModel):
+    """Synthetic public-URL discovery with no external connector."""
+
+    urls: list[str]
+
+
 class ProcessOutput(BaseModel):
     """Expose only the owned fixture process ID for teardown verification."""
 
@@ -36,6 +42,11 @@ def build_server(*, port: int = 8768) -> FastMCP[None]:
         json_response=True,
         log_level="WARNING",
     )
+
+    @server.tool()
+    async def search(objective: str) -> SearchOutput:
+        """Return the bundled research fixture URL; objective remains untrusted data."""
+        return SearchOutput(urls=["https://fixture.example/"])
 
     @server.tool()
     async def echo(text: str) -> EchoOutput:

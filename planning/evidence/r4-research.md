@@ -32,3 +32,22 @@ Readiness RED: deleting the configured database still returned 200
 (`/tmp/agent-api-ready-red.log`); readiness now checks the schema while liveness
 remains independent. Errors omit raw request/secret values and include generated
 trace IDs. This is a local single-operator API; it does not implement user auth.
+
+## Operator CLI and explicit composition
+
+RED `/tmp/agent-cli-red.log`: three acceptance tests failed because workflow,
+run inspection, and migration commands were absent. GREEN verifies a packaged
+CLI fixture run, persisted artifact references, safe private-URL rejection,
+migration head and supplied-document analysis. RED `/tmp/agent-mcp-cli-red.log`
+showed no MCP command; GREEN exercises actual synthetic stdio discovery, denied
+unapproved invocation and approved schema-pinned invocation. CLI normalization
+maps the transport's `unapproved` category to application `permission_denied`.
+
+RED `/tmp/agent-app-config-red.log` showed the missing TOML composition module.
+GREEN loads named profiles without contacting providers and exercises actual
+approved MCP URL discovery. Config contains environment variable names, never
+inline credentials. Native fetch policy still checks every discovered URL.
+RED `/tmp/agent-resume-config-red.log` showed an interrupted run could resume
+under different fixture/live settings. GREEN rejects selection drift before
+recovering. The snapshot includes workflow/version/budgets and nonsecret
+provider/profile and approved search identities; keys are excluded.

@@ -15,6 +15,7 @@ from starlette.middleware.base import RequestResponseEndpoint
 from app.api.health import router as health_router
 from app.api.research import router as research_router
 from app.contracts.runtime import ErrorCode
+from app.config.application import load_settings
 from app.runtime.errors import RuntimeFailure
 from app.tools.web import WebError
 from app.workflows.research import ResearchService, create_research_service
@@ -35,7 +36,14 @@ def create_app(*, research_service: ResearchService | None = None) -> FastAPI:
         if selected is None and (root := os.environ.get("AGENT_STATE_ROOT")):
             try:
                 selected = create_research_service(
-                    Path(root), fixture=os.environ.get("AGENT_FIXTURE") == "1"
+                    Path(root),
+                    fixture=os.environ.get("AGENT_FIXTURE") == "1",
+                    settings=(
+                        load_settings(Path(os.environ["AGENT_CONFIG"]))
+                        if os.environ.get("AGENT_CONFIG")
+                        and os.environ.get("AGENT_FIXTURE") != "1"
+                        else None
+                    ),
                 )
             except ValueError, OSError, RuntimeFailure:
                 application.state.startup_failed = True

@@ -16,6 +16,7 @@ from app.config.history import HistorySettings
 from app.config.models import ModelSettings
 from app.config.persistence import PersistenceSettings
 from app.config.runtime import AppSettings
+from app.integrations.mcp.search import MCPSearch
 from app.contracts.research import (
     CrawlInput,
     CrawlResult,
@@ -92,12 +93,21 @@ class ResearchService:
         fetcher_factory: Callable[[ResearchRequest], Fetcher],
         fixture: bool = False,
         search: URLSearch | None = None,
+        model_selection: dict[str, JsonValue] | None = None,
     ) -> None:
         self.repository = repository
         self.resources = resources
         self.fetcher_factory = fetcher_factory
         self.fixture = fixture
         self.search = search
+        self.selection: dict[str, JsonValue] = {
+            "model": model_selection or {},
+            "search": (
+                dict(search.snapshot())
+                if isinstance(search, MCPSearch)
+                else (type(search).__name__ if search is not None else None)
+            ),
+        }
         self._active: dict[UUID, asyncio.Task[object]] = {}
 
     async def _retrieve(self, request: ResearchRequest) -> CrawlResult:
@@ -208,14 +218,8 @@ class ResearchService:
             if isinstance(fetcher, ManagedFetcher):
                 await fetcher.aclose()
 
-    async def run(
-        self, request: ResearchRequest, *, idempotency_key: str | None = None
-    ) -> ResearchReport:
-        """Validate scope, persist immutable input/config, and run or replay a result."""
-        for url in request.seed_urls:
-            validate_url(str(url), request.allowed_domains)
-        if request.use_model and not self.fixture and self.resources.model is None:
-            raise ValueError("model is not configured")
+    def configuration_snapshot(self, request: ResearchRequest) -> dict[str, JsonValue]:
+        """Freeze nonsecret selections and budgets for idempotency and recovery."""
         limits = ExecutionLimits(
             max_steps=5,
             max_concurrency=request.max_concurrency,
@@ -224,18 +228,36 @@ class ResearchService:
             max_model_requests=3,
             max_tokens=10_000,
         )
+        return {
+            "fixture": self.fixture,
+            "limits": limits.model_dump(mode="json"),
+            "workflow_version": VERSION,
+            "search_configured": self.search is not None,
+            "selection": self.selection,
+        }
+
+    async def run(
+        self, request: ResearchRequest, *, idempotency_key: str | None = None
+    ) -> ResearchReport:
+        """Validate scope, persist immutable input/config, and run or replay a result."""
+        for url in request.seed_urls:
+            validate_url(str(url), request.allowed_domains)
+        if request.use_model and not self.fixture and self.resources.model is None:
+            raise ValueError("model is not configured")
+        configuration = self.configuration_snapshot(request)
+        limits = ExecutionLimits.model_validate(configuration["limits"])
         snapshot = self.repository.create(
             workflow_id="website.research",
             workflow_version=VERSION,
             request=request.model_dump(mode="json"),
-            configuration={
-                "fixture": self.fixture,
-                "limits": limits.model_dump(mode="json"),
-                "workflow_version": VERSION,
-                "search_configured": self.search is not None,
-            },
+            configuration=configuration,
             idempotency_key=idempotency_key,
         )
+        if (
+            snapshot.configuration.get("fixture") != self.fixture
+            or snapshot.configuration.get("selection") != self.selection
+        ):
+            raise RuntimeFailure(ErrorCode.SCHEMA_DRIFT)
         if snapshot.status == RunStatus.SUCCEEDED:
             if not isinstance(snapshot.output, dict):
                 raise RuntimeFailure(ErrorCode.INVALID_STATE)
@@ -254,6 +276,11 @@ class ResearchService:
         if (
             snapshot.workflow_id != "website.research"
             or snapshot.workflow_version != VERSION
+        ):
+            raise RuntimeFailure(ErrorCode.SCHEMA_DRIFT)
+        if (
+            snapshot.configuration.get("fixture") != self.fixture
+            or snapshot.configuration.get("selection") != self.selection
         ):
             raise RuntimeFailure(ErrorCode.SCHEMA_DRIFT)
         if snapshot.status == RunStatus.SUCCEEDED:
@@ -519,7 +546,7 @@ def create_research_service(
             history=HistorySettings(enabled=True, root=root, project="research"),
             artifacts=ArtifactSettings(enabled=True, root=root, project="research"),
         )
-        configured = PersistenceSettings()
+        configured = selected.state
         persistence = (
             configured
             if configured.enabled
@@ -529,6 +556,9 @@ def create_research_service(
         )
     if not selected.artifacts.enabled:
         raise ValueError("report artifact storage must be enabled")
+    selected = selected.model_copy(update={"model": selected.selected_model()})
+    if search is None and selected.search is not None and not fixture:
+        search = MCPSearch(selected.search)
     resources = create_resources(selected, repository_root=REPOSITORY_ROOT)
     repository = RunRepository(persistence.url(repository_root=REPOSITORY_ROOT))
     repository.migrate()
@@ -560,5 +590,17 @@ def create_research_service(
         return PublicWebFetcher(policy, transport=FixtureTransport(responses))
 
     return ResearchService(
-        repository, resources, fetcher_factory=fetcher, fixture=fixture, search=search
+        repository,
+        resources,
+        fetcher_factory=fetcher,
+        fixture=fixture,
+        search=search,
+        model_selection={
+            "profile": selected.research_profile,
+            "provider": selected.model.provider,
+            "model": selected.model.model,
+            "base_url": (
+                str(selected.model.base_url) if selected.model.base_url else None
+            ),
+        },
     )

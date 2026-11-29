@@ -77,3 +77,28 @@ def test_injection_is_quoted_data_and_cannot_grant_a_tool(tmp_path: Path) -> Non
     assert report.claims
     assert any("30 days" in claim.text for claim in report.claims)
     assert report.omissions
+
+
+def test_resume_rejects_changed_fixture_configuration(tmp_path: Path) -> None:
+    """A persisted configuration cannot silently switch from fixture to live mode."""
+    from app.runtime.errors import RuntimeFailure
+    from app.contracts.runtime import ExecutionLimits
+
+    service = create_research_service(tmp_path / "state", fixture=True)
+    request = ResearchRequest(
+        seed_urls=[HttpUrl("https://fixture.example/")], objective="Find refund period"
+    )
+    queued = service.repository.create(
+        workflow_id="website.research",
+        workflow_version="1.0.0",
+        request=request.model_dump(mode="json"),
+        configuration={
+            "fixture": False,
+            "limits": ExecutionLimits().model_dump(mode="json"),
+            "workflow_version": "1.0.0",
+            "search_configured": False,
+        },
+    )
+    service.repository.start(queued.id)
+    with pytest.raises(RuntimeFailure, match="schema_drift"):
+        asyncio.run(service.resume(queued.id))
