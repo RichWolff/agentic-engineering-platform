@@ -17,8 +17,6 @@ with your service manager. Development uses `--reload`; ops startup omits it.
 Stop a foreground server with Ctrl+C; service managers should send SIGTERM and
 wait for graceful shutdown before forcing termination.
 
-(browse-from-another-computer)=
-
 ## Browse from another computer
 
 Use localhost URLs only in a browser running on the Uvicorn host. For a browser
@@ -29,8 +27,6 @@ when the server binds to `0.0.0.0`. For example, replace SERVER-IP in
 Alternatively, bind Uvicorn to `127.0.0.1` and create an SSH tunnel from the
 browser's computer: `ssh -N -L 8767:127.0.0.1:8767 user@server`. Replace the SSH
 login, keep the tunnel open, and browse `http://127.0.0.1:8767/` locally.
-
-(keep-a-preview-running)=
 
 ## Keep a preview running
 
