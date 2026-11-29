@@ -17,3 +17,18 @@ Owner: root implementation; original input plan .planning/.
   no end-to-end report, API, CLI or artifact success is claimed yet.
 - Raw red logs are disposable /tmp/agent-research-skills-red.log and
   /tmp/agent-offline-default-red.log. Final green/review evidence follows.
+
+## Integrated workflow and HTTP adapter
+
+The fixed five-step workflow now checkpoints plan → bounded crawl → typed SDK
+extraction → exact-quote verification → report. It finalizes typed source/report
+artifact references only after all steps succeed. Three end-to-end fixture tests
+passed, including idempotent replay and prompt injection treated as data.
+
+HTTP adapter RED: `/tmp/agent-research-api-red.log` records three failures:
+`create_app` lacked service injection and `/research` returned 404. GREEN: these
+three tests then passed against real SQLite and external artifact files.
+Readiness RED: deleting the configured database still returned 200
+(`/tmp/agent-api-ready-red.log`); readiness now checks the schema while liveness
+remains independent. Errors omit raw request/secret values and include generated
+trace IDs. This is a local single-operator API; it does not implement user auth.

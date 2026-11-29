@@ -120,3 +120,30 @@ class ResearchReport(Record):
     omissions: list[str]
     metrics: ResearchMetrics
     artifact: ArtifactRef | None = None
+
+
+class CrawlInput(Record):
+    """Bind a validated plan's request into the crawl skill."""
+
+    request: ResearchRequest
+
+
+class CrawlResult(Record):
+    """Checkpoint retrieved snapshots, content bytes and explicit omissions."""
+
+    documents: list[SourceDocument]
+    bytes_received: int = Field(ge=0)
+    omissions: list[str]
+
+
+class EvidenceVerificationInput(Record):
+    """Verify candidate claims against the exact snapshots supplied to the run."""
+
+    claims: list[ExtractedClaim]
+    documents: list[SourceDocument]
+
+
+class VerifiedEvidence(Record):
+    """Only a nonempty list of source-supported quotes reaches report generation."""
+
+    claims: list[ExtractedClaim] = Field(min_length=1, max_length=40)

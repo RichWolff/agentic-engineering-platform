@@ -1,6 +1,6 @@
 """Expose process liveness without invoking external services."""
 
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
 from app.contracts.health import HealthResponse, ReadyResponse
@@ -21,6 +21,11 @@ def index() -> RedirectResponse:
 
 
 @router.get("/ready", response_model=ReadyResponse)
-def ready() -> ReadyResponse:
-    """Report core service readiness without contacting optional model providers."""
+def ready(request: Request) -> ReadyResponse:
+    """Check configured schema readiness without contacting model providers."""
+    selected = request.app.state.research_service
+    if request.app.state.startup_failed or (
+        selected is not None and not selected.repository.is_ready()
+    ):
+        raise HTTPException(status_code=503, detail="state_unavailable")
     return ReadyResponse(status="ready")
