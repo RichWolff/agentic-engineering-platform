@@ -20,9 +20,8 @@ uv run uvicorn app.main:app --reload --port 8767
 
 Keep that terminal running. Open `http://127.0.0.1:8767/`; the service redirects
 to its interactive API docs. Port 8000 may already belong to nginx or another
-service; this starter uses 8767. If your browser runs on another computer,
-`127.0.0.1` means that computer: use your environment's port forwarding or an
-SSH tunnel to the server running Uvicorn. In another terminal:
+service; this starter uses 8767. These localhost URLs work when the browser
+and Uvicorn run on the same computer. In another terminal:
 
 ```sh
 curl --fail http://127.0.0.1:8767/health
@@ -31,6 +30,23 @@ curl --fail http://127.0.0.1:8767/health
 Expect HTTP 200 and `{"status":"ok"}`. No model credentials, database, or login
 are needed. Read [operations](docs/operations.md) for startup without reload,
 shutdown, logs, configuration, troubleshooting, and rollback.
+
+## Browse from another computer
+
+If Uvicorn runs on a server and Safari runs on your Mac, `127.0.0.1` in Safari
+means your Mac. Choose one of these access methods:
+
+- **SSH tunnel:** keep the default localhost server running. On your Mac, run
+  `ssh -N -L 8767:127.0.0.1:8767 user@server`, replacing `user@server` with your
+  actual SSH login. Keep the tunnel open, then browse `http://127.0.0.1:8767/`.
+- **Private-network preview:** on the server, run
+  `uv run uvicorn app.main:app --host 0.0.0.0 --port 8767`. Browse
+  `http://SERVER-IP:8767/`, replacing SERVER-IP with its reachable LAN or
+  Tailscale address. The starter has no login; apply your project's access policy.
+
+A foreground server stops when its terminal/process ends. To keep a preview
+running independently of an agent session, use the user-service instructions
+in [operations](docs/operations.md#keep-a-preview-running).
 
 ## Repository map
 

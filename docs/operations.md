@@ -17,6 +17,43 @@ with your service manager. Development uses `--reload`; ops startup omits it.
 Stop a foreground server with Ctrl+C; service managers should send SIGTERM and
 wait for graceful shutdown before forcing termination.
 
+(browse-from-another-computer)=
+
+## Browse from another computer
+
+Use localhost URLs only in a browser running on the Uvicorn host. For a browser
+on another computer, use the server's reachable LAN/Tailscale IP with port 8767
+when the server binds to `0.0.0.0`. For example, replace SERVER-IP in
+`http://SERVER-IP:8767/`; do not enter `0.0.0.0` as the remote browser address.
+
+Alternatively, bind Uvicorn to `127.0.0.1` and create an SSH tunnel from the
+browser's computer: `ssh -N -L 8767:127.0.0.1:8767 user@server`. Replace the SSH
+login, keep the tunnel open, and browse `http://127.0.0.1:8767/` locally.
+
+(keep-a-preview-running)=
+
+## Keep a preview running
+
+A foreground process started by an agent session may stop when that session
+ends. On a Linux host with an active systemd user manager, this transient
+service keeps a development preview independent of the launching terminal:
+
+```sh
+uv sync --locked --no-default-groups
+systemd-run --user --unit=my-project-preview \
+  --working-directory="$PWD" --property=Restart=on-failure \
+  "$PWD/.venv/bin/python" -m uvicorn app.main:app \
+  --host 0.0.0.0 --port 8767
+systemctl --user status my-project-preview.service
+journalctl --user -u my-project-preview.service -n 50
+```
+
+Use an unused unit name and port. To stop it, run
+`systemctl --user stop my-project-preview.service`. This transient preview is
+not installed for automatic startup at boot; it depends on the user manager
+remaining available. Permanent supervision and access controls belong to the
+project's deployment setup. Bind to localhost instead when using an SSH tunnel.
+
 ## Configuration and diagnosis
 
 The starter requires no environment variables, credentials, database, or model

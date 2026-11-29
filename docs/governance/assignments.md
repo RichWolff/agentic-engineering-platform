@@ -94,3 +94,19 @@ exclusive paths or inherit approvals into new projects.
   from historical decisions, and diagrams scroll on narrow pages.
 - **Status:** implemented on the existing scaffold review branch; independent
   human approval pending. These checks are author evidence, not policy approval.
+
+## Remote-browser preview access
+
+- **Owner:** Codex, assigned by Richard Wolff's Safari connection failure.
+- **Baseline:** `d4e0dcfd44eb6334a26c13a7877fe06a35800f8c`.
+- **Allowed paths:** root README and `docs/`; local transient preview process.
+- **Acceptance:** explain browser-local versus server-local localhost; provide
+  remote access and persistent-preview commands; verify actual network URLs.
+- **Evidence:** the prior foreground process had stopped. A transient user
+  service now serves the preview independently of the chat; LAN and Tailscale
+  HTTP requests reach /docs (200) and /health returns status ok. No firewall
+  or router settings were changed. Host-specific addresses stay out of the template.
+- **Validation:** pre-commit, six tests, strict Sphinx, folder-guide checks,
+  and real LAN/Tailscale HTTP probes pass.
+- **Status:** remote preview running; documentation implemented on the review
+  branch; independent review pending.

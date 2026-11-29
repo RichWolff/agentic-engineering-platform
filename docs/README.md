@@ -4,7 +4,7 @@ Task-oriented onboarding, folder guides, architecture, API reference, governance
 
 ## Contents and boundaries
 
-index.rst is the front door; operations.md is the ops handoff; security.md includes the canonical root SECURITY.md. conf.py composes Sphinx and includes README sources into ignored generated folder guides.
+index.rst is the front door; operations.md covers the ops handoff, remote browser access, and background previews; security.md includes the canonical root SECURITY.md. conf.py composes Sphinx and includes README sources into ignored generated folder guides.
 
 ## Child folders
 

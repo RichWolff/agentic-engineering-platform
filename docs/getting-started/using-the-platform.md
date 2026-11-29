@@ -24,3 +24,7 @@ Do not copy historical assignments or approval claims into your new project.
 
 For docs publication, see [hosting](../hosting.md). Python 3.13 and older are
 unsupported; install 3.14 rather than bypassing the interpreter requirement.
+
+If your browser runs on a different computer from Uvicorn, follow the
+[remote access instructions](../operations.md#browse-from-another-computer).
+Localhost always refers to the computer running that browser.
