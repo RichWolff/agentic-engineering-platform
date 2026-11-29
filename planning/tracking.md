@@ -11,7 +11,7 @@ before application changes. Inputs in .planning/ remain the requested scope.
 | R3 Integrations | PASS locally | Real stdio/Streamable HTTP, reviewed schema hashes, bounded validation and synthetic ports; r3-integrations.md |
 | R4 Research | PASS locally | Shared API/CLI cited workflow, source artifacts, idempotency/recovery, common native skills and explicit MCP search/profile config; r4-research.md |
 | R5 Hardening | PASS local scope | 11 measured controls, security scans, fresh/prior SQLite/PostgreSQL, owned digest deployment/backup/compatible rollback and manual schedules; live target unconfigured |
-| R6 Template GA | PASS local implementation; approved for integration | Five executable generators, offline references, coding skills and fresh-project verification; protected changes approved by the user; no public release claimed |
+| R6 Template GA | PASS local implementation and integration | Five executable generators, offline references, coding skills and fresh-project verification; protected changes approved by the user and integrated; no public release claimed |
 
 No production deployment, publishing, remote setting change, or live inference
 has occurred. R0 audit observed the remote template flag disabled and main unprotected; those
@@ -116,3 +116,13 @@ This authorizes the local commit and workspace feature-branch integration;
 remote publication, deployments and settings remain outside this action.
 See evidence/protected-approval.md for the authorization record and, after
 integration, evidence/workspace-integration.md for the exact implementation SHA.
+
+
+## Workspace integration complete
+
+Implementation e91d91572f537e7ae81cd2d4024e64bf8261a2df is integrated into the
+original workspace on feature/agent-application-plan. The approved protected
+content hash matches the committed diff. Locked sync,31 installation-sensitive
+regressions, CLI doctor, real HTTP smoke and strict docs passed there. The final
+follow-up records evidence only; the full implementation checks above remain
+valid for unchanged code. See evidence/workspace-integration.md.

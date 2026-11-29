@@ -35,4 +35,5 @@ CI success, human approval or production deployment.
 All required local acceptance checks pass. The user approved the protected changes
 and AGENTS.md changes for local commit/integration. Public release, remote CI and
 production deployment are not claimed. The workspace integration record identifies
-the exact implementation commit after the fast-forward.
+implementation e91d91572f537e7ae81cd2d4024e64bf8261a2df and the successful
+installation-sensitive checks after its completed fast-forward.

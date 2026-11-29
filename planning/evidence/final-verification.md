@@ -5,7 +5,7 @@ Candidate worktree: `/tmp/agent-application-v1`, branch
 completed source/guides were staged for protected human review. The user has now
 approved those changes and AGENTS.md explicitly; see protected-approval.md. Local
 commit and workspace integration are authorized. The exact resulting SHA is
-recorded in workspace-integration.md after integration. No remote push, release,
+recorded in workspace-integration.md: e91d91572f537e7ae81cd2d4024e64bf8261a2df. No remote push, release,
 publication or target settings change is authorized by this local action.
 
 ## Actual final results
