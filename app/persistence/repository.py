@@ -319,6 +319,39 @@ class RunRepository:
                 query = query.where(RunRow.owner == owner)
             return [self._snapshot(session, row) for row in session.scalars(query)]
 
+    def latest(
+        self,
+        *,
+        owner: str,
+        workflow_id: str,
+        workflow_version: str,
+        status: RunStatus | None = None,
+    ) -> RunSnapshot | None:
+        """Read one matching newest run without a bounded application-side scan."""
+        with self._session() as session:
+            query = select(RunRow).where(
+                RunRow.owner == owner,
+                RunRow.workflow_id == workflow_id,
+                RunRow.workflow_version == workflow_version,
+            )
+            if status is not None:
+                query = query.where(RunRow.status == status.value)
+            row = session.scalar(
+                query.order_by(RunRow.created_at.desc(), RunRow.id).limit(1)
+            )
+            return self._snapshot(session, row) if row is not None else None
+
+    def latest_successful(
+        self, *, owner: str, workflow_id: str, workflow_version: str
+    ) -> RunSnapshot | None:
+        """Find the most recent successful baseline for one explicit namespace."""
+        return self.latest(
+            owner=owner,
+            workflow_id=workflow_id,
+            workflow_version=workflow_version,
+            status=RunStatus.SUCCEEDED,
+        )
+
     def bind_steps(self, identifier: UUID, specs: Sequence[StepSpec]) -> None:
         """Freeze step metadata once; reject changed or missing recovery steps."""
         with self._session() as session:

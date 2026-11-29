@@ -298,3 +298,51 @@ def test_missing_sqlite_readiness_does_not_create_a_database(tmp_path: Path) -> 
     assert repo.current_revision() is None
     assert not repo.is_ready()
     assert not database.exists()
+
+
+def test_latest_queries_filter_owner_workflow_version_and_success() -> None:
+    """Find a schedule baseline without scanning a bounded unrelated history list."""
+    repository = RunRepository("sqlite:///:memory:")
+    repository.migrate()
+    filters = {
+        "workflow_id": "schedule.tick",
+        "workflow_version": "1.0.0",
+        "owner": "schedule:a:1.0.0",
+    }
+    assert (
+        repository.latest(
+            owner="schedule:a:1.0.0",
+            workflow_id="schedule.tick",
+            workflow_version="1.0.0",
+        )
+        is None
+    )
+
+    def create(
+        *,
+        owner: str = "schedule:a:1.0.0",
+        workflow_id: str = "schedule.tick",
+        version: str = "1.0.0",
+    ) -> RunSnapshot:
+        return repository.create(
+            owner=owner,
+            workflow_id=workflow_id,
+            workflow_version=version,
+            request={},
+            configuration={},
+        )
+
+    successful = create()
+    repository.start(successful.id)
+    repository.finish(successful.id, {"saved": True})
+    pending = create()
+    create(owner="schedule:b:1.0.0")
+    create(workflow_id="website.research")
+    create(version="2.0.0")
+    latest = repository.latest(
+        owner="schedule:a:1.0.0", workflow_id="schedule.tick", workflow_version="1.0.0"
+    )
+    assert latest is not None and latest.id == pending.id
+    baseline = repository.latest_successful(**filters)
+    assert baseline is not None and baseline.id == successful.id
+    repository.close()

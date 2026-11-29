@@ -13,3 +13,9 @@ Test accepted and rejected records at the boundary. Document incompatible schema
 [Parent guide](../README.md) · [Shared instructions](../../AGENTS.md) · [Ontology](../../docs/architecture/ontology.md)
 
 ReadyResponse is the explicit readiness contract; HealthResponse remains liveness.
+
+`schedules.py` defines ScheduleSpec (disabled by default, versioned interval and
+ResearchRequest) and ScheduleResult (persisted tick identity, source-hash delta,
+comparison baseline and ResearchReport). They describe explicit manual ticks;
+loading a record does not start a timer or permit provider/network access.
+See [workflow usage and recovery boundaries](../workflows/README.md).

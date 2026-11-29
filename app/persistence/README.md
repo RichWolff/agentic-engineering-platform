@@ -39,3 +39,9 @@ New SQLite namespace directories are created with mode 0700 and new database
 files with mode 0600. Existing directory/file modes are not changed; operators
 own existing access policy. Missing-file readiness and pre-migration state calls
 do not create an empty database. Actual migrations are an explicit write action.
+
+`latest(owner=..., workflow_id=..., workflow_version=..., status=...)` and
+`latest_successful(...)` filter in SQL before selecting one recent record.
+Manual schedule ticks use separate owner namespaces per schedule ID/version,
+so comparison baselines do not depend on scanning a bounded recent-runs list.
+These read methods add no migration or automatic execution.
