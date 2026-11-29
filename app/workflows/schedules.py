@@ -46,7 +46,8 @@ async def tick(
         json.dumps(configuration, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
     repository = service.repository
-    owner = "schedule:" + spec.id + ":" + spec.version
+    namespace = hashlib.sha256((spec.id + ":" + spec.version).encode()).hexdigest()
+    owner = "schedule:" + namespace
     filters = {
         "owner": owner,
         "workflow_id": "schedule.tick",

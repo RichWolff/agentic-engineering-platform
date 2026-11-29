@@ -1,6 +1,7 @@
 """Verify real PostgreSQL migrations using only owned disposable containers."""
 
 from collections.abc import Iterator
+from pathlib import Path
 import json
 import subprocess
 import time
@@ -157,3 +158,43 @@ def test_postgres_populated_prior_revision_upgrade(
     assert restored.workflow_id == "sample"
     assert restored.artifacts == []
     assert restored.created_at.tzinfo is not None
+
+
+def test_postgres_schedule_tick_persists_and_compares_long_identity(
+    postgres_repository: RunRepository, tmp_path: Path
+) -> None:
+    """Real PostgreSQL supports schedule namespaces, replay and source baselines."""
+    import asyncio
+    from datetime import UTC, datetime, timedelta
+
+    from pydantic import HttpUrl
+
+    from app.contracts.research import ResearchRequest
+    from app.contracts.schedules import ScheduleSpec
+    from app.workflows.research import create_research_service
+    from app.workflows.schedules import tick
+
+    repo = postgres_repository
+    repo.migrate()
+    service = create_research_service(tmp_path / "state", fixture=True)
+    service.repository.close()
+    service.repository = repo
+    spec = ScheduleSpec(
+        id="a" * 96,
+        version="1" * 60 + ".0.0",
+        enabled=True,
+        request=ResearchRequest(
+            seed_urls=[HttpUrl("https://fixture.example/")],
+            objective="Find refund period",
+            use_sitemap=False,
+        ),
+    )
+    now = datetime(2026, 11, 29, 12, 1, tzinfo=UTC)
+    first = asyncio.run(tick(spec, service, clock=lambda: now))
+    assert asyncio.run(tick(spec, service, clock=lambda: now)) == first
+    second = asyncio.run(tick(spec, service, clock=lambda: now + timedelta(hours=1)))
+    assert second.previous_tick_id == first.tick_run_id
+    assert (
+        second.changes.added == second.changes.removed == second.changes.changed == []
+    )
+    assert repo.get(first.tick_run_id).artifacts

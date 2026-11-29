@@ -17,7 +17,9 @@ class ScheduleSpec(Record):
     """
 
     id: str = Field(pattern=r"^[a-z][a-z0-9_.-]{0,95}$")
-    version: str = Field(default="1.0.0", pattern=r"^[0-9]+\.[0-9]+\.[0-9]+$")
+    version: str = Field(
+        default="1.0.0", max_length=64, pattern=r"^[0-9]+\.[0-9]+\.[0-9]+$"
+    )
     enabled: bool = False
     interval_seconds: int = Field(default=3600, ge=60, le=604800)
     request: ResearchRequest

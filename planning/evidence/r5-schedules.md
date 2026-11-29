@@ -1,7 +1,7 @@
 # R5.4 manual schedule ticks and independent research QA
 
 Owner: architecture_audit, branch feature/scheduled-research, isolated worktree
-/tmp/agent-scheduled-research. Baseline 8713095; parent495459b integrated for its
+/tmp/agent-scheduled-research. Baseline 8713095; parent 495459b integrated for its
 public ResearchService.configuration_snapshot(request). Paths: schedule
 contracts/workflow/tests, approved persistence latest-query extension and tests,
 local READMEs, this evidence. Parent owns CLI wiring and broader docs.
@@ -17,11 +17,11 @@ local READMEs, this evidence. Parent owns CLI wiring and broader docs.
   red output /tmp/r5-query-red.log.
 - Interim schedule implementation depended on the agreed parent helper before
   it was integrated: 9 failed/8 passed, all missing configuration_snapshot.
-  After parent495459b integration, schedule+persistence tests33 passed.
+  After parent 495459b integration, schedule+persistence tests 33 passed.
 - `uv run pytest tests/schedules tests/persistence/test_run_repository.py
   tests/research tests/api/test_research.py -q --cov=app.workflows.schedules
   --cov=app.contracts.schedules --cov-report=term-missing --cov-fail-under=90`:
-  54 passed in3.57sec; new schedule contract/workflow combined coverage94.51%.
+  54 passed in 3.57 seconds; new schedule contract/workflow combined coverage 94.51%.
   This exercises actual offline SDK fixtures, SQLite checkpoints and source/report
   artifacts, plus schedule cancellation, safe failures and config drift.
 - Strict mypy: no issues in112 source files. Initial test dict unpacking types
@@ -30,7 +30,7 @@ local READMEs, this evidence. Parent owns CLI wiring and broader docs.
 
 ## Implemented limits and persistence
 
-ScheduleSpec defaults disabled, interval60..604800seconds, bounded
+ScheduleSpec defaults disabled, interval 60..604800 seconds, bounded
 ResearchRequest, explicit ID/version. A caller invokes async tick(spec,service,
 clock=aware_clock). No daemon or external notifications. Exact successful bucket
 replay returns the original typed persisted result and original artifact refs;
@@ -39,7 +39,7 @@ active/failed/cancelled duplicates reject and cannot steal or retry writes.
 Exact ScheduleSpec and nonsecret research selection/budgets are snapshots;
 changed config on the same schedule version rejects SCHEMA_DRIFT. Bumping the
 spec version deliberately resets the hash-comparison baseline. SQL filtered
-latest queries avoid an arbitrary1000-row retention boundary. Source hashes
+latest queries avoid an arbitrary 1000-row retention boundary. Source hashes
 identify added/removed/changed stable source IDs from the most recent successful
 same-ID/version tick; failures and other schedules are excluded.
 
@@ -51,7 +51,7 @@ existing records; no destructive downgrade or deletion is performed.
 
 ## Independent root research review
 
-Source review plus the54-test offline research/API/schedule regression above
+Source review plus the 54-test offline research/API/schedule regression above
 found a concrete cleanup regression: optional search ran before _retrieve's
 try/finally, so a search error/cancellation leaked the already-created managed
 fetcher. Standalone real RED test /tmp/test_r5_research_resource_qa.py fails
@@ -62,3 +62,28 @@ Review is technical evidence, not independent human approval.
 No UI, Mermaid, or browser behavior changed in this slice; browser visual review
 was not performed. No external provider, public website, deployment or
 notification was invoked. Parent owns shared CLI/README/docs integration.
+
+## Portability hardening and final checks
+
+A post-implementation boundary regression failed before the fix:
+`uv run pytest tests/schedules/test_schedule_ticks.py -k identity_fits -q`
+reported owner length 170 > PostgreSQL's String128. The schedule namespace now
+uses `schedule:` plus SHA256(id:version), preserving full ID/version in typed
+configuration/results; versions are bounded to 64 characters. The same regression
+then passed. Actual RED log: /tmp/r5-owner-red.log.
+
+Real PostgreSQL verification, using the existing digest-pinned, uniquely labelled
+disposable fixture and no shared database/container:
+`uv run pytest tests/persistence/test_postgresql.py -m postgresql -q` → 3 passed
+in 17.08 seconds, including a real schedule with max-length identity, replay,
+source comparison and saved artifacts. Owned-container label query was empty
+after cleanup. Legacy migration tests remain unchanged and green.
+
+Final behavior checks with the hash fix: `uv run pytest --cov=app` → 278 passed,
+4 explicitly marked container/PostgreSQL cases deselected, combined coverage
+90.22%. Default tests require no public websites or model credentials. Strict
+mypy: 112 sources passes. Locked sync reports 136 resolved/132 checked packages.
+Whole-tree Ruff/Black, strict Sphinx, real HTTP startup/root/docs smoke and
+pip-audit pass; no known vulnerabilities (local editable distribution skipped).
+Pre-commit first reformatted the newly added PostgreSQL test; rerun passes.
+No source/test behavior changed after those results; final evidence is prose.

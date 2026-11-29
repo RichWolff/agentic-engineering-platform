@@ -293,3 +293,14 @@ def test_failed_tick_is_not_a_comparison_baseline(
         tick(specification(), service, clock=lambda: NOW + timedelta(hours=2))
     )
     assert third.previous_tick_id == first.tick_run_id
+
+
+def test_schedule_identity_fits_supported_postgresql_owner_column(
+    service: ResearchService,
+) -> None:
+    """Long valid schedule names cannot overflow PostgreSQL's owner namespace."""
+    spec = specification(id="a" * 96, version="1" * 60 + ".0.0")
+    result = asyncio.run(tick(spec, service, clock=lambda: NOW))
+    assert len(service.repository.get(result.tick_run_id).owner) <= 128
+    with pytest.raises(ValidationError):
+        specification(version="1" * 61 + ".0.0")
