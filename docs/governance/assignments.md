@@ -1,6 +1,6 @@
 # Bootstrap assignment registry
 
-## Active feature assignments
+## Feature assignment history
 
 ### Docs navigation header overflow
 
@@ -13,8 +13,16 @@
   GitHub controls usable without overlap; retain the full toctree on desktop
   and mobile; pass strict Sphinx and docs-site checks; visually inspect at
   desktop and narrow widths before approval.
-- **Status:** implementation complete; pending independent review and
-  desktop/narrow-browser visual inspection
+- **Approval evidence:** Richard Wolff (project manager) directed publication
+  on 2026-11-29 after receiving the exact candidate SHA above.
+- **Integration:** `bb22faffc2db22e332aa3bdc1594893b336430ac` on `main`.
+- **CI:** [platform checks passed](https://github.com/RichWolff/agentic-engineering-platform/actions/runs/46261996884).
+- **Pages:** [documentation deployed](https://github.com/RichWolff/agentic-engineering-platform/actions/runs/46261996779).
+- **Browser review:** A browser-control tool was unavailable in this session.
+  The published HTML confirms that page navigation is in the sidebar and the
+  header retains only the brand and utility controls; pixel-level desktop and
+  narrow-width inspection remains outstanding.
+- **Status:** integrated and published; browser visual inspection pending
 
 The engineering project manager must add each assignment before work begins,
 including owner, exact allowed paths, baseline SHA, acceptance criteria, and
