@@ -1,0 +1,9 @@
+# Review scanner exceptions before adopting them; no vulnerability ignore list.
+scan:
+  skip-dirs:
+    - .venv
+    - .git
+    - docs/_build
+    - .mypy_cache
+    - .pytest_cache
+    - .ruff_cache

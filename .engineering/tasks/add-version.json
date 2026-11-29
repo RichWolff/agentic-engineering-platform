@@ -1,0 +1,41 @@
+{
+  "id": "add-version",
+  "goal": "Add GET /version with a typed version response and API tests. This is a future example, not a completed endpoint.",
+  "owner": "assigned-engineer",
+  "role": "full-stack-engineer",
+  "allowed_paths": [
+    "app/api",
+    "app/contracts",
+    "app/main.py",
+    "app/README.md",
+    "tests/api",
+    "docs/reference",
+    "docs/operations.md"
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "version-response",
+      "description": "GET /version returns HTTP 200 with a documented typed JSON response."
+    },
+    {
+      "id": "red-green",
+      "description": "Attach the actual failing then passing API test output."
+    },
+    {
+      "id": "handoff",
+      "description": "Update folder guides and API/ops guidance; request independent review of the exact SHA."
+    }
+  ],
+  "skill": "add-typed-api-endpoint",
+  "expected_artifacts": [
+    "diff",
+    "test-evidence",
+    "ops-handoff"
+  ],
+  "required_checks": [
+    "pytest",
+    "mypy",
+    "ruff",
+    "docs"
+  ]
+}

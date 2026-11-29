@@ -4,8 +4,9 @@ Documentation is part of a feature, not an appendix. It should help a reader
 answer three questions: What am I trying to do? What happens to my data or
 change along the way? What evidence tells me the outcome?
 
-These standards apply to the platform and to every project using its `docs`
-profile.
+These standards apply to this scaffold and projects created from it. Every
+maintained folder has a README; the root tree and published folder guides use
+that same canonical content.
 
 ## Write a short, task-first story
 
@@ -46,8 +47,9 @@ audience and one flow. Use the same names for components that appear in code,
 configuration, and tests. When the flow changes, update its diagram in the same
 feature.
 
-This repository uses MyST and Sphinx's Mermaid extension. Standard Mermaid
-fences render on GitHub and in the Sphinx HTML build. CI uses strict Sphinx
+This repository uses MyST directive fences for Sphinx Mermaid rendering.
+GitHub Mermaid fences use a different opening marker (`mermaid` rather than
+`{mermaid}`); verify the renderer you intend to support. CI uses strict Sphinx
 warnings so broken documentation references fail validation.
 
 For browser readability, use the shared responsive Sphinx styling: keep one
@@ -64,17 +66,17 @@ or fullscreen for detail. On narrow screens, allow horizontal scrolling instead
 of shrinking labels. After editing, build the docs and inspect the rendered page
 in a browser at desktop and narrow viewport sizes. Confirm every word is visible,
 nodes and arrows do not overlap, and the graph remains usable without relying on
-zoom. CI checks diagram structure and styling but cannot detect visual
-clipping. A successful Sphinx build alone is not a visual check; the agent must
+zoom. The docs build can catch syntax/references, but does not validate diagram
+structure, styling, or visual clipping. A successful Sphinx build alone is not a visual check; the agent must
 inspect the browser rendering and report that check before handoff.
 
-The CI documentation check also protects the home page's project summary and
-direct consumer links, plus the responsive styles and zoom controls for the
-platform's diagrams. Update those checks when the site structure changes.
+The example CI builds Sphinx documentation; there is no custom rendered-site
+validator or shipping gate for a particular layout. Review visual usability
+while adapting the docs to your project.
 
-## Consumer repository checklist
+## Project documentation checklist
 
-For each consumer project:
+For this scaffold and each derived project:
 
 1. Describe the reader's goal, supported path, and expected result.
 2. Map source data, transformations, stores, and destinations for boundary
@@ -84,5 +86,5 @@ For each consumer project:
    automation.
 5. Build docs in CI and review the diagram with the code change.
 
-See the [consumer repository guide](../getting-started/consumer-repositories.md)
+See the [project customization guide](../getting-started/customization.md)
 for the initial integration steps.

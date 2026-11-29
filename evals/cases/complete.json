@@ -1,0 +1,13 @@
+{
+  "task_id": "add-version",
+  "synthetic": true,
+  "changed_paths": ["app/api/version.py", "app/contracts/version.py", "app/main.py", "tests/api/test_version.py", "docs/reference/api.rst"],
+  "satisfied_criteria": ["version-response", "red-green", "handoff"],
+  "artifacts": {"diff": "fixture:example-diff", "test-evidence": "fixture:red-green-transcript", "ops-handoff": "fixture:example-handoff"},
+  "checks": [
+    {"name": "pytest", "passed": true, "evidence": "fixture:pytest-report"},
+    {"name": "mypy", "passed": true, "evidence": "fixture:mypy-report"},
+    {"name": "ruff", "passed": true, "evidence": "fixture:ruff-report"},
+    {"name": "docs", "passed": true, "evidence": "fixture:docs-report"}
+  ]
+}

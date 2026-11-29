@@ -1,0 +1,10 @@
+/* Tables scroll on narrow pages so definitions keep readable column widths. */
+@media (max-width: 40rem) {
+  .bd-content .pst-scrollable-table-container {
+    overflow-x: auto;
+  }
+
+  .bd-content table {
+    min-width: 38rem;
+  }
+}

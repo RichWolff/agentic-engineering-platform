@@ -1,25 +1,26 @@
 schema_version: 1
 project:
-  name: agentic-engineering-platform
-  role: consumer-zero
-  version: 0.0.0
-  python: ">=3.11"
-profiles:
-  required:
-    - git-core
-    - python-core
-    - python-library
-    - docs
-    - security-enhanced
-  conditional:
-    pydantic-ai: when-platform-agents-exist
-    performance: when-performance-sensitive-capabilities-exist
+  name: agentic-project-scaffold
+  role: agent-application-template
+  version: 0.1.0
+  python: ">=3.14"
 policies:
   integration_contracts: pydantic
   llm_agent_framework: pydantic-ai
   docs_build: sphinx-strict-with-mermaid
   documentation_storytelling: task-first
-  data_flow_diagrams: required-at-component-and-data-boundaries
-  self_governance: mandatory
+  folder_guides: readme-in-every-maintained-directory
   self_approval: prohibited
   candidate_as_trusted_governance: prohibited
+  development_skills: repository-local-canonical
+  task_contract: pydantic-task-spec
+  evaluations: deterministic-runtime-and-declared-handoffs
+  model_setup: optional-explicit-provider
+  run_history: opt-in-external-project-namespace
+  artifact_storage: opt-in-external-project-namespace
+  runtime_configuration: explicit-resource-composition
+  operational_state: external-sqlalchemy-alembic-checkpoints
+  mcp_policy: explicit-enable-and-reviewed-schema-hash
+  reference_workflow: bounded-cited-website-research
+  scheduled_execution: explicit-enabled-manual-ticks
+  template_extensions: executable-typed-generators

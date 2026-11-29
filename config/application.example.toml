@@ -1,0 +1,6 @@
+# Nonsecret example. Uncomment to select a profile; use --use-model separately.
+# research_profile = "local"
+[profiles.profiles.local.settings]
+provider = "openai-compatible"
+model = "choose-your-local-model"
+base_url = "http://127.0.0.1:11434/v1"

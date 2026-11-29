@@ -1,6 +1,11 @@
+# Shared scaffold hooks. Python 3.14 and uv must be available before install.
+# Ruff/Black versions match the project dependency pins.
+default_language_version:
+  python: python3.14
+
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.11.13
+    rev: v0.17.6
     hooks:
       - id: ruff
   - repo: https://github.com/psf/black

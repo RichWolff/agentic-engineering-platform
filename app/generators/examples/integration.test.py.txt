@@ -1,0 +1,23 @@
+"""Behavior checks for the generated integration, requiring no credentials."""
+
+import asyncio
+from app.integrations.__NAME__ import (
+    Input,
+    Output,
+    normalize,
+    run,
+)
+
+
+def test_normalizes_text() -> None:
+    """Exercise meaningful typed behavior rather than source-text structure."""
+    assert normalize(Input(text="  hello   world  ")) == Output(
+        text="hello world", word_count=2
+    )
+
+
+def test_runs_typed_example() -> None:
+    """Execute the complete generated integration with deterministic local data."""
+    assert asyncio.run(run(Input(text="  hello   world  "))) == Output(
+        text="hello world", word_count=2
+    )

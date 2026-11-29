@@ -1,92 +1,59 @@
-# CI pipeline and the tools behind it
+# Packages, CI and why they are here
 
-The CI pipeline asks five different questions about the same candidate commit:
-is the code clean and typed, do tests pass, are security checks clean, do the
-docs build, and can the package be built and imported? The `quality-gate`
-aggregates those results. A passing gate is evidence for review; it does not
-replace an independent reviewer or automatically configure branch protection.
+Run `make verify` before handing a change to another engineer. It runs pinned
+format/lint checks, strict typing, deterministic tests and evaluations, strict
+Sphinx and actual HTTP startup smoke. `make security` additionally audits the
+installed lockfile dependencies and runs Bandit. Network audits are separate
+from the credential-free application tests.
 
-## Candidate commit through CI
+| Package/tool | Purpose | Why this choice |
+| --- | --- | --- |
+| Python 3.14, uv, uv.lock | Interpreter, local application packaging and locked dependency setup | One reproducible application environment and agentctl entry point |
+| FastAPI, Uvicorn | Typed HTTP/OpenAPI and ASGI serving | Small API adapters share workflow contracts with CLI |
+| Pydantic, pydantic-settings | Validated boundary records and explicit environment settings | Reject unknown input; exclude credentials from serialization |
+| Pydantic AI slim | Actual agent/tool execution, TestModel, usage limits | Reuse upstream typed agent primitives; optional provider SDK group |
+| Typer | agentctl commands and generated help | Same services, explicit operator paths and selections |
+| SQLAlchemy, Alembic, psycopg | Run/step state and migrations on SQLite/PostgreSQL | Durable checkpoints and tested fresh/N-1 upgrades |
+| MCP SDK, JSON Schema | stdio/Streamable HTTP sessions and reviewed remote contracts | Standard transport, typed envelopes and schema-pinned approval |
+| HTTPX, HTTPcore, defusedxml | Protocol clients, connection-pinned native public retrieval, safe sitemap parsing | Bound network I/O and reject unsafe XML/destinations |
+| pytest, pytest-cov | Behavioral contracts, e2e, security, migration and deployment evidence | Tests assert observable outcomes, not folder conformance |
+| mypy, Ruff, Black | Full typing, lint/docstring presence and formatting | Keep generated and handwritten source maintainable |
+| pre-commit, Gitleaks | Local checks and secret scanning | Catch issues before handoff; humans still review semantics |
+| pip-audit, Bandit, Trivy, actionlint | Dependency/code/image/config/workflow scans | Complement behavior tests; no single scan certifies security |
+| Sphinx, MyST, PyData theme, Mermaid | Task guides and offline reference publication | Readable developer navigation and simple data-flow diagrams |
+| Docker, Compose | Non-root application image and owned local deployment | Disposable verification, explicit digest and compatible rollback |
 
-```{mermaid}
-:zoom:
+The package is the downstream application itself. No removed
+`agentic_engineering_platform` package, policy installer, scaffold-layout gate,
+visual workflow builder or real platform/data connector is reintroduced.
 
+## Allowed delivery flow
+
+```mermaid
 flowchart TB
-accTitle: One candidate SHA flows through five checks and an aggregate gate
-accDescr: The same pull request commit is checked by quality, tests, security, docs, and package jobs; the aggregate gate passes only if every job succeeds, after which a reviewer decides whether to integrate it.
-
-  subgraph candidate["1. Candidate"]
-    sha[(Pull request commit SHA)]
+  subgraph change[Change]
+    A[Scoped branch] -->|failing test| B[Implement and refactor]
   end
-
-  subgraph checks["2. Parallel CI jobs"]
-    direction TB
-    quality([Quality])
-    tests([Tests])
-    security([Security])
-    docs([Docs])
-    package([Package])
-    gate{All five jobs pass?}
-    quality -->|result| gate
-    tests -->|result| gate
-    security -->|result| gate
-    docs -->|result| gate
-    package -->|result| gate
+  subgraph evidence[Evidence]
+    C[Quality and security] -->|offline fixtures| D[Docs and smoke]
   end
-
-  subgraph decision["3. Gate and decision"]
-    direction TB
-    review((Independent human review))
-    integrate[(Merge to main)]
-    review -->|approval + repository rules| integrate
+  subgraph decision[Decision]
+    E[Independent review] -->|authorized promotion| F[Verified digest]
   end
-
-  candidate -->|same source revision| checks
-  checks -->|green quality-gate| decision
+  change -->|candidate SHA| evidence
+  evidence -->|recorded results| decision
 ```
 
-These jobs are defined in `.github/workflows/ci.yml`. Pull requests and pushes
-to `main` trigger them. The docs job also checks that the rendered landing page
-still explains the platform and links to usage guidance, and that each
-platform diagram retains responsive styling and zoom controls. The Pages
-workflow separately rebuilds and publishes the Sphinx site after relevant
-changes to `main`.
+CI preserves `python-quality`, `application-tests`, `offline-evaluations`,
+`documentation`, `security`, `service-startup` and `quality-gate`. Additional
+`container-startup`, `migrations` and `generated-project` checks establish
+actual disposable behavior. Actions use immutable SHAs, read-only default
+permissions, concurrency limits and deadlines. Default application tests need
+no model credentials; local MCP integration sessions are real protocol tests.
 
-CI currently builds and imports the wheel; it does not automatically publish
-a package or create a GitHub Release. The release evidence model can validate
-a record, but release approval and publication still require the authorized
-release process described in [bootstrap operations](../governance/bootstrap.md).
-
-## What gets installed with the package
-
-These are the package's declared runtime dependencies. They are added to a
-consumer when it installs the platform from Git:
-
-| Dependency | Why it is here | Current limitation |
-| --- | --- | --- |
-| `pydantic` | Rejects missing or unexpected fields and freezes validated governance records | Validates supplied records; it does not enforce Git or CI policy |
-| `PyYAML` | Reads YAML-backed governance records; the repo's tests load and validate the bootstrap exception registry | The package itself does not load consumer `.engineering/project.yaml` yet, so this runtime dependency is a candidate for cleanup |
-
-## What contributors and CI use
-
-These tools belong to this repository's development and CI setup. Installing
-the package in a consumer project does **not** install them:
-
-| Tool | Where it runs | Why it is used |
-| --- | --- | --- |
-| `uv` | Developer machine and GitHub Actions | Installs Python, syncs the committed lockfile, and builds distributions reproducibly |
-| `hatchling` | Package build | Builds from the `src/` layout without including unrelated repository files |
-| `ruff`, `black`, `mypy` | Local hooks and quality job | Lint, format, and strictly type-check the Python package |
-| `pytest` and `pytest-cov` | Unit-test job | Exercise accepted and rejected contracts; CI requires 80% coverage |
-| `pre-commit` | Developer machine | Runs pinned Python, YAML/TOML, whitespace, commit-message, and secret checks before handoff |
-| `gitleaks` | Local hook and CI security job | Detects committed credentials and secret-like material |
-| `pip-audit` | CI security job | Reports known vulnerabilities in installed Python dependencies |
-| `Sphinx`, `MyST`, `sphinxcontrib-mermaid` | Docs job and Pages build | Build strict HTML docs from reStructuredText/Markdown and display Mermaid data flows |
-| PyData Sphinx Theme | Docs job and Pages build | Provide responsive navigation, keyboard search, and page-level table of contents; used by the pandas and NumPy docs |
-| Sphinx Design | Docs job and Pages build | Provide responsive task cards on the docs landing page without a custom HTML layout |
-| Pydantic AI | Not installed today | The manifest selects it only if platform agents are introduced; no agent runtime is included in this release |
-
-The manifest and tool list describe the intended project profile. Not every
-profile is installed or enforced by a platform command today. See the
-[manifest and integration guide](../getting-started/using-the-platform.md)
-before adopting the checks in another repository.
+The optional manual image workflow requires configured administrator controls
+and tests the exact candidate digest before verified promotion. Its SBOM and
+provenance configuration is not a claim that publication occurred. There is no
+configured live staging/production target. Template copies must configure their
+own required checks, branch protection, environments and permissions; see
+[repository setup](../governance/repository-setup.md).

@@ -1,56 +1,104 @@
 # Repository engineering instructions
 
-This repository is consumer zero for the Agentic Engineering Platform. Follow
-the policies in `docs/governance/constitution.md` and the project manifest in
-`.engineering/project.yaml` for every change.
+This repository is a Python 3.14+ FastAPI scaffold. Before work, read SECURITY.md,
+the root README, `docs/architecture/ontology.md`,
+`docs/governance/engineering-policy.md`, and `.engineering/project.yaml`. Read the README and any scoped
+AGENTS.md in each affected directory.
+
+## Scaffold intent
+
+Help users start quickly with useful code, CI, tests, docs, folder examples,
+and explicit configuration. These are a starting point to adapt to the project.
+Do not add validators for scaffold layout, README coverage, task/skill metadata,
+or site design as shipping prerequisites. Folder guides publish available
+READMEs and tolerate folders without one. This checkout's contribution/review
+process is separate from what a new project chooses to adopt.
+
+## Roles and boundaries
+
+Canonical role briefs live in `.engineering/roles/`:
+
+- The staff behavioral UX/UI designer owns frontend AND documentation journeys,
+  including root/folder READMEs, accessibility, and task completion.
+- Full stack engineers own maintainable, fully typed code, TDD, contracts,
+  explanatory module/function docstrings, and technically accurate ops guidance.
+
+Development agents edit the repository. Application agents live under app/agents;
+tools are capabilities; workflows orchestrate. Roles, assignments, skills,
+context, artifacts, evaluations, and handoffs use the same ontology.
+Canonical skills live in .agents/skills; use add-typed-api-endpoint for assigned
+HTTP changes. TaskSpec JSON examples live in .engineering/tasks. A folder
+README describes local purpose; AGENTS.md supplies instructions; a role brief
+defines responsibility. Keep these sources consistent.
+Instructions are not an execution sandbox or automatic agent scheduler.
 
 ## Change lifecycle
 
-1. Read the applicable architecture and governance records before changing
-   shared policy, packaging, CI, or contracts.
-2. Work on a feature branch and isolated Git worktree when parallel work is
-   involved. Until platform automation exists, the project manager records
-   ownership and assignments in `docs/governance/assignments.md`.
-3. Keep changes within the assigned paths. Ask the project manager to integrate
-   shared configuration changes after feature work is ready.
-4. Run `uv run pre-commit run --all-files` and `uv run pytest` before handoff.
-   Include documentation changes and build with `uv run sphinx-build -W -b
-   html docs docs/_build/html`.
-5. Request independent review against the exact commit SHA. The author cannot
-   approve their own work. Until an approval registry exists, record review
-   evidence in the pull request.
-6. Do not claim release or lifecycle transitions without recorded evidence.
+1. Read architecture/governance records and local guides before editing.
+2. Record owner, baseline SHA, allowed paths, and acceptance criteria in
+   docs/governance/assignments.md. Work on a feature branch; use isolated
+   worktrees for parallel work and coordinate shared configuration changes.
+3. For behavior changes, write and run a failing test, implement, then refactor.
+   Record real red/green commands and outcomes in the PR. New configuration, CI, migrations, generators and documentation-generator
+   behavior also require an actual failing test before implementation. Plain
+   prose changes use relevant checks; never invent retrospective RED evidence.
+4. Update each affected folder README and relevant published documentation.
+5. Use Python 3.14 and `uv sync --locked --all-groups`. Run
+   `uv run pre-commit run --all-files`, `uv run ruff check .`,
+   `uv run black --check .`, `uv run mypy`, `uv run pytest --cov=app`,
+   `uv run python scripts/smoke_service.py`,
+   `uv run pip-audit --local --skip-editable`, and
+   `SPHINX_STRICT=1 uv run sphinx-build -W -b html docs docs/_build/html`.
+6. Request independent review of the exact final SHA. Record approval in the
+   PR. Authors cannot approve themselves or candidate governance validators.
 
-## Protected governance
+## Engineering and documentation
 
-Changes to mandatory policy, `.engineering/`, CI workflows, ownership rules,
-approval requirements, security controls, and release gates require an
-independent human review. A candidate workflow or candidate validator is not
-independent evidence for the change that modifies it. Remote enforcement is
-not configured by this checkout; see `docs/governance/bootstrap.md`.
-
-## Engineering rules
-
-- Python 3.11 or newer; use `uv` and the committed lockfile.
-- Use Pydantic models for persisted or cross-component contracts.
-- Use Pydantic AI if LLM agents are introduced; do not add another agent
-  framework without an approved governance change.
-- Run Ruff, Black, mypy, and pytest. Keep type checking strict.
+- Require Python 3.14+, uv, locked dependencies, strict typing, and Pydantic
+  boundary contracts. Use Pydantic AI when adding application LLM agents.
+- Add useful module and public interface docstrings; explain failures and side
+  effects. Keep clients injected and imports free of network effects.
 - Never commit secrets, credentials, or private data.
-- Document public interfaces, policy changes, and operational changes.
-- Write documentation as a clear story: reader goal, important steps, then
-  outcomes and evidence. Keep the story grounded in implemented behavior.
-- Add a simple Mermaid data-flow diagram when a change crosses component,
-  trust, persistence, workflow, or release boundaries. Label arrows with the
-  data or event being passed, explain the diagram in nearby prose, and keep one
-  diagram focused on one flow.
-- Group separable phases with Mermaid `subgraph`s. Keep node and arrow labels
-  short; use subgraph-to-subgraph edges for phase transitions so each group's
-  internal layout stays clear. Do not increase global label font sizes to make
-  a graph look larger.
-- A successful Sphinx build is not a visual review. After changing a diagram,
-  inspect its rendered HTML in a browser at desktop and narrow viewport sizes.
-  Confirm every word is visible, nodes and arrows do not overlap, and narrow
-  pages scroll the diagram instead of shrinking it. Revise the graph until it
-  passes; report visual verification only when you have inspected the page.
-- Preserve backward compatibility or document a migration and rollback plan.
+- Every maintained directory has a README explaining purpose, contents,
+  dependencies, usage/tests, and links to its parent guide. Generated/vendor
+  directories are excluded; keep the root tree synchronized.
+- Tell a task-first story, grounded in implemented behavior. Add Mermaid data
+  flows for meaningful boundaries, use subgraphs for separable phases, and
+  label arrows with the exchanged data/event. Keep labels short; do not
+  increase global label font sizes. Follow documentation-standards.md.
+- After UI/diagram changes, inspect rendered HTML at desktop and narrow sizes.
+  Check clipping, overlaps, and horizontal diagram scrolling. A successful
+  Sphinx build is not visual evidence; report missing browser checks honestly.
+- Document migration and rollback. Changes to mandatory policy, .engineering/,
+  CI, security, ownership, and approval controls require independent human
+  review. Remote protections must be configured per repository.
+
+
+## Application runtime and operations
+
+Use app/config for provider/history/artifact settings and app/resources.py to
+compose explicit dependencies for the reference research workflow. Use app/contracts for TaskSpec, ArtifactRef,
+and RunRecord, and evals for separate handoff assessment and actual deterministic runtime evaluations. Install SDKs
+with the optional models group; never make paid/network model calls in default
+checks. The provider factory creates no request; app/agents composes actual SDK agents with explicit tools and usage budgets. History defaults off and stores
+only sanitized completed-run JSON under a user-chosen external root/project.
+Artifact storage is also opt-in; save generated files externally and keep
+ArtifactRef in run results. Users own artifact access, backups, and deletion.
+No repo-local memory/data directory, config/environment dumps, exception messages,
+or automatic recall. Instructions, skill selection, and eval passes are not
+permission grants or independent approval. GET /version remains an example task.
+
+
+Use `make verify` as the common local check, plus `make security` and explicitly
+selected container/PostgreSQL checks when applicable. `agentctl scaffold` creates
+working typed components; add behavior tests and update the explicit offline
+catalog. New coding procedures live in `.agents/skills/` for component creation,
+MCP, state migrations, evaluations, documentation and local operations.
+`agentctl docs generate` is offline. Do not add structural conformance gates.
+Research runs persist versioned configuration and checkpoints; recover only after
+stopping the prior worker. MCP discovery never approves a call; fixed admin
+profiles and reviewed schema hashes constrain execution. Fetched content is
+untrusted evidence. No silent mutation retry, arbitrary code/argv or paid live
+calls in default checks. Local deployment preserves owned state and only rolls
+back compatible image/schema pairs. Remote publication/settings require explicit
+authorization and independently reviewed evidence.
