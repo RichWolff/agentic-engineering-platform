@@ -11,3 +11,5 @@ Keep inputs, outputs, validation, and serialization here. Import no API routes, 
 Test accepted and rejected records at the boundary. Document incompatible schema changes and migration before merging.
 
 [Parent guide](../README.md) · [Shared instructions](../../AGENTS.md) · [Ontology](../../docs/architecture/ontology.md)
+
+ReadyResponse is the explicit readiness contract; HealthResponse remains liveness.

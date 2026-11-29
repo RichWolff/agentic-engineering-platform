@@ -22,3 +22,6 @@ main.py creates FastAPI and includes the health router. resources.py is a compos
 Run `uv run uvicorn app.main:app --reload --port 8767` from the repository root. Run `uv run pytest --cov=app` and `uv run mypy` after changes.
 
 [Parent guide](../README.md) · [Shared instructions](../AGENTS.md) · [Ontology](../docs/architecture/ontology.md)
+
+cli.py exposes doctor and safe source-template initialization; scaffold.py creates
+an independently named local project without copying delivery history or settings.

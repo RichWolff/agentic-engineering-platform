@@ -1,0 +1,23 @@
+name: agent-application
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:${AGENT_PORT:-8767}:8767"
+    restart: unless-stopped
+  database:
+    image: postgres:18
+    profiles: [postgres]
+    environment:
+      POSTGRES_USER: agent
+      POSTGRES_DB: agent
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a local database password for the postgres profile}
+    volumes:
+      - state:/var/lib/postgresql
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U agent -d agent"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  state:

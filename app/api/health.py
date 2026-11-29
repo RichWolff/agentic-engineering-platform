@@ -3,7 +3,7 @@
 from fastapi import APIRouter
 from fastapi.responses import RedirectResponse
 
-from app.contracts.health import HealthResponse
+from app.contracts.health import HealthResponse, ReadyResponse
 
 router = APIRouter(tags=["operations"])
 
@@ -18,3 +18,9 @@ def health() -> HealthResponse:
 def index() -> RedirectResponse:
     """Guide a browser opening the service root to its interactive API docs."""
     return RedirectResponse(url="/docs", status_code=307)
+
+
+@router.get("/ready", response_model=ReadyResponse)
+def ready() -> ReadyResponse:
+    """Report core service readiness without contacting optional model providers."""
+    return ReadyResponse(status="ready")

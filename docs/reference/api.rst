@@ -10,3 +10,7 @@ service. Liveness does not assert external dependency readiness.
 
 .. automodule:: app.main
    :members: create_app
+
+
+``GET /ready`` returns ``{"status": "ready"}`` for the configured core service.
+It does not contact optional model providers.

@@ -101,3 +101,13 @@ variables, or supply ArtifactSettings directly. app/resources.py composes these
 with provider and history settings for a future workflow. Users own artifact
 access, backups, and deletion; history cleanup never deletes artifact files.
 See the foundation guide for a complete configuration and reference handoff.
+
+
+## Local application commands
+
+Run `uv run agentctl doctor` for credential-free configuration diagnostics and
+`make verify` for standard local checks. `make test-integration` selects owned
+disposable container/database tests. `docker compose up --build` starts the core
+service bound to localhost; use `docker compose down` without deleting volumes
+to stop it. The postgres profile needs an explicitly supplied local database
+password. No remote registry, staging, production or GitHub settings are changed.

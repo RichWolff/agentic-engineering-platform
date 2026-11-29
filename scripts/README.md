@@ -12,3 +12,6 @@ There is no script checking folder layout, task/skill metadata, or site design
 before a project can ship. Adapt the helpers and CI to your own application.
 
 [Parent guide](../README.md) · [Instructions](../AGENTS.md)
+
+Makefile provides the standard command entry points; agentctl doctor validates
+configuration without contacting providers. No scaffold-conformance checks return.
