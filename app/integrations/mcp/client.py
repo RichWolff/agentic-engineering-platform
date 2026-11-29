@@ -12,6 +12,7 @@ import json
 import os
 import re
 from typing import Self
+from urllib.parse import unquote
 
 import httpx
 from jsonschema import Draft202012Validator
@@ -42,35 +43,122 @@ def environment_credential(name: str) -> SecretStr:
     return SecretStr(value)
 
 
+def _bounded_json(value: object, limit: int, invalid_code: str) -> None:
+    # Bound work before serialization/validation, including literal enum/const
+    # values. These limits are independent of a remote schema's own promises.
+    pending: list[tuple[object, int]] = [(value, 0)]
+    nodes = 0
+    characters = 0
+    while pending:
+        item, depth = pending.pop()
+        nodes += 1
+        if nodes > 1024 or depth > 32:
+            raise IntegrationError("limit_exceeded")
+        if isinstance(item, dict):
+            if len(item) > 128 or any(not isinstance(key, str) for key in item):
+                raise IntegrationError("limit_exceeded")
+            characters += sum(len(key) for key in item)
+            pending.extend((child, depth + 1) for child in item.values())
+        elif isinstance(item, list):
+            if len(item) > 128:
+                raise IntegrationError("limit_exceeded")
+            pending.extend((child, depth + 1) for child in item)
+        elif isinstance(item, str):
+            characters += len(item)
+        elif item is not None and not isinstance(item, (bool, int, float)):
+            raise IntegrationError(invalid_code)
+        if characters > min(limit, 128 * 1024):
+            raise IntegrationError("limit_exceeded")
+
+
 def _encoded(
     value: object, limit: int, *, invalid_code: str = "invalid_output"
 ) -> bytes:
+    _bounded_json(value, limit, invalid_code)
     try:
         encoded = json.dumps(
             value, sort_keys=True, separators=(",", ":"), allow_nan=False
         ).encode()
-    except ValueError, TypeError:
+    except ValueError, TypeError, RecursionError:
         raise IntegrationError(invalid_code) from None
     if len(encoded) > limit:
         raise IntegrationError("limit_exceeded")
     return encoded
 
 
-def _check_schema(schema: dict[str, JsonValue], depth: int = 0) -> None:
-    if depth > 32:
-        raise IntegrationError("limit_exceeded")
-    for key, value in schema.items():
-        # A remote tool must never make JSON-schema validation fetch a URI.
-        if key in {"$ref", "$dynamicRef"} and (
-            not isinstance(value, str) or not value.startswith("#")
-        ):
+def _check_schema(schema: dict[str, JsonValue]) -> None:
+    # Schema maps contain user-defined names. Literal const/default/enum payloads
+    # are data, not schemas. Inspect only actual JSON-Schema positions, then ask
+    # the upstream validator to check the complete root exactly once.
+    schema_maps = {"properties", "$defs", "definitions", "dependentSchemas"}
+    schema_lists = {"allOf", "anyOf", "oneOf", "prefixItems"}
+    schema_values = {
+        "items",
+        "additionalProperties",
+        "contains",
+        "not",
+        "if",
+        "then",
+        "else",
+        "propertyNames",
+        "unevaluatedProperties",
+        "unevaluatedItems",
+        "contentSchema",
+    }
+    unsupported = {
+        "pattern",
+        "patternProperties",
+        "$dynamicRef",
+        "$recursiveRef",
+        "$id",
+        "$anchor",
+        "$dynamicAnchor",
+        "dependencies",
+        "additionalItems",
+    }
+    expanded_nodes = 0
+
+    def reference_target(reference: JsonValue) -> JsonValue:
+        if not isinstance(reference, str) or not reference.startswith("#/"):
             raise IntegrationError("invalid_output")
-        if isinstance(value, dict):
-            _check_schema(value, depth + 1)
-        elif isinstance(value, list):
-            for item in value:
-                if isinstance(item, dict):
-                    _check_schema(item, depth + 1)
+        target: JsonValue = schema
+        for segment in unquote(reference[2:]).split("/"):
+            segment = segment.replace("~1", "/").replace("~0", "~")
+            if not isinstance(target, dict) or segment not in target:
+                raise IntegrationError("invalid_output")
+            target = target[segment]
+        return target
+
+    def walk(node: JsonValue, ancestors: frozenset[int], depth: int) -> None:
+        nonlocal expanded_nodes
+        expanded_nodes += 1
+        if expanded_nodes > 128 or depth > 24:
+            raise IntegrationError("limit_exceeded")
+        if isinstance(node, bool):
+            return
+        if not isinstance(node, dict) or id(node) in ancestors:
+            raise IntegrationError("invalid_output")
+        active = ancestors | {id(node)}
+        if unsupported.intersection(node) or node.get("uniqueItems") is True:
+            raise IntegrationError("invalid_output")
+        if "$ref" in node:
+            walk(reference_target(node["$ref"]), active, depth + 1)
+        for key, value in node.items():
+            if key in schema_maps and isinstance(value, dict):
+                for child in value.values():
+                    walk(child, active, depth + 1)
+            elif key in schema_lists and isinstance(value, list):
+                if len(value) > 8:
+                    raise IntegrationError("limit_exceeded")
+                for child in value:
+                    walk(child, active, depth + 1)
+            elif key in schema_values:
+                walk(value, active, depth + 1)
+        enum_values = node.get("enum")
+        if isinstance(enum_values, list) and len(enum_values) > 64:
+            raise IntegrationError("limit_exceeded")
+
+    walk(schema, frozenset(), 0)
     try:
         Draft202012Validator.check_schema(schema)
     except Exception:

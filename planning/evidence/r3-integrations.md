@@ -74,3 +74,33 @@ and SDK extension points; only tool discovery/call is exposed here.
 Root integration must rerun full regression and the integrated documentation
 build/review, and obtain independent review before claiming release status.
 No integration, release, or independent approval is claimed by this agent's tests.
+
+
+## Independent security follow-up
+
+The platform/security reviewer inspected the original MCP client and found:
+(1) recursively checking every nested dictionary as a schema rejected valid
+property names such as type and treated literal maps as schemas; (2) an approved
+pattern `(a+)+$` could run synchronous Python regex beyond a configured deadline.
+This is a substantive review failure, not covered by the original green suite.
+
+Actual RED: `uv run pytest tests/integrations/test_mcp_policy.py -q -k
+'schema_property_names or expensive_remote'` exited 1 with four failures: valid
+literal/property input was rejected, while pattern, patternProperties, and
+uniqueItems=true were accepted. No long hostile regex match was executed here;
+the independent review supplied the timing evidence.
+
+Fix: schema-aware map/list/value traversal preserves user property names and
+literal maps, rejects regex/expensive/dynamic namespaces before upstream checks,
+expands only acyclic local pointer refs within fixed work limits, bounds literal/
+argument JSON before serialization, and checks the complete root schema once.
+Compatibility limitations and numeric bounds are documented in the MCP README.
+A deadline cannot preempt arbitrary synchronous Python; no regex is moved into
+an unsafe GIL-holding thread. Independent retest remains pending at handoff.
+
+Follow-up GREEN: `uv run pytest tests/integrations -q --cov=app/integrations
+--cov-report=term-missing --cov-fail-under=90` passed 55 tests with 95.76%
+combined line/branch coverage. The suite includes real stdio and local HTTP
+sessions, namespace/approval/schema-drift gates, named-property/literal-map
+regressions, acyclic local references, rejected recursive references, and JSON/
+branch/enum limits. `uv run mypy app/integrations tests/integrations` passed.

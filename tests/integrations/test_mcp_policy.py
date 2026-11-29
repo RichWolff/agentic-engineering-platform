@@ -571,3 +571,151 @@ def test_caller_cancellation_is_preserved_and_owned_session_closes() -> None:
             await connection.discover()
 
     asyncio.run(scenario())
+
+
+def test_schema_property_names_and_literal_maps_remain_data() -> None:
+    """Properties named type/pattern and const payload maps are not schema nodes."""
+
+    async def scenario() -> None:
+        session = FakeSession()
+        session.input_schema = {
+            "type": "object",
+            "properties": {
+                "type": {"type": "string"},
+                "pattern": {"type": "string"},
+                "payload": {"const": {"pattern": "(a+)+$", "type": "literal"}},
+            },
+            "required": ["type", "pattern", "payload"],
+            "additionalProperties": False,
+        }
+        async with client(session) as discovery:
+            descriptor = (await discovery.discover())[0]
+        async with client(
+            session, approved={descriptor.id: descriptor.schema_hash}
+        ) as connection:
+            result = await connection.call(
+                descriptor.id,
+                {
+                    "type": "example",
+                    "pattern": "literal data",
+                    "payload": {"pattern": "(a+)+$", "type": "literal"},
+                },
+            )
+            assert result.structured_content == {"text": "hello"}
+        assert session.calls == 1
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "schema",
+    [
+        {
+            "type": "object",
+            "properties": {"text": {"type": "string", "pattern": "(a+)+$"}},
+        },
+        {"type": "object", "patternProperties": {"(a+)+$": {"type": "string"}}},
+        {
+            "type": "object",
+            "properties": {"rows": {"type": "array", "uniqueItems": True}},
+        },
+    ],
+)
+def test_expensive_remote_schema_keywords_are_rejected_before_approval(
+    schema: dict[str, Any],
+) -> None:
+    """V1 rejects regex/expensive schema behavior before synchronous validation."""
+
+    async def scenario() -> None:
+        session = FakeSession()
+        session.input_schema = schema
+        async with client(session) as connection:
+            with pytest.raises(IntegrationError) as failure:
+                await connection.discover()
+            assert failure.value.code == "invalid_output"
+        assert session.calls == 0
+
+    asyncio.run(scenario())
+
+
+def test_local_schema_refs_and_keyword_named_definitions_validate_correctly() -> None:
+    """Safe local refs preserve property-map semantics without loading remote data."""
+
+    async def scenario() -> None:
+        session = FakeSession()
+        session.input_schema = {
+            "type": "object",
+            "$defs": {"type": {"type": "string"}},
+            "properties": {"value": {"$ref": "#/$defs/type"}},
+            "required": ["value"],
+        }
+        async with client(session) as discovery:
+            descriptor = (await discovery.discover())[0]
+        async with client(
+            session, approved={descriptor.id: descriptor.schema_hash}
+        ) as connection:
+            await connection.call(descriptor.id, {"value": "valid data"})
+        assert session.calls == 1
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "schema",
+    [
+        {
+            "type": "object",
+            "$defs": {"loop": {"$ref": "#/$defs/loop"}},
+            "properties": {"value": {"$ref": "#/$defs/loop"}},
+        },
+        {"type": "object", "properties": {"value": {"$ref": "#/missing"}}},
+        {"type": "object", "properties": {"value": {"$ref": "#anchor"}}},
+        {"type": "object", "$id": "https://untrusted.invalid/schema"},
+        {"type": "object", "properties": {"value": {"$dynamicRef": "#node"}}},
+    ],
+)
+def test_recursive_or_unsupported_reference_semantics_are_not_approved(
+    schema: dict[str, Any],
+) -> None:
+    """V1 supports bounded local JSON-pointer refs, not recursive/dynamic namespaces."""
+
+    async def scenario() -> None:
+        session = FakeSession()
+        session.input_schema = schema
+        async with client(session) as connection:
+            with pytest.raises(IntegrationError) as failure:
+                await connection.discover()
+            assert failure.value.code == "invalid_output"
+        assert session.calls == 0
+
+    asyncio.run(scenario())
+
+
+def test_schema_branch_enum_and_argument_work_limits_are_explicit() -> None:
+    """Approval cannot opt into unbounded schema branching or literal/input work."""
+
+    async def scenario() -> None:
+        schemas: list[dict[str, Any]] = [
+            {"type": "object", "allOf": [{"type": "object"}] * 9},
+            {"type": "object", "properties": {"value": {"enum": list(range(65))}}},
+        ]
+        for schema in schemas:
+            session = FakeSession()
+            session.input_schema = schema
+            async with client(session) as connection:
+                with pytest.raises(IntegrationError) as failure:
+                    await connection.discover()
+                assert failure.value.code == "limit_exceeded"
+            assert session.calls == 0
+        session = FakeSession()
+        async with client(session) as discovery:
+            descriptor = (await discovery.discover())[0]
+        async with client(
+            session, approved={descriptor.id: descriptor.schema_hash}
+        ) as connection:
+            with pytest.raises(IntegrationError) as failure:
+                await connection.call(descriptor.id, {"text": ["x"] * 129})
+            assert failure.value.code == "limit_exceeded"
+        assert session.calls == 0
+
+    asyncio.run(scenario())

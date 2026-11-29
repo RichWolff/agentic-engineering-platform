@@ -43,8 +43,22 @@ not remote attestation. Only connect servers whose operators you trust.
 
 Declared output schemas are validated; when a server omits one, only the typed
 MCP envelope is validated. All payloads remain untrusted data. Remote `$ref`
-lookups are rejected, and catalog size, schema depth, response bytes, pagination,
-and operation deadlines are bounded. There are no application-level mutation
+lookups are rejected. V1 accepts a conservative JSON-Schema subset: actual
+`pattern`/`patternProperties`, uniqueItems=true, dynamic/recursive references,
+$id/anchor namespaces, and legacy dependencies/additionalItems are rejected
+before approval. Properties named type/pattern and literal const/default/enum
+maps remain data, not schema keywords. Safe acyclic local JSON-pointer $refs
+are expanded within a 128-schema-node, 24-level budget. Combinator lists allow
+at most eight branches; enums allow at most 64 values. Full-root schema syntax
+is validated once after that inspection.
+
+Application JSON has independent work limits: 1024 nodes, depth 32, at most 128
+entries per collection, and 128 KiB aggregate string/key characters (or the
+smaller configured payload limit), before serialization and schema evaluation.
+Encoded bytes, catalog tools/cursors, and operation deadlines remain bounded.
+These restrictions deliberately reject some otherwise valid MCP schemas; they
+prevent untrusted regex or expanding schema work from blocking the event loop.
+Do not replace them with a regex thread timeout: Python regex can retain the GIL. There are no application-level mutation
 retries. Tool-reported errors become a generic failed envelope; exceptions use
 safe IntegrationError codes and never echo raw headers, arguments, or errors.
 
