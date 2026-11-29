@@ -5,7 +5,9 @@ on:
     branches: [main]
     paths:
       - "docs/**"
-      - "src/**"
+      - "app/**"
+      - "**/README.md"
+      - "scripts/**"
       - ".github/workflows/docs-pages.yml"
       - ".readthedocs.yaml"
       - "pyproject.toml"
@@ -32,10 +34,10 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: astral-sh/setup-uv@v10.4.0
-      - run: uv python install 3.11
-      - run: uv sync --locked --no-default-groups --extra docs
-      - run: SPHINX_STRICT=1 SPHINX_INTERSPHINX=1 uv run sphinx-build -W -b html docs docs/_build/html
-      - run: uv run python scripts/check_docs_site.py
+      - run: uv python install 3.14
+      - run: uv sync --locked --no-default-groups --group docs
+      - run: SPHINX_STRICT=1 SPHINX_INTERSPHINX=1 uv run --no-default-groups --group docs sphinx-build -W -b html docs docs/_build/html
+      - run: uv run --no-default-groups --group docs python scripts/check_docs_site.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

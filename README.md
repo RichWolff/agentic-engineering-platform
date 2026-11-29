@@ -1,138 +1,119 @@
-# Agentic Engineering Platform
+# Agentic Project Scaffold
 
-This is a Python library of validated governance contracts plus a reference
-repository for teams using coding agents. It documents how to scope agent work,
-check a candidate commit, and collect reviewable evidence. This repo is its own
-first consumer.
+Start a Python **3.14+** FastAPI project with typed contracts, TDD, established
+CI, and instructions for a staff behavioral UX/UI designer and full stack
+engineers. Create your own repository from this template; develop its code there.
+The first service is a health API. Application agents, tools, and workflows
+have documented extension points and do not execute yet.
 
-## Bootstrap status
+## Create, run, verify
 
-Release 0.0 establishes repository policy, a Pydantic contract package,
-reproducible Python tooling, CI, security scanning, and strict Sphinx docs.
-Remote branch protection, required checks, and Read the Docs publication still
-require repository-administrator setup; see [bootstrap operations](docs/governance/bootstrap.md).
-
-This package does not run or sandbox agents, enforce allowed paths, resolve the
-sample manifest, or configure CI. Today those controls require repository
-instructions, manual review, and project-owned workflows.
-
-## Develop this repository
+Use GitHub's **Use this template → Create a new repository** after the template
+setting is enabled. Follow [project setup](docs/getting-started/using-the-platform.md)
+to rename metadata, set maintainers, and enable repository protections.
 
 ```sh
-git clone https://github.com/RichWolff/agentic-engineering-platform.git
-cd agentic-engineering-platform
-uv sync --locked --all-groups --extra docs
+uv python install 3.14
+uv sync --locked --all-groups
+uv run uvicorn app.main:app --reload
+```
+
+Open `http://127.0.0.1:8000/docs` to explore the API. In another terminal:
+
+```sh
+curl --fail http://127.0.0.1:8000/health
+```
+
+Expect HTTP 200 and `{"status":"ok"}`. No model credentials, database, or login
+are needed. Read [operations](docs/operations.md) for startup without reload,
+shutdown, logs, configuration, troubleshooting, and rollback.
+
+## Repository map
+
+Each maintained directory has a README explaining what belongs there, its
+interfaces, immediate contents, relevant tests/commands, and parent guidance.
+Read the local guide before changing code. Generated builds, caches, virtual
+environments, and third-party files are excluded from this documentation rule.
+The published docs include these same READMEs rather than another edited copy.
+
+<!-- repository-tree -->
+```text
+├── .claude/ — Claude Code adapters
+│   └── agents/ — Claude Code agent definitions
+├── .engineering/ — Engineering records
+│   └── roles/ — Development agent roles
+├── .github/ — GitHub collaboration
+│   └── workflows/ — Repository automation
+├── app/ — Service application
+│   ├── agents/ — Application agent extension point
+│   ├── api/ — HTTP adapters
+│   ├── contracts/ — Boundary contracts
+│   ├── tools/ — Tool extension point
+│   └── workflows/ — Application workflow extension point
+├── docs/ — Published project guidance
+│   ├── _static/ — Documentation assets
+│   ├── _templates/ — Documentation templates
+│   ├── architecture/ — Architecture and ontology
+│   │   └── decisions/ — Architecture decision history
+│   ├── getting-started/ — Developer onboarding
+│   ├── governance/ — Engineering governance
+│   └── reference/ — Interface reference
+├── scripts/ — Engineering checks and docs support
+└── tests/ — Behavior verification
+    ├── agents/ — Agent test extension point
+    ├── api/ — HTTP contract tests
+    ├── tools/ — Tool test extension point
+    └── workflows/ — Workflow test extension point
+```
+<!-- /repository-tree -->
+
+Start with [application code](app/README.md), [tests](tests/README.md),
+[engineering roles](.engineering/roles/README.md), [CI](.github/workflows/README.md),
+[documentation](docs/README.md), or [engineering scripts](scripts/README.md).
+
+## Shared vocabulary and agent roles
+
+Read [the ontology](docs/architecture/ontology.md) and [AGENTS.md](AGENTS.md).
+Development agents edit the repository; application agents reason at runtime;
+tools provide capabilities; workflows orchestrate; contracts validate data.
+GitHub Actions workflows automate repository checks, not application tasks.
+
+The [staff behavioral UX/UI designer](.engineering/roles/ux-designer.md) owns
+frontend AND documentation journeys, including root/folder READMEs. The
+[full stack engineer](.engineering/roles/full-stack-engineer.md) owns typed,
+maintainable code, TDD, meaningful module/function docstrings, and accurate ops
+handoff. Codex uses AGENTS.md; Claude Code and Copilot have thin adapters to the
+same role briefs. These instructions do not sandbox agents or launch a team.
+
+## Make a first change
+
+Read the local README, record scope and acceptance criteria, and work on a
+feature branch. Write and run a failing test, implement, then refactor. Run:
+
+```sh
+uv run pre-commit run --all-files
 uv run ruff check .
 uv run black --check .
-uv run mypy src
-uv run pytest --cov=agentic_engineering_platform --cov-fail-under=80
+uv run mypy
+uv run pytest --cov=app --cov-report=term-missing
+uv run python scripts/check_structure.py
+uv run python scripts/smoke_service.py
 SPHINX_STRICT=1 uv run sphinx-build -W -b html docs docs/_build/html
+uv run python scripts/check_docs_site.py
 ```
 
-Start with [the contributor code map](docs/getting-started/developing-the-platform.md),
-[`AGENTS.md`](AGENTS.md), and [contribution steps](CONTRIBUTING.md). The main
-areas are `src/` (contracts), `.engineering/` (policy records),
-`.github/workflows/` (CI), `tests/`, and `docs/`.
+Update the affected folder guide and interface docs; request independent review
+of the final SHA. See [contributing](CONTRIBUTING.md), [developer setup](docs/getting-started/developing-the-platform.md),
+and [CI rationale](docs/architecture/ci-and-toolchain.md). CI cannot prove TDD
+chronology or usability; attach actual red/green and UX/ops review evidence.
 
-## Documentation and data flows
+## Adoption and limitations
 
-The docs explain how agents are scoped to assigned paths, how a candidate moves
-through CI and independent review, and which tools support those controls.
-The current scope controls rely on instructions and manual review; this repo
-does not yet sandbox agents or automatically lease file paths. See
-[the public documentation site](https://richwolff.github.io/agentic-engineering-platform/),
-[consumer setup guide](docs/getting-started/using-the-platform.md),
-[agent boundaries](docs/architecture/agent-boundaries.md),
-[CI and toolchain choices](docs/architecture/ci-and-toolchain.md),
-[reusable patterns](docs/architecture/patterns.md),
-[the architecture flow](docs/architecture/data-flows.md),
-[documentation standards](docs/governance/documentation-standards.md), and
-[publishing options](docs/hosting.md).
+Repository settings, Pages, Read the Docs, CODEOWNERS, and deployment access
+controls need administrator setup per project. See [publishing](docs/hosting.md).
+The current starter has no frontend, persistence, authentication, containers,
+application LLM runtime, or agent orchestration engine. Pydantic AI is the
+approved choice when application agents are added.
 
-## Integrate into a project repository
-
-The current bootstrap release provides a small Python package with validated
-Pydantic governance contracts. It does not yet provide a profile installer or
-an engineering CLI, so consumers adopt the documented controls and checks
-manually.
-
-### 1. Install the package
-
-The repository is public, so no GitHub authentication is needed to install the
-package. In a `uv`-managed Python project, add the platform pinned to an approved commit
-or release tag. For this release:
-
-```sh
-uv add "agentic-engineering-platform @ git+https://github.com/RichWolff/agentic-engineering-platform.git@v0.0.1"
-```
-
-Commit the resulting `pyproject.toml` and `uv.lock` changes. Upgrade only after
-reviewing a newer approved commit and its release evidence. The package
-requires Python 3.11 or newer.
-
-### 2. Add a project manifest
-
-Create `.engineering/project.yaml` in the consuming repository and choose only
-profiles that match its stack. For example:
-
-```yaml
-schema_version: 1
-project:
-  name: my-project
-  role: consumer
-  python: ">=3.11"
-profiles:
-  required:
-    - git-core
-    - python-core
-    - python-library
-    - security-enhanced
-  conditional:
-    docs: when-project-documentation-exists
-policies:
-  integration_contracts: pydantic
-  llm_agent_framework: pydantic-ai
-```
-
-Remove Python profiles for non-Python projects, and require `pydantic-ai` only
-when the repository contains LLM agents. Add database, ML, data, performance,
-or deployment profiles only when relevant. Until profile resolution is
-implemented, this manifest records the selected policies for maintainers and
-reviewers; it does not automatically configure tools.
-
-### 3. Adopt the repository controls
-
-Use the platform's [engineering constitution](docs/governance/constitution.md)
-and [bootstrap procedures](docs/governance/bootstrap.md) as the starting point
-for the consuming repository's `AGENTS.md`, contribution guide, and pull
-request checks. Keep project-specific instructions and add the relevant
-requirements: isolated worktrees for parallel features, explicit ownership,
-independent review against an exact commit SHA, Pydantic for persisted or
-integration contracts, and documentation updates with each feature.
-
-For Python consumers, configure Ruff, Black, mypy, pytest, secret scanning,
-dependency auditing, and a CI quality gate in their own workflow. For an LLM
-agent, use Pydantic AI and validate its tool inputs and outputs. For docs,
-configure a strict Sphinx build. Protect the default branch and require the
-quality gate and independent review in the repository's hosting settings.
-
-### 4. Validate evidence contracts
-
-The package validates records produced by your workflow. It does not run the
-checks or fetch the evidence URL:
-
-```python
-from agentic_engineering_platform.governance import CheckResult
-
-result = CheckResult(
-    name="tests",
-    result="passed",
-    evidence="https://github.com/acme/project/actions/runs/123",
-)
-print(result.model_dump())
-```
-
-For the full project adoption path, see the
-[integration guide](docs/getting-started/using-the-platform.md). The project
-manifest and exception registry describe this repository's policies and
-temporary manual controls.
+The historical `v0.0.1` tag retains the former governance library. This branch
+is an application scaffold. See [migration and rollback](docs/migration.md).

@@ -1,25 +1,18 @@
 schema_version: 1
 project:
-  name: agentic-engineering-platform
-  role: consumer-zero
-  version: 0.0.0
-  python: ">=3.11"
+  name: agentic-project-scaffold
+  role: scaffold
+  version: 0.1.0
+  python: ">=3.14"
 profiles:
-  required:
-    - git-core
-    - python-core
-    - python-library
-    - docs
-    - security-enhanced
+  required: [git-core, python-core, python-service, docs, security-enhanced]
   conditional:
-    pydantic-ai: when-platform-agents-exist
-    performance: when-performance-sensitive-capabilities-exist
+    pydantic-ai: when-application-agents-are-implemented
 policies:
   integration_contracts: pydantic
   llm_agent_framework: pydantic-ai
   docs_build: sphinx-strict-with-mermaid
   documentation_storytelling: task-first
-  data_flow_diagrams: required-at-component-and-data-boundaries
-  self_governance: mandatory
+  folder_guides: readme-in-every-maintained-directory
   self_approval: prohibited
   candidate_as_trusted_governance: prohibited

@@ -1,0 +1,39 @@
+# Run and own the service
+
+## Start and verify
+
+Use Python 3.14+ and the committed lockfile. From the project root:
+
+```sh
+uv sync --locked --no-default-groups
+uv run --no-default-groups uvicorn app.main:app --host 0.0.0.0 --port 8000
+curl --fail http://127.0.0.1:8000/health
+```
+
+Expect HTTP 200 and `{"status":"ok"}`. This checks process liveness only.
+Uvicorn's default logs go to the process output streams; capture stdout/stderr
+with your service manager. Development uses `--reload`; ops startup omits it.
+Stop a foreground server with Ctrl+C; service managers should send SIGTERM and
+wait for graceful shutdown before forcing termination.
+
+## Configuration and diagnosis
+
+The starter requires no environment variables, credentials, database, or model
+provider. Host/port are Uvicorn command options. Binding `0.0.0.0` listens on all
+interfaces: place any shared deployment behind your chosen TLS/access control
+and process supervisor. Deployment infrastructure is project-specific.
+
+- Connection refused: inspect server startup logs and the configured host/port.
+- Port already in use: stop the other process or select a different port.
+- Python version error: install 3.14 and re-sync the lockfile.
+- Unexpected health JSON: verify the running commit, restart, and repeat the probe.
+- A future dependency outage: add a separate readiness contract; do not redefine
+  this liveness endpoint silently.
+
+## Roll back
+
+Record the deployed commit before updates. In an isolated checkout, select the
+previous known-good commit, sync its lockfile, restart the service, and repeat
+the health probe. The starter has no persistent data or schema migrations.
+Future projects must document data compatibility before rollback. See
+[CI evidence](architecture/ci-and-toolchain.md) and [migration](migration.md).

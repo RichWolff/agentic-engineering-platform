@@ -2,8 +2,7 @@
 
 ## Consumer zero
 
-This platform governs its own repository to the same applicable standards it
-distributes. No permanent bootstrap exemption exists. Each capability is
+This scaffold applies the engineering standards it supplies to new projects. No permanent bootstrap exemption exists. Each capability is
 adopted in the next development increment after it becomes usable. The
 `.engineering/project.yaml` manifest identifies the platform's profiles.
 
@@ -44,5 +43,5 @@ to its scope. Publish only through authorized release automation.
 ## Continuous improvement
 
 Repeated failures become reproducible regression tests and proposed platform
-improvements. Every release includes a self-adoption assessment, outstanding
-bootstrap exceptions, known limitations, and required consumer actions.
+improvements. Every change records executed checks, outstanding manual controls, limitations,
+and migration/rollback steps where behavior or policy changes.

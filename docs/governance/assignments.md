@@ -28,3 +28,31 @@ The engineering project manager must add each assignment before work begins,
 including owner, exact allowed paths, baseline SHA, acceptance criteria, and
 status. Record independent approval against the final immutable SHA before
 integration. This manual registry is temporary under exception `BOOT-002`.
+
+## FastAPI scaffold conversion
+
+- **Implementation owner:** Codex, assigned by Richard Wolff's implementation request.
+- **Baseline SHA:** `e4505f844b33b84e2950920f22b204ae30bcaa7a`.
+- **Allowed paths:** root project metadata and guidance; `app/`, `tests/`,
+  `scripts/`, `docs/`, `.engineering/`, `.github/`, `.claude/`; removal of the
+  legacy `src/` library. Shared configuration integration is part of this assignment.
+- **Acceptance:** Python 3.14, runnable typed FastAPI service, preserved quality
+  gates, canonical ontology/roles, README in every maintained folder, published
+  folder guides, clean-checkout setup and recorded checks.
+- **Status:** implemented on feature/fastapi-scaffold; independent approval pending.
+- **TDD evidence:** with Python 3.14 and dependencies installed, the health
+  tests first failed with `ModuleNotFoundError: app`; after implementation,
+  `uv run pytest --cov=app` passes five tests with 100% application coverage.
+- **Validation:** pre-commit, strict mypy, Ruff/Black, vulnerability audit,
+  HTTP process startup, folder-tree checks, strict Sphinx, and published-guide
+  checks pass. A separate clean Git checkout and fresh environment also pass
+  setup, tests, typing, startup, and documentation checks.
+- **Visual evidence:** Chromium inspected the homepage, root/folder guides,
+  ontology, and health diagram at 1440px and 390px. Mermaid renders, labels fit
+  in nodes, mobile diagrams scroll from left to right, and the mobile sidebar
+  opens. Definition tables scroll to preserve readable text. Screenshots and
+  measurements are local build artifacts under docs/_build/review.
+- **Review limitation:** these are author checks, not independent governance
+  approval. CI changes and template enablement await independent human review.
+- **Migration/rollback:** legacy package consumers retain `v0.0.1`; new projects
+  use the template. Revert this feature commit to restore the prior library.

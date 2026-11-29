@@ -1,0 +1,22 @@
+# Published project guidance
+
+Task-oriented onboarding, folder guides, architecture, API reference, governance, migration, and operations.
+
+## Contents and boundaries
+
+index.rst is the front door; operations.md is the ops handoff. conf.py composes Sphinx and includes README sources into ignored generated folder guides.
+
+## Child folders
+
+- [_static/](_static/README.md): Shared styles for readable Mermaid diagrams.
+- [_templates/](_templates/README.md): Small Sphinx presentation overrides used by the existing PyData theme.
+- [architecture/](architecture/README.md): The shared component vocabulary, permitted interactions, implemented data flow, agent boundaries, and tool rationale.
+- [getting-started/](getting-started/README.md): Guides that get a new user from a template copy to a running service and first reviewed change.
+- [governance/](governance/README.md): Mandatory controls, assignments, documentation standards, and administrator setup.
+- [reference/](reference/README.md): Precise current service contracts and public API descriptions.
+
+## Work here
+
+Run `SPHINX_STRICT=1 uv run sphinx-build -W -b html docs docs/_build/html`. Follow docs/AGENTS.md and review rendered desktop/narrow layouts for UI or diagram edits.
+
+[Parent guide](../README.md) · [Shared instructions](../AGENTS.md) · [Ontology](../docs/architecture/ontology.md)

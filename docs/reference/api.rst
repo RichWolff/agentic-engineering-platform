@@ -1,8 +1,12 @@
-Governance API
-==============
+Service API
+===========
 
-These models validate governance records. They do not execute CI, enforce
-project policies, or authorize a release.
+The first public endpoint is ``GET /health``, returning HTTP 200 and
+``{"status": "ok"}``. Explore ``/docs`` and ``/openapi.json`` on the running
+service. Liveness does not assert external dependency readiness.
 
-.. automodule:: agentic_engineering_platform.governance
+.. automodule:: app.contracts.health
    :members:
+
+.. automodule:: app.main
+   :members: create_app
