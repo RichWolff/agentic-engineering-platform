@@ -49,3 +49,14 @@ async def test_interactive_docs_are_available() -> None:
     response = await get("/docs")
     assert response.status_code == 200
     assert "Swagger UI" in response.text
+
+
+@pytest.mark.anyio
+async def test_root_leads_to_interactive_docs() -> None:
+    """Opening the advertised service URL gives a useful API starting point."""
+    response = await get("/")
+    assert response.status_code == 307
+    assert response.headers["location"] == "/docs"
+    destination = await get(response.headers["location"])
+    assert destination.status_code == 200
+    assert "Swagger UI" in destination.text

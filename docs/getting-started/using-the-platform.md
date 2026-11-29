@@ -13,8 +13,8 @@ Do not copy historical assignments or approval claims into your new project.
    and the aggregate `quality-gate` required check. Template copies do not
    configure GitHub repository settings.
 3. Install Python 3.14 and uv, then run `uv sync --locked --all-groups`.
-4. Run `uv run uvicorn app.main:app --reload`. Open `http://127.0.0.1:8000/docs`
-   and request `http://127.0.0.1:8000/health`; expect `{"status":"ok"}`.
+4. Run `uv run uvicorn app.main:app --reload --port 8767`. Open `http://127.0.0.1:8767/docs`
+   and request `http://127.0.0.1:8767/health`; expect `{"status":"ok"}`.
 5. Read the root tree, [folder guides](../folder-guides/index),
    [ontology](../architecture/ontology.md), and role briefs before your first change.
 6. Run the [contributor checks](developing-the-platform.md), then hand off the

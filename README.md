@@ -15,13 +15,17 @@ to rename metadata, set maintainers, and enable repository protections.
 ```sh
 uv python install 3.14
 uv sync --locked --all-groups
-uv run uvicorn app.main:app --reload
+uv run uvicorn app.main:app --reload --port 8767
 ```
 
-Open `http://127.0.0.1:8000/docs` to explore the API. In another terminal:
+Keep that terminal running. Open `http://127.0.0.1:8767/`; the service redirects
+to its interactive API docs. Port 8000 may already belong to nginx or another
+service; this starter uses 8767. If your browser runs on another computer,
+`127.0.0.1` means that computer: use your environment's port forwarding or an
+SSH tunnel to the server running Uvicorn. In another terminal:
 
 ```sh
-curl --fail http://127.0.0.1:8000/health
+curl --fail http://127.0.0.1:8767/health
 ```
 
 Expect HTTP 200 and `{"status":"ok"}`. No model credentials, database, or login

@@ -4,7 +4,7 @@ Routes, request validation, status codes, and translation between HTTP and appli
 
 ## Contents and boundaries
 
-health.py implements GET /health and returns a HealthResponse. Keep orchestration in workflows and shared models in contracts.
+health.py implements GET /health and returns a HealthResponse; GET / redirects browsers to /docs. Keep orchestration in workflows and shared models in contracts.
 
 ## Work here
 

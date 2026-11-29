@@ -36,7 +36,16 @@ def main() -> None:
                     if response.status == 200 and json.load(response) == {
                         "status": "ok"
                     }:
-                        print("HTTP startup and health smoke check passed.")
+                        with urlopen(f"http://127.0.0.1:{port}/", timeout=1) as landing:
+                            if landing.status != 200 or not landing.url.endswith(
+                                "/docs"
+                            ):
+                                raise SystemExit(
+                                    "Service root did not redirect to API docs"
+                                )
+                        print(
+                            "HTTP startup, root navigation, and health smoke check passed."
+                        )
                         return
             except URLError, TimeoutError:
                 time.sleep(0.1)

@@ -16,6 +16,6 @@ main.py creates FastAPI and includes the health router. API adapters may call wo
 
 ## Work here
 
-Run `uv run uvicorn app.main:app --reload` from the repository root. Run `uv run pytest --cov=app` and `uv run mypy` after changes.
+Run `uv run uvicorn app.main:app --reload --port 8767` from the repository root. Run `uv run pytest --cov=app` and `uv run mypy` after changes.
 
 [Parent guide](../README.md) · [Shared instructions](../AGENTS.md) · [Ontology](../docs/architecture/ontology.md)

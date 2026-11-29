@@ -1,6 +1,6 @@
 # HTTP contract tests
 
-Tests for health JSON, OpenAPI discovery, and interactive docs availability.
+Tests for health JSON, OpenAPI discovery, interactive docs availability, and the root redirect.
 
 ## Contents and boundaries
 

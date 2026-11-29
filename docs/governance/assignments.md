@@ -56,3 +56,18 @@ integration. This manual registry is temporary under exception `BOOT-002`.
   approval. CI changes and template enablement await independent human review.
 - **Migration/rollback:** legacy package consumers retain `v0.0.1`; new projects
   use the template. Revert this feature commit to restore the prior library.
+
+## Local startup and root navigation fix
+
+- **Owner:** Codex, assigned by Richard Wolff's reported localhost 404.
+- **Baseline:** `c5b4ee345dffba42675936b288addeacd0607f84`.
+- **Allowed paths:** `app/`, `tests/api/`, `README.md`, `docs/`, `scripts/smoke_service.py`.
+- **Acceptance:** leave existing nginx on port 8000 alone; document port 8767;
+  redirect the service root to API docs; verify the real root and health URLs.
+- **Evidence:** confirmed nginx serves port 8000 and an unrelated application
+  serves 8766. The starter runs on 8767. The root test failed with HTTP 404,
+  then passed after the redirect; all six tests pass with 100% coverage.
+  Strict mypy, pre-commit, Sphinx, folder/doc checks, and real startup/root/health
+  probes pass. Chromium renders Swagger UI at the root destination at 1440px
+  and 390px; screenshots are in docs/_build/review/service-*.png.
+- **Status:** implemented on the scaffold feature branch; independent review pending.

@@ -1,7 +1,7 @@
 Service API
 ===========
 
-The first public endpoint is ``GET /health``, returning HTTP 200 and
+Opening ``/`` redirects to ``/docs``. The first public endpoint is ``GET /health``, returning HTTP 200 and
 ``{"status": "ok"}``. Explore ``/docs`` and ``/openapi.json`` on the running
 service. Liveness does not assert external dependency readiness.
 
