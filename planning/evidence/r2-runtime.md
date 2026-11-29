@@ -101,3 +101,14 @@ persistence, profile/settings, agent factory and runtime contracts;
 tests deselected; 93.60% statement coverage and 90.52% combined statement/branch
 coverage. No unclosed-database warnings remained. Coverage supplements the
 negative permission, drift, budget, cancellation and state tests above.
+
+## Full-regression integration correction
+
+The first full-worktree pytest/mypy run failed collection because the new
+persistence test_repository.py/test_settings.py basenames collided with existing
+foundation test modules in the repository's default import mode. Renamed only
+the new modules to test_run_repository.py/test_persistence_settings.py; no global
+import-mode change, test skip, assertion change or coverage relaxation was made.
+Earlier command logs retain the historical filenames accurately. Exact f415e59
+PostgreSQL retest: 2 passed in 9.20s; no owned containers remained. Strict Sphinx
+also passed at that commit. Full-regression rerun follows the naming correction.
