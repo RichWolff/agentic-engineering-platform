@@ -8,7 +8,7 @@ dependencies = [
   "pydantic-settings>=2.12,<3", "pydantic-ai-slim>=1.107,<2",
   "typer>=0.20,<1", "sqlalchemy>=2.0.47,<2.1", "alembic>=1.19,<2",
   "psycopg[binary]>=3.2,<4", "httpx>=0.28,<1", "httpcore[asyncio]>=1,<2",
-  "mcp>=1.30,<2", "jsonschema>=4.26,<5",
+  "mcp>=1.30,<2", "jsonschema>=4.26,<5", "defusedxml>=0.7,<1",
 ]
 
 [project.scripts]
@@ -36,6 +36,8 @@ dev = [
   "pip-audit>=2.8,<3",
   "types-jsonschema>=4,<5",
   "bandit>=1.8,<2",
+  "types-defusedxml>=0.7,<1",
+  "types-PyYAML>=6,<7",
 ]
 models = ["pydantic-ai-slim[openai,anthropic]>=1,<2"]
 docs = [
