@@ -73,3 +73,15 @@ there are no custom scaffold or documentation-layout checks before shipping.
    governance/documentation-standards
    hosting
    architecture/decisions/0001-scaffold-foundations
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Application decisions
+
+   architecture/decisions/0002-application-layout-and-packaging
+   architecture/decisions/0003-bounded-reference-orchestration
+   architecture/decisions/0004-operational-state-and-external-storage
+   architecture/decisions/0005-untrusted-transports-and-capabilities
+   architecture/decisions/0006-disposable-container-delivery
+   architecture/decisions/0007-shared-engineering-and-generated-docs
+   architecture/decisions/0008-generated-project-lifecycle

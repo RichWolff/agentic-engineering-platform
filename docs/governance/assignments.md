@@ -16,3 +16,16 @@
 For a new project, replace this assignment with its own owner, baseline,
 allowed paths, acceptance criteria, and review evidence. Review evidence belongs
 in its PR; a template copy does not inherit completed work or approval.
+
+
+## Agent application plan delivery
+
+- Owner: Codex with separate architect, runtime, MCP, web/security and QA review passes.
+- Baseline: f615f9d7f4442ed9cf93640e22499b735fdcb1a9; untracked .planning inputs preserved.
+- Scope: .planning/, planning/, app/, tests/, evals/, config/, examples/, deploy/,
+  migrations/, scripts/, docs/, root metadata/instructions, .agents/, .claude/,
+  .engineering/, and .github/. Shared configuration is integrated by the root owner.
+- Acceptance: .planning/06_ACCEPTANCE.md; actual evidence in planning/tracking.md.
+- Work: feature branches and isolated worktrees for implementation agents.
+- Review: independent exact-SHA review pending; no remote publication/settings change.
+- Rollback: restore prior source/lock; preserve all external storage and user volumes.

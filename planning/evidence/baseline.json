@@ -1,0 +1,137 @@
+{
+  "source_sha": "f615f9d7f4442ed9cf93640e22499b735fdcb1a9",
+  "isolated_checkout": "/tmp/agent-template-baseline-uzc85x2z",
+  "commands": [
+    {
+      "command": "uv sync --locked --all-groups",
+      "exit_code": 0,
+      "log": "/tmp/agent-template-baseline-0.log",
+      "observed_output_tail": [
+        " + typing-extensions==4.16.0",
+        " + typing-inspection==0.4.5",
+        " + urllib3==2.8.0",
+        " + uvicorn==0.55.0",
+        " + virtualenv==21.15.14"
+      ]
+    },
+    {
+      "command": "uv run pre-commit run --all-files",
+      "exit_code": 0,
+      "log": "/tmp/agent-template-baseline-1.log",
+      "observed_output_tail": [
+        "check yaml...............................................................Passed",
+        "check toml...............................................................Passed",
+        "fix end of files.........................................................Passed",
+        "trim trailing whitespace.................................................Passed",
+        "Detect hardcoded secrets.................................................Passed"
+      ]
+    },
+    {
+      "command": "uv run ruff check .",
+      "exit_code": 0,
+      "log": "/tmp/agent-template-baseline-2.log",
+      "observed_output_tail": [
+        "All checks passed!"
+      ]
+    },
+    {
+      "command": "uv run black --check --workers 1 .",
+      "exit_code": 0,
+      "log": "/tmp/agent-template-baseline-3.log",
+      "observed_output_tail": [
+        "All done! \u2728 \ud83c\udf70 \u2728",
+        "41 files would be left unchanged."
+      ]
+    },
+    {
+      "command": "uv run mypy",
+      "exit_code": 0,
+      "log": "/tmp/agent-template-baseline-4.log",
+      "observed_output_tail": [
+        "Success: no issues found in 40 source files"
+      ]
+    },
+    {
+      "command": "uv run pytest --cov=app --cov-report=term-missing",
+      "exit_code": 0,
+      "log": "/tmp/agent-template-baseline-5.log",
+      "observed_output_tail": [
+        "app/workflows/__init__.py        0      0      0      0   100%",
+        "------------------------------------------------------------------------",
+        "TOTAL                          354     20     88     20    91%",
+        "Required test coverage of 80.0% reached. Total coverage: 90.95%",
+        "============================== 57 passed in 5.85s =============================="
+      ]
+    },
+    {
+      "command": "uv run python -m evals",
+      "exit_code": 0,
+      "log": "/tmp/agent-template-baseline-6.log",
+      "observed_output_tail": [
+        "        \"passed\": false",
+        "      }",
+        "    }",
+        "  ]",
+        "}"
+      ]
+    },
+    {
+      "command": "uv run python scripts/smoke_service.py",
+      "exit_code": 0,
+      "log": "/tmp/agent-template-baseline-7.log",
+      "observed_output_tail": [
+        "INFO:     Uvicorn running on http://127.0.0.1:33847 (Press CTRL+C to quit)",
+        "INFO:     Shutting down",
+        "INFO:     Waiting for application shutdown.",
+        "INFO:     Application shutdown complete.",
+        "INFO:     Finished server process [1441021]"
+      ]
+    },
+    {
+      "command": "uv run pip-audit --local --skip-editable",
+      "exit_code": 0,
+      "log": "/tmp/agent-template-baseline-8.log",
+      "observed_output_tail": [
+        "No known vulnerabilities found"
+      ]
+    },
+    {
+      "command": "uv run sphinx-build -W -b html docs docs/_build/html",
+      "exit_code": 0,
+      "log": "/tmp/agent-template-baseline-9.log",
+      "observed_output_tail": [
+        "dumping search index in English (code: en)... done",
+        "dumping object inventory... done",
+        "build succeeded.",
+        "",
+        "The HTML pages are in docs/_build/html."
+      ]
+    }
+  ],
+  "dirty_state": "Tracked source clean; .planning/ input files untracked at audit start.",
+  "versions": {
+    "python": "3.14.10",
+    "uv": "0.13.10",
+    "docker": "29.2.1",
+    "compose": "5.0.2",
+    "psql": "17.8"
+  },
+  "results": {
+    "tests": 57,
+    "coverage_percent": 90.95,
+    "skipped": 0,
+    "all_commands_passed": true
+  },
+  "remote_observed": {
+    "visibility": "public",
+    "is_template": false,
+    "main_protected": false,
+    "rulesets": [],
+    "environments": {
+      "github-pages": [
+        "branch_policy"
+      ]
+    },
+    "license": null
+  }
+}
