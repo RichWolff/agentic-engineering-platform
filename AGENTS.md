@@ -1,20 +1,24 @@
 # Repository engineering instructions
 
-This repository is a Python 3.14+ FastAPI scaffold. Read the root README,
-`docs/architecture/ontology.md`, `docs/governance/constitution.md`, and
+This repository is a Python 3.14+ FastAPI scaffold. Before work, read SECURITY.md,
+the root README, `docs/architecture/ontology.md`, `docs/governance/constitution.md`, and
 `.engineering/project.yaml` before work. Read the README and any scoped
 AGENTS.md in each affected directory.
 
 ## Roles and boundaries
 
 Canonical role briefs live in `.engineering/roles/`:
+
 - The staff behavioral UX/UI designer owns frontend AND documentation journeys,
   including root/folder READMEs, accessibility, and task completion.
 - Full stack engineers own maintainable, fully typed code, TDD, contracts,
   explanatory module/function docstrings, and technically accurate ops guidance.
 
 Development agents edit the repository. Application agents live under app/agents;
-tools are capabilities; workflows orchestrate. Use ontology terms consistently.
+tools are capabilities; workflows orchestrate. Roles, assignments, skills,
+context, artifacts, evaluations, and handoffs use the same ontology. A folder
+README describes local purpose; AGENTS.md supplies instructions; a role brief
+defines responsibility. Keep these sources consistent.
 Instructions are not an execution sandbox or automatic agent scheduler.
 
 ## Change lifecycle
@@ -23,13 +27,16 @@ Instructions are not an execution sandbox or automatic agent scheduler.
 2. Record owner, baseline SHA, allowed paths, and acceptance criteria in
    docs/governance/assignments.md. Work on a feature branch; use isolated
    worktrees for parallel work and coordinate shared configuration changes.
-3. Write and run a failing behavior test, implement, then refactor. Record real
-   red/green commands and outcomes in the PR; do not claim unexecuted checks.
+3. For behavior changes, write and run a failing test, implement, then refactor.
+   Record real red/green commands and outcomes in the PR. For documentation or
+   configuration changes, run the relevant checks; do not invent failing tests.
 4. Update each affected folder README and relevant published documentation.
-5. Run `uv run pre-commit run --all-files`, `uv run ruff check .`,
+5. Use Python 3.14 and `uv sync --locked --all-groups`. Run
+   `uv run pre-commit run --all-files`, `uv run ruff check .`,
    `uv run black --check .`, `uv run mypy`, `uv run pytest --cov=app`,
    `uv run python scripts/check_structure.py`,
-   `uv run python scripts/smoke_service.py`, and
+   `uv run python scripts/smoke_service.py`,
+   `uv run pip-audit --local --skip-editable`, and
    `SPHINX_STRICT=1 uv run sphinx-build -W -b html docs docs/_build/html`.
    Run `uv run python scripts/check_docs_site.py` after the docs build.
 6. Request independent review of the exact final SHA. Record approval in the

@@ -23,7 +23,7 @@ jobs:
       - run: uv run black --check .
       - run: uv run python scripts/check_structure.py
       - run: uv run mypy
-  platform-unit-tests:
+  application-tests:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -31,7 +31,7 @@ jobs:
       - run: uv python install 3.14
       - run: uv sync --locked --all-groups
       - run: uv run pytest --cov=app --cov-report=term-missing --cov-fail-under=80
-  platform-docs:
+  documentation:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -40,7 +40,7 @@ jobs:
       - run: uv sync --locked --all-groups
       - run: SPHINX_STRICT=1 SPHINX_INTERSPHINX=1 uv run sphinx-build -W -b html docs docs/_build/html
       - run: uv run python scripts/check_docs_site.py
-  platform-security:
+  security:
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -65,14 +65,14 @@ jobs:
       - run: uv run python scripts/smoke_service.py
   quality-gate:
     if: always()
-    needs: [python-quality, platform-unit-tests, platform-docs, platform-security, service-startup]
+    needs: [python-quality, application-tests, documentation, security, service-startup]
     runs-on: ubuntu-latest
     steps:
       - name: Require all applicable checks
         env:
           QUALITY: ${{ needs.python-quality.result }}
-          UNIT_TESTS: ${{ needs.platform-unit-tests.result }}
-          DOCS: ${{ needs.platform-docs.result }}
-          SECURITY: ${{ needs.platform-security.result }}
+          UNIT_TESTS: ${{ needs.application-tests.result }}
+          DOCS: ${{ needs.documentation.result }}
+          SECURITY: ${{ needs.security.result }}
           STARTUP: ${{ needs.service-startup.result }}
         run: test "$QUALITY $UNIT_TESTS $DOCS $SECURITY $STARTUP" = "success success success success success"

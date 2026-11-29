@@ -113,6 +113,10 @@ chronology or usability; attach actual red/green and UX/ops review evidence.
 
 ## Adoption and limitations
 
+Read the [security policy](docs/security.md) before reporting vulnerabilities or
+changing access controls. Keep local secrets/session output out of versioned
+files; sanitized configuration examples remain versioned.
+
 Repository settings, Pages, Read the Docs, CODEOWNERS, and deployment access
 controls need administrator setup per project. See [publishing](docs/hosting.md).
 The current starter has no frontend, persistence, authentication, containers,

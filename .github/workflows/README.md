@@ -4,7 +4,7 @@ CI checks and documentation publication through GitHub Actions.
 
 ## Contents and boundaries
 
-ci.yml gates quality, coverage, docs, security, and real service startup on Python 3.14. docs-pages.yml publishes the strict Sphinx build.
+ci.yml gates python-quality, application-tests, documentation, security, and service-startup on Python 3.14. docs-pages.yml publishes the strict Sphinx build.
 
 ## Work here
 

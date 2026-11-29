@@ -1,3 +1,8 @@
+# Shared scaffold hooks. Python 3.14 and uv must be available before install.
+# Ruff/Black versions match the project dependency pins.
+default_language_version:
+  python: python3.14
+
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.6
@@ -24,3 +29,11 @@ repos:
     rev: v8.24.2
     hooks:
       - id: gitleaks
+  - repo: local
+    hooks:
+      - id: scaffold-folder-guides
+        name: Check scaffold folder READMEs and root tree
+        entry: uv run --locked --all-groups python scripts/check_structure.py
+        language: system
+        pass_filenames: false
+        always_run: true

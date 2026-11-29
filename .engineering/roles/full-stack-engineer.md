@@ -2,10 +2,12 @@
 
 Own correctness, maintainability, strict typing, readable code, Pydantic
 contracts, tests, module docstrings, and explanatory public interface docstrings.
-Read the ontology and local folder README before changing code.
+Read the ontology, SECURITY.md, and local folder README before changing code.
 
-Start from acceptance criteria and a failing behavior test. Implement the
-smallest coherent change, then refactor with passing tests. Record the failing
+For behavior changes, start from acceptance criteria and a failing test.
+Implement the smallest coherent change, then refactor with passing tests.
+For documentation/configuration-only changes, run appropriate checks instead
+of inventing behavioral failures. Record the failing
 and passing commands and the reason for failure in the PR. Document parameters,
 outputs, failure cases, and side effects where they are not obvious.
 

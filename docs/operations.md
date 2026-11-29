@@ -36,6 +36,9 @@ and process supervisor. Deployment infrastructure is project-specific.
 - A future dependency outage: add a separate readiness contract; do not redefine
   this liveness endpoint silently.
 
+See [the security policy](security.md) for exposure, private reporting, and
+agent/tool permission boundaries. Keep local credentials and logs out of Git.
+
 ## Roll back
 
 Record the deployed commit before updates. In an isolated checkout, select the

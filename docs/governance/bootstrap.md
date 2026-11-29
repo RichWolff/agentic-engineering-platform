@@ -10,7 +10,8 @@ manual records guide review; they do not enforce a filesystem sandbox. Review
 approvals identify the exact final commit. Report only executed checks.
 
 Read `.engineering/bootstrap_exceptions.yaml` for remaining manual controls.
-There is no planned platform CLI or lease engine required to start a project.
+The recorded controls are manual responsibilities; no automated assignment
+engine, filesystem sandbox, or policy installer is supplied.
 Use a feature branch and isolated worktrees for parallel features. See
 [operations](../operations.md), [migration](../migration.md), and
 [hosting](../hosting.md) for the service and documentation handoff.

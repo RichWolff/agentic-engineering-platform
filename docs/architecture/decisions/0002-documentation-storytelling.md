@@ -1,5 +1,9 @@
 # ADR 0002: Task-first documentation and Mermaid data-flow diagrams
 
+> Historical decision: this records the earlier repository design. Current
+> scaffold behavior is described in [ADR 0003](0003-fastapi-scaffold.md),
+> [the ontology](../ontology.md), and [engineering policy](../../governance/constitution.md).
+
 - Status: Accepted
 - Date: 2026-11-28
 

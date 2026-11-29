@@ -4,7 +4,7 @@ Tool-specific agent definitions that point to the shared repository roles.
 
 ## Contents and boundaries
 
-Keep Claude-specific discovery metadata here. Put canonical engineering rules in root AGENTS.md and role briefs, not duplicated prompts.
+Keep Claude-specific discovery metadata here. Put canonical engineering rules in root AGENTS.md and role briefs, not duplicated prompts. Shared adapters are versioned; settings.local.json and private session output stay local.
 
 ## Child folders
 

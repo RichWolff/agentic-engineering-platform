@@ -1,6 +1,6 @@
 # Engineering governance
 
-Mandatory controls, assignments, documentation standards, and administrator setup.
+Engineering policy, scoped assignments, documentation standards, and administrator setup for the scaffold and derived projects.
 
 ## Contents and boundaries
 

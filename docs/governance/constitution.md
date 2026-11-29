@@ -1,47 +1,59 @@
-# Engineering constitution
+# Scaffold engineering policy
 
-## Consumer zero
+## Apply the scaffold's own standards
 
-This scaffold applies the engineering standards it supplies to new projects. No permanent bootstrap exemption exists. Each capability is
-adopted in the next development increment after it becomes usable. The
-`.engineering/project.yaml` manifest identifies the platform's profiles.
+This Python 3.14+ FastAPI scaffold follows the engineering practices it supplies
+to new projects. `.engineering/project.yaml` records the selected practices;
+it is not an automatic profile installer. Derived projects own their policies,
+code, dependencies, CI settings, and operational handoff after copying the source.
 
 ## Trust and approvals
 
-Implementation authors cannot approve their own work. Evidence names exact
-commit SHAs. Candidate source, workflows, and validators are not trusted to
-validate changes that alter their own authority. Mandatory governance changes
-need independent human approval and a recorded migration and rollback plan.
+Implementation authors cannot approve their own changes. Review evidence names
+the exact final commit SHA. Candidate source, workflows, and validators cannot
+independently approve changes to their own authority. Mandatory policy, CI,
+security, ownership, and approval changes require independent human review,
+plus migration and rollback steps where those controls change.
 
 ## Quality and security
 
-Use reproducible locked dependencies, strict lint/format/type/test checks,
-secret and dependency scanning, and strict documentation builds. New persisted
-or integration contracts use Pydantic. LLM agents use Pydantic AI. Least
-privilege applies to automation. Never claim a control prevents an action until
-its enforcement has been tested in the relevant environment.
+Use Python 3.14+, uv, the committed lockfile, strict typing, lint/format checks,
+behavior tests with coverage, secret/dependency scanning, and strict Sphinx.
+New shared or persisted application contracts use Pydantic. Application LLM
+agents use Pydantic AI when introduced. The starter has no LLM runtime today.
+Follow the security policy and use least privilege in environments and automation.
+Do not claim instructions or checks enforce a control without actual evidence.
 
-## Documentation as the product story
+## Documentation and ownership
 
-Documentation explains the reader's task, the path through the system, and the
-resulting evidence. Keep the prose concrete and diagrams small. Use Mermaid
-data-flow diagrams for changes that cross component, trust, persistence,
-workflow, or release boundaries. Label each arrow with the data or event that
-moves, state what is implemented versus planned, and explain the diagram in
-nearby prose. These requirements apply to this platform and to every consumer
-project that selects the `docs` profile.
+Every maintained folder has a README explaining purpose, contents, dependencies,
+commands/tests, and its parent guide. Keep the root tree accurate; Sphinx
+publishes these canonical guides. Generated/vendor/local private files are excluded.
+The staff behavioral UX/UI designer owns frontend, README, and docs journeys;
+full stack engineers own code quality, TDD, typing, docstrings, and ops facts.
+Use the ontology consistently. Explain meaningful data/control boundaries with
+small Mermaid diagrams, label exchanged data/events, group separable phases,
+and distinguish implemented behavior from extension points. Inspect changed
+UI/diagrams in a browser at desktop and narrow sizes before claiming visual review.
 
 ## Git and delivery
 
-Develop on short-lived feature branches, isolate concurrent work in worktrees,
-record ownership, and keep shared configuration changes coordinated. Validate
-the final commit after rebasing. Integrate only independently approved feature
-SHAs. A release needs implementation, governance, adversarial, compatibility,
-upgrade, documentation, package, security, and integrity evidence appropriate
-to its scope. Publish only through authorized release automation.
+Use short-lived feature branches and isolated worktrees for concurrent work.
+Record owner, baseline SHA, allowed paths, and acceptance criteria before work.
+Coordinate shared configuration. For behavior changes, write a failing test,
+implement, then refactor; keep real red/green evidence in the PR. Use appropriate
+checks for documentation/configuration-only changes. Integrate independently
+approved final SHAs with passing required checks and documented ops handoff.
 
-## Continuous improvement
+Publishing follows the destination project's authorized workflow. The scaffold
+provides documentation publication, not a package release service or deployment
+platform. Repository administrators configure protected branches, CODEOWNERS,
+private reporting, and Pages/Read the Docs settings per repository.
 
-Repeated failures become reproducible regression tests and proposed platform
-improvements. Every change records executed checks, outstanding manual controls, limitations,
-and migration/rollback steps where behavior or policy changes.
+## Improvement and historical evidence
+
+Turn repeated defects into meaningful regression coverage and update guidance
+with implementation changes. Record actual checks, known limitations, manual
+controls, and migration/rollback where applicable. Historical ADRs and old
+assignment evidence describe this repository's history, not completed work or
+automation inherited by a new project.

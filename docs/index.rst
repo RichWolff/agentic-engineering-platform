@@ -61,12 +61,18 @@ are extension points. Instructions do not sandbox development agents.
    :caption: Governance and adoption
 
    getting-started/consumer-repositories
+   security
    governance/constitution
    governance/bootstrap
    governance/assignments
    governance/documentation-standards
    migration
    hosting
+   architecture/decisions/0003-fastapi-scaffold
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Historical decisions
+
    architecture/decisions/0001-bootstrap-toolchain
    architecture/decisions/0002-documentation-storytelling
-   architecture/decisions/0003-fastapi-scaffold

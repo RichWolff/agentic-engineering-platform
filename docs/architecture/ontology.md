@@ -16,6 +16,42 @@ Development agents are configured through repository instructions and role
 briefs. They do not live in `app/agents`. Those packages are reserved for the
 application a team builds from this scaffold. Instructions are not a sandbox.
 
+## Supporting development entities
+
+These terms describe responsibilities and records a coding agent may work with.
+They do not imply new runtime services or a directory for every noun.
+
+| Entity | Meaning | Scaffold example or boundary |
+| --- | --- | --- |
+| Role | Responsibility and expertise assigned to an agent | UX designer and full stack engineer briefs |
+| Task / assignment | Scoped work with an owner, baseline, allowed paths, and acceptance criteria | Assignment record and PR |
+| Instructions / policy | Rules guiding development | Root/scoped AGENTS.md and engineering policy |
+| Skill | Reusable procedure an agent follows | A documentation usability review procedure; no shared skill runtime is installed |
+| Context / resource | Information used to understand a task | Folder README, code, contracts, and architecture records |
+| Session / run | One execution of an agent working toward an outcome | A development session or future application agent invocation |
+| State | Current progress and intermediate execution results | Failing test, implementation complete, review pending |
+| Memory | Selected information retained across sessions | Explicit project decisions; private session history stays local |
+| Artifact | A concrete output of work | Commit diff, test report, screenshot, README |
+| Handoff | Transfer of responsibility with relevant context | Candidate SHA, contracts, checks, limitations, and ops instructions |
+| Environment / workspace | Where code runs and which dependencies/permissions are available | Isolated worktree and Python 3.14 environment |
+| Permissions / approvals | Allowed actions and separately recorded authorization | Runner tool permissions and independent human merge approval |
+| Evaluation / check | Evidence assessing an outcome | pytest, typing checks, or an evidence-backed UX review |
+| Hook / event | Lifecycle trigger and configured response | Git pre-commit checks; runner-specific hooks need explicit configuration |
+| Model / provider | Reasoning engine and its supplying service | Coding-assistant configuration; application models are deferred |
+
+A role defines responsibility; a development agent carries out an assignment
+under that role. Instructions govern the work, a skill guides a recurring
+procedure, tools perform operations, and a workflow coordinates steps. Context
+informs decisions. State belongs to a current run; memory carries selected
+information across runs. Artifacts contain outputs, evaluations assess them,
+and approvals authorize the next action. Evidence from an author or validator
+does not substitute for independent approval.
+
+Use handoffs to preserve the goal, interfaces, final SHA, executed checks,
+unresolved risks, and next owner. An ops handoff must include tested run/stop,
+configuration, health, logging, troubleshooting, and rollback guidance. Do not
+store secrets or private session transcripts in versioned memory/artifacts.
+
 ## Allowed interactions
 
 HTTP routes validate input and translate results. A simple health route can

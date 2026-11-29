@@ -20,7 +20,7 @@ required_index_content = (
     "architecture/ontology.html",
     "folder-guides/root.html",
     "operations.html",
-    "Search platform docs...",
+    "Search scaffold docs...",
     "Edit on GitHub",
 )
 missing = [text for text in required_index_content if text not in index]
@@ -33,7 +33,7 @@ header = index.split('<header id="pst-header"', maxsplit=1)[1].split(
 if "bd-navbar-elements" in header:
     sys.exit("Page navigation must not crowd the global header")
 if "Agentic Scaffold" not in header:
-    sys.exit("The compact global header must retain platform branding")
+    sys.exit("The compact global header must retain scaffold branding")
 if not all(
     control in header
     for control in ("search-button__button", "theme-switch-button", "navbar-icon-links")

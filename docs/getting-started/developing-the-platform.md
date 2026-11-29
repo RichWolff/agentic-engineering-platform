@@ -16,9 +16,14 @@ uv run mypy
 uv run pytest --cov=app --cov-report=term-missing
 uv run python scripts/check_structure.py
 uv run python scripts/smoke_service.py
+uv run pip-audit --local --skip-editable
 SPHINX_STRICT=1 uv run sphinx-build -W -b html docs docs/_build/html
 uv run python scripts/check_docs_site.py
 ```
+
+The pinned pre-commit hooks use Python 3.14 and check folder READMEs/tree
+as well as lint, formatting, file hygiene, and secrets. Ruff/Black versions
+match the project pins.
 
 Write and execute a failing behavior test before implementation. Record red
 and green commands in the PR, then refactor. The UX designer reviews the user

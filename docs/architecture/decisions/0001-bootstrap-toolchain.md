@@ -1,5 +1,9 @@
 # ADR 0001: Bootstrap toolchain and consumer-zero governance
 
+> Historical decision: this records the earlier repository design. Current
+> scaffold behavior is described in [ADR 0003](0003-fastapi-scaffold.md),
+> [the ontology](../ontology.md), and [engineering policy](../../governance/constitution.md).
+
 - Status: Accepted for Release 0.0 bootstrap
 - Date: 2026-11-28
 

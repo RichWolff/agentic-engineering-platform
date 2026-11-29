@@ -10,8 +10,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 project = "Agentic Project Scaffold"
 html_title = project
-copyright = "2026, Agentic Engineering Platform contributors"
-author = "Agentic Engineering Platform contributors"
+copyright = "2026, Agentic Project Scaffold contributors"
+author = "Agentic Project Scaffold contributors"
 extensions = [
     "myst_parser",
     "sphinx_design",
@@ -52,7 +52,7 @@ html_theme_options = {
     "show_nav_level": 1,
     "navigation_depth": 3,
     "show_toc_level": 2,
-    "search_bar_text": "Search platform docs...",
+    "search_bar_text": "Search scaffold docs...",
     "use_edit_page_button": True,
     "icon_links": [
         {

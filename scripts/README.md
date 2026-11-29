@@ -4,7 +4,7 @@ Small repository utilities used locally and by CI.
 
 ## Contents and boundaries
 
-check_structure.py verifies folder guides/tree; folder_docs.py publishes canonical READMEs; check_docs_site.py guards the rendered site; smoke_service.py probes a real server.
+check_structure.py verifies folder guides/tree locally and through pre-commit; folder_docs.py publishes canonical READMEs; check_docs_site.py guards the rendered site; smoke_service.py probes a real server.
 
 ## Work here
 

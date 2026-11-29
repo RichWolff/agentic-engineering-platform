@@ -1,4 +1,4 @@
-# Bootstrap assignment registry
+# Project assignments and review evidence
 
 ## Feature assignment history
 
@@ -27,7 +27,8 @@
 The engineering project manager must add each assignment before work begins,
 including owner, exact allowed paths, baseline SHA, acceptance criteria, and
 status. Record independent approval against the final immutable SHA before
-integration. This manual registry is temporary under exception `BOOT-002`.
+integration. The registry is a manual record under control `BOOT-002`; it does not enforce
+exclusive paths or inherit approvals into new projects.
 
 ## FastAPI scaffold conversion
 
@@ -71,3 +72,25 @@ integration. This manual registry is temporary under exception `BOOT-002`.
   probes pass. Chromium renders Swagger UI at the root destination at 1440px
   and 390px; screenshots are in docs/_build/review/service-*.png.
 - **Status:** implemented on the scaffold feature branch; independent review pending.
+
+## Scaffold guidance and configuration consistency
+
+- **Owner:** Codex, assigned by Richard Wolff's scaffold consistency request.
+- **Baseline:** `33afa8418e93cfea88e55fe7f0270c82f041032b`.
+- **Allowed paths:** root guidance/configuration and lockfile; `.engineering/`,
+  `.github/`, `.claude/`, `app/`, `tests/`, `docs/`, `scripts/check_docs_site.py`.
+- **Acceptance:** active instructions, security policy, project metadata, local
+  exclusions, pinned hooks, CI names, and docs describe the Python 3.14 FastAPI
+  scaffold. Historical decisions remain explicitly historical. Keep independent
+  review, secret checks, typing, tests, and documentation verification intact.
+- **Validation:** Python 3.14 pre-commit hooks (including the new folder-guide
+  hook), Ruff/Black, strict mypy, six tests/100% application coverage, real
+  root/health startup, pip-audit, strict Sphinx, and local documentation-link
+  checks pass. Ignore probes verify secrets/local state are excluded while
+  sanitized examples and shared configuration remain eligible for Git.
+- **Visual evidence:** Chromium reviewed the updated homepage, security page,
+  root README guide, ontology, and health diagram at 1440px and 390px. The
+  canonical security policy renders in Sphinx, current navigation is separated
+  from historical decisions, and diagrams scroll on narrow pages.
+- **Status:** implemented on the existing scaffold review branch; independent
+  human approval pending. These checks are author evidence, not policy approval.

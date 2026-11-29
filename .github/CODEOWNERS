@@ -1,7 +1,15 @@
-# Replace the placeholder with the authorized governance maintainers.
+# Template setup: replace @repository-admins with actual authorized maintainers.
+# CODEOWNERS does not enforce review until repository settings require it.
 /.engineering/ @repository-admins
-/AGENTS.md @repository-admins
+/.claude/ @repository-admins
+**/AGENTS.md @repository-admins
+/CLAUDE.md @repository-admins
+/SECURITY.md @repository-admins
 /docs/governance/ @repository-admins
 /.github/ @repository-admins
 /pyproject.toml @repository-admins
 /uv.lock @repository-admins
+/.python-version @repository-admins
+/.gitignore @repository-admins
+/.pre-commit-config.yaml @repository-admins
+/.readthedocs.yaml @repository-admins

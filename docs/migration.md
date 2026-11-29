@@ -17,3 +17,11 @@ history; old missing-platform-engine claims are superseded by this scaffold's
 manual review workflow. No registry, sandbox, automatic path lease, or release
 engine is promised. New project assignments start empty rather than inheriting
 this repository's historical evidence.
+
+The scaffold's CI job IDs are now `python-quality`, `application-tests`,
+`documentation`, `security`, and `service-startup`. The aggregate `quality-gate`
+remains the recommended required status. If repository rules require old
+individual job names, update those requirements during integration. Shared
+Ruff/Black pins match pre-commit, and hooks use Python 3.14. Local secret/session
+exclusions preserve sanitized examples and versioned agent adapters. Historical
+ADRs remain available as history; current policy lives in the scaffold guides.

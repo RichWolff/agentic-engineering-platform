@@ -6,8 +6,10 @@ repository contents into a new repository; do not add this repo as a dependency.
 Do not copy historical assignments or approval claims into your new project.
 
 1. Set your project name and repository identity in the project metadata,
-   engineering manifest, docs config, README, and security contact. Keep the
-   generic `app` Python module name unless you deliberately migrate it.
+   engineering manifest, docs config, README, and security contact. Read
+   [the security policy](../security.md); enable private vulnerability reporting
+   and define the new project's reporting channel. Keep the generic `app` Python
+   module name unless you deliberately migrate it.
 2. Replace `.github/CODEOWNERS` placeholders with actual maintainers. Enable
    branch protection for main, independent review, stale approval dismissal,
    and the aggregate `quality-gate` required check. Template copies do not

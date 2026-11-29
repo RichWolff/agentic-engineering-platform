@@ -4,7 +4,7 @@ Project identity, chosen practices, remaining manual controls, and canonical rol
 
 ## Contents and boundaries
 
-project.yaml records policy choices; bootstrap_exceptions.yaml records manual controls. They do not execute enforcement or launch agents.
+project.yaml records policy choices; bootstrap_exceptions.yaml records manual controls. They do not execute enforcement or launch agents. Runtime/security changes also follow the root SECURITY.md.
 
 ## Child folders
 
