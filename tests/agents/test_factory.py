@@ -92,3 +92,47 @@ def test_profile_ids_are_explicit_and_snapshots_exclude_secrets() -> None:
     assert "synthetic-secret" not in profiles.model_dump_json()
     with pytest.raises(RuntimeFailure):
         profiles.get("missing")
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"tool_ids": ("read_text", "read_text")},
+        {"permissions": ("text:read", "text:read")},
+        {"tool_versions": {"unselected": "1.0.0"}},
+        {"tool_versions": {"read_text": "not-a-version"}},
+    ],
+)
+def test_agent_spec_rejects_ambiguous_or_unused_references(
+    changes: dict[str, object],
+) -> None:
+    """Invalid allowlist/version metadata is rejected before an SDK agent exists."""
+    from pydantic import ValidationError
+
+    with pytest.raises(ValidationError):
+        AgentSpec.model_validate(
+            {
+                "id": "reader",
+                "version": "1.0.0",
+                "model_profile": "test",
+                "tool_ids": ["read_text"],
+                "instructions": "Read supplied data",
+                "permissions": ["text:read"],
+                **changes,
+            }
+        )
+
+
+def test_agent_runner_applies_upstream_token_budget() -> None:
+    """A deterministic SDK model cannot bypass the configured token budget."""
+    import asyncio
+    from pydantic_ai import Agent
+    from pydantic_ai.exceptions import UsageLimitExceeded
+    from app.agents.factory import run_agent
+    from app.contracts.runtime import ExecutionLimits
+
+    agent: Agent[None, str] = Agent(TestModel(custom_output_text="sample output"))
+    with pytest.raises(UsageLimitExceeded):
+        asyncio.run(
+            run_agent(agent, "sample", deps=None, limits=ExecutionLimits(max_tokens=1))
+        )

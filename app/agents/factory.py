@@ -48,5 +48,6 @@ async def run_agent[DepsT, OutputT](
             usage_limits=UsageLimits(
                 request_limit=limits.max_model_requests,
                 tool_calls_limit=limits.max_tool_calls,
+                total_tokens_limit=limits.max_tokens,
             ),
         )

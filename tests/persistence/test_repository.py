@@ -1,0 +1,203 @@
+"""Exercise real SQLite migrations, idempotency, checkpoint recovery and safety."""
+
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+from sqlalchemy import text
+
+from app.contracts.runtime import (
+    ErrorCode,
+    RunSnapshot,
+    RunStatus,
+    StepSpec,
+    StepStatus,
+)
+from app.persistence.repository import RunRepository
+from app.runtime.errors import RuntimeFailure
+
+
+def repository(tmp_path: Path) -> RunRepository:
+    """Select disposable external state and explicitly run actual migrations."""
+    result = RunRepository(f"sqlite+pysqlite:///{tmp_path}/state.sqlite3")
+    result.migrate()
+    return result
+
+
+def create(repo: RunRepository, *, idempotency_key: str | None = None) -> RunSnapshot:
+    """Create one local synthetic workflow run."""
+    return repo.create(
+        workflow_id="website.research",
+        workflow_version="1.0.0",
+        request={"goal": "sample"},
+        configuration={"profile": "fixture"},
+        idempotency_key=idempotency_key,
+    )
+
+
+def test_migrations_and_operational_state_are_separate_from_legacy_history(
+    tmp_path: Path,
+) -> None:
+    """A fresh database supports state transitions without writing history files."""
+    repo = repository(tmp_path)
+    run = create(repo)
+    assert run.status == RunStatus.QUEUED
+    assert repo.current_revision() == "0002_artifacts"
+    assert repo.is_ready()
+    assert repo.list()[0].id == run.id
+    assert repo.start(run.id).status == RunStatus.RUNNING
+    assert repo.finish(run.id, {"report": "done"}).status == RunStatus.SUCCEEDED
+    assert repo.get(run.id).output == {"report": "done"}
+    assert not (tmp_path / "runs").exists()
+    repo.close()
+
+
+def test_idempotency_returns_same_run_but_rejects_conflicting_request(
+    tmp_path: Path,
+) -> None:
+    """A retry cannot create a second logical run or change the original input."""
+    repo = repository(tmp_path)
+    first = create(repo, idempotency_key="same")
+    second = create(repo, idempotency_key="same")
+    assert first.id == second.id
+    with pytest.raises(RuntimeFailure) as failure:
+        repo.create(
+            workflow_id="website.research",
+            workflow_version="1.0.0",
+            request={"goal": "different"},
+            configuration={"profile": "fixture"},
+            idempotency_key="same",
+        )
+    assert failure.value.code == ErrorCode.IDEMPOTENCY_CONFLICT
+    assert len(repo.list()) == 1
+
+
+def test_recovery_keeps_completed_checkpoints_and_requeues_interrupted_step(
+    tmp_path: Path,
+) -> None:
+    """A crashed process can resume without repeating completed step effects."""
+    repo = repository(tmp_path)
+    run = create(repo)
+    first = StepSpec(id="fetch", capability_id="web.fetch")
+    second = StepSpec(
+        id="report", capability_id="research.report", depends_on=("fetch",)
+    )
+    repo.bind_steps(run.id, [first, second])
+    repo.start(run.id)
+    repo.start_step(run.id, first)
+    repo.checkpoint(run.id, "fetch", {"pages": 1})
+    repo.start_step(run.id, second)
+    reopened = RunRepository(f"sqlite+pysqlite:///{tmp_path}/state.sqlite3")
+    recovered = reopened.recover(run.id)
+    assert recovered.status == RunStatus.QUEUED
+    assert recovered.steps[0].status == StepStatus.SUCCEEDED
+    assert recovered.steps[0].output == {"pages": 1}
+    assert recovered.steps[1].status == StepStatus.QUEUED
+    assert recovered.steps[1].attempts == 1
+    reopened.start(run.id)
+    reopened.start_step(run.id, second)
+    assert reopened.checkpoint(run.id, "report", {"result": "done"}).attempts == 2
+
+
+def test_checkpoints_are_idempotent_and_graph_versions_cannot_drift(
+    tmp_path: Path,
+) -> None:
+    """Immutable step metadata/output prevents silently changing a recovered run."""
+    repo = repository(tmp_path)
+    run = create(repo)
+    step = StepSpec(id="fetch", capability_id="web.fetch")
+    repo.bind_steps(run.id, [step])
+    repo.start(run.id)
+    repo.start_step(run.id, step)
+    assert repo.checkpoint(run.id, "fetch", {"ok": True}) == repo.checkpoint(
+        run.id, "fetch", {"ok": True}
+    )
+    with pytest.raises(RuntimeFailure):
+        repo.checkpoint(run.id, "fetch", {"ok": False})
+    with pytest.raises(RuntimeFailure):
+        repo.bind_steps(
+            run.id, [step.model_copy(update={"capability_version": "2.0.0"})]
+        )
+
+
+def test_invalid_transitions_missing_runs_and_safe_errors(tmp_path: Path) -> None:
+    """Unknown or terminal state is rejected using stable public error categories."""
+    repo = repository(tmp_path)
+    with pytest.raises(RuntimeFailure) as missing:
+        repo.get(uuid4())
+    assert missing.value.code == ErrorCode.NOT_FOUND
+    run = create(repo)
+    with pytest.raises(RuntimeFailure):
+        repo.finish(run.id, {})
+    repo.start(run.id)
+    with pytest.raises(RuntimeFailure):
+        repo.start(run.id)
+    repo.fail(run.id, ErrorCode.STEP_FAILED)
+    assert repo.get(run.id).error_code == ErrorCode.STEP_FAILED
+    assert repo.recover(run.id).status == RunStatus.QUEUED
+    assert repo.cancel(run.id).status == RunStatus.CANCELLED
+    assert repo.recover(run.id).status == RunStatus.QUEUED
+
+
+def test_config_and_input_secrets_are_not_persisted(tmp_path: Path) -> None:
+    """Known credential fields cannot appear in operational snapshots."""
+    repo = repository(tmp_path)
+    run = repo.create(
+        workflow_id="sample",
+        workflow_version="1.0.0",
+        request={"api_key": "not-a-real-key"},
+        configuration={
+            "authorization": "private-value",
+            "nested": {"password": "sensitive"},
+        },
+    )
+    assert "not-a-real-key" not in repo.get(run.id).model_dump_json()
+    assert "private-value" not in repo.get(run.id).model_dump_json()
+    assert "sensitive" not in repo.get(run.id).model_dump_json()
+
+
+def test_prior_revision_upgrade_preserves_existing_run(tmp_path: Path) -> None:
+    """Alembic applies an actual additive migration to a populated prior schema."""
+    repo = RunRepository(f"sqlite+pysqlite:///{tmp_path}/prior.sqlite3")
+    repo.migrate("0001_initial")
+    identifier = str(uuid4())
+    with repo.engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO runs (id,trace_id,owner,workflow_id,workflow_version,status,request,configuration,created_at,updated_at) VALUES (:id,:trace_id,:owner,:workflow,:version,:status,:request,:config,:created,:updated)"
+            ),
+            {
+                "id": identifier,
+                "trace_id": str(uuid4()),
+                "owner": "local",
+                "workflow": "sample",
+                "version": "1.0.0",
+                "status": "queued",
+                "request": "{}",
+                "config": "{}",
+                "created": "2026-11-29 00:00:00",
+                "updated": "2026-11-29 00:00:00",
+            },
+        )
+    repo.migrate()
+    from uuid import UUID
+
+    restored = repo.get(UUID(identifier))
+    assert restored.workflow_id == "sample"
+    assert restored.artifacts == []
+
+
+def test_unmigrated_or_divergent_database_is_not_ready(tmp_path: Path) -> None:
+    """Missing schema or an unknown revision cannot falsely pass readiness."""
+    repo = RunRepository(f"sqlite+pysqlite:///{tmp_path}/missing.sqlite3")
+    assert not repo.is_ready()
+    with pytest.raises(RuntimeFailure):
+        create(repo)
+    repo.migrate()
+    with repo.engine.begin() as connection:
+        connection.execute(
+            text("UPDATE alembic_version SET version_num='unknown_revision'")
+        )
+    assert not repo.is_ready()
+    with pytest.raises(RuntimeFailure):
+        repo.migrate()

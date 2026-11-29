@@ -2,6 +2,7 @@
 
 from datetime import datetime
 from enum import StrEnum
+import re
 from typing import Literal, Self
 from uuid import UUID
 
@@ -63,6 +64,7 @@ class ExecutionLimits(Record):
     timeout_seconds: float = Field(default=60, gt=0, le=3600)
     max_tool_calls: int = Field(default=20, ge=1, le=1000)
     max_model_requests: int = Field(default=10, ge=1, le=100)
+    max_tokens: int = Field(default=10000, ge=1, le=1000000)
 
 
 class CapabilityManifest(Record):
@@ -109,6 +111,22 @@ class AgentSpec(Record):
     instructions: str = Field(min_length=1)
     permissions: tuple[str, ...] = ()
     limits: ExecutionLimits = Field(default_factory=ExecutionLimits)
+
+    @model_validator(mode="after")
+    def unambiguous_selection(self) -> Self:
+        """Reject duplicate or ignored capability/version declarations."""
+        if len(self.tool_ids) != len(set(self.tool_ids)) or len(
+            self.permissions
+        ) != len(set(self.permissions)):
+            raise ValueError("selected tools and permissions must be unique")
+        if not set(self.tool_versions).issubset(self.tool_ids):
+            raise ValueError("tool versions must refer to selected tool IDs")
+        if any(
+            re.fullmatch(r"\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?", version) is None
+            for version in self.tool_versions.values()
+        ):
+            raise ValueError("selected tool versions must be semantic versions")
+        return self
 
 
 class DependencyBinding(Record):

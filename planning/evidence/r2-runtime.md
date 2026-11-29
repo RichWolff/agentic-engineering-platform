@@ -18,3 +18,25 @@ Model profile dumps exclude synthetic credentials; no live inference occurs.
 
 Status: partial R2 delivery. Repository/checkpoint and execution helper work
 continues; no release, production deployment, or independent approval claimed.
+
+## R2.4 — operational state, migrations and recovery
+
+Tests first: tests/persistence/test_repository.py and test_settings.py. Red
+commands were pytest on each new test module, exit 2 for missing repository and
+persistence-settings modules (local logs /tmp/r2-red-persistence.log and
+/tmp/r2-red-state-settings.log). Minimal implementation adds SQLAlchemy rows,
+packaged Alembic 0001/0002, explicit settings and RunRepository. Green focused
+registry/agent/persistence command: 22 passed. Strict mypy (17 source files) and
+Ruff passed. Fresh SQLite migration, populated N-1 schema upgrade, changed
+idempotency request, unknown revision readiness/migration failure, completed-step
+recovery and secret-field exclusion are exercised against actual database calls.
+No legacy completed history schema or external artifact files are changed.
+
+## Independent review feedback addressed
+
+Root found missing token limits and unused/duplicate agent-tool references.
+Test-first command on tests/agents/test_factory.py produced five failures:
+four expected ValidationErrors were not raised, and ExecutionLimits rejected the
+absent max_tokens field rather than enforcing SDK usage. Added max_tokens to
+limits, supplied it to upstream UsageLimits, and reject duplicate selections or
+unused/malformed version references. The 22-test green run includes these cases.
