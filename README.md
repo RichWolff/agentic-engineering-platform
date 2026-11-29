@@ -46,7 +46,7 @@ means your Mac. Choose one of these access methods:
 
 A foreground server stops when its terminal/process ends. To keep a preview
 running independently of an agent session, use the user-service instructions
-in [operations](docs/operations.md#keep-a-preview-running).
+in [operations](docs/operations.md).
 
 ## Repository map
 
