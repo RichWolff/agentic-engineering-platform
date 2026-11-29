@@ -1,10 +1,10 @@
 # Published project guidance
 
-Task-oriented onboarding, folder guides, architecture, API reference, governance, migration, and operations.
+Task-oriented onboarding, folder guides, architecture, API reference, governance, optional foundations, and operations.
 
 ## Contents and boundaries
 
-index.rst is the front door; operations.md covers the ops handoff, remote browser access, and background previews; security.md includes the canonical root SECURITY.md. conf.py composes Sphinx and includes README sources into ignored generated folder guides.
+index.rst is the front door; foundations.md explains tasks, skills, evals, providers, and external history; operations.md covers the ops handoff, remote browser access, and background previews; security.md includes the canonical root SECURITY.md. conf.py composes Sphinx and includes README sources into ignored generated folder guides.
 
 ## Child folders
 

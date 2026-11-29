@@ -35,3 +35,8 @@ build/
 .claude/settings.local.json
 .codex/config.local.toml
 .DS_Store
+
+# Defensive exclusions only: runtime data belongs outside the checkout.
+/memory/
+/data/
+/eval-results/

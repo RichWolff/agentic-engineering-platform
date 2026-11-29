@@ -4,7 +4,7 @@ Engineering policy, scoped assignments, documentation standards, and administrat
 
 ## Contents and boundaries
 
-constitution.md states policy; assignments.md records scoped work; bootstrap.md identifies manual controls. Independent human review is required for protected policy changes.
+engineering-policy.md states policy; assignments.md records scoped work; repository-setup.md identifies manual controls. Independent human review is required for protected policy changes.
 
 ## Work here
 

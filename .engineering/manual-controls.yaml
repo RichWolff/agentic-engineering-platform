@@ -1,11 +1,11 @@
 schema_version: 1
 manual_controls:
-  - id: BOOT-001
+  - id: SETUP-001
     capability: Remote branch protections and required checks
     owner: Repository administrator
     procedure: Configure and verify main protection, CODEOWNERS, and quality-gate in each new repository
     closure_evidence: Repository settings and an independently reviewed protection check
-  - id: BOOT-002
+  - id: REVIEW-001
     capability: Assignment and approval tracking
     owner: Project coordinator
     procedure: Record assignments in docs/governance/assignments.md and approval in the PR against the final SHA

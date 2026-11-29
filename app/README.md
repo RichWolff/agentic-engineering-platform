@@ -10,7 +10,9 @@ main.py creates FastAPI and includes the health router. API adapters may call wo
 
 - [agents/](agents/README.md): Future runtime agents organized by bounded capability, distinct from coding assistants.
 - [api/](api/README.md): Routes, request validation, status codes, and translation between HTTP and application outcomes.
-- [contracts/](contracts/README.md): Pydantic models shared across component boundaries, starting with HealthResponse.
+- [config/](config/README.md): Explicit optional provider and external-history settings.
+- [memory/](memory/README.md): Opt-in external run-history code, never in-repo data or automatic recall.
+- [contracts/](contracts/README.md): Pydantic models shared across component boundaries, including health, task assignments, and completed run history.
 - [tools/](tools/README.md): Future typed callables providing one capability to agents or workflows.
 - [workflows/](workflows/README.md): Future orchestration of steps toward a defined user outcome.
 

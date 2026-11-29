@@ -8,6 +8,7 @@ Mirror application boundaries. Test invalid inputs and failure behavior as featu
 
 ## Child folders
 
+- [foundations/](foundations/README.md): Task/eval contracts, offline provider construction, repository identity, and external history isolation.
 - [agents/](agents/README.md): Future tests of bounded application agent behavior.
 - [api/](api/README.md): Tests for health JSON, OpenAPI discovery, and interactive docs availability.
 - [tools/](tools/README.md): Future tests of callable capability contracts and side effects.

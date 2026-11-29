@@ -10,7 +10,7 @@ clear review responsibilities.
    :gutter: 3
 
    .. grid-item-card:: Start a project
-      :link: getting-started/using-the-platform
+      :link: getting-started/create-project
       :link-type: doc
 
       Create a repository, run the service, and verify your first request.
@@ -33,15 +33,18 @@ clear review responsibilities.
 
       Start, probe, troubleshoot, stop, and roll back a running service.
 
-Today only the health API executes. Application agents, tools, and workflows
-are extension points. Instructions do not sandbox development agents.
+The health API runs without model keys. Task contracts, a reusable development
+skill, offline handoff evaluations, optional provider setup, and external history
+are ready to extend. No application agent runs yet. Instructions do not sandbox
+development agents.
 
 .. toctree::
    :maxdepth: 1
    :caption: Start here
 
-   getting-started/using-the-platform
-   getting-started/developing-the-platform
+   getting-started/create-project
+   getting-started/development
+   foundations
    operations
    folder-guides/index
 
@@ -55,24 +58,17 @@ are extension points. Instructions do not sandbox development agents.
    architecture/ci-and-toolchain
    architecture/patterns
    reference/api
+   reference/handoff-rubric
 
 .. toctree::
    :maxdepth: 1
    :caption: Governance and adoption
 
-   getting-started/consumer-repositories
+   getting-started/customization
    security
-   governance/constitution
-   governance/bootstrap
+   governance/engineering-policy
+   governance/repository-setup
    governance/assignments
    governance/documentation-standards
-   migration
    hosting
-   architecture/decisions/0003-fastapi-scaffold
-
-.. toctree::
-   :maxdepth: 1
-   :caption: Historical decisions
-
-   architecture/decisions/0001-bootstrap-toolchain
-   architecture/decisions/0002-documentation-storytelling
+   architecture/decisions/0001-scaffold-foundations

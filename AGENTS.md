@@ -1,8 +1,8 @@
 # Repository engineering instructions
 
 This repository is a Python 3.14+ FastAPI scaffold. Before work, read SECURITY.md,
-the root README, `docs/architecture/ontology.md`, `docs/governance/constitution.md`, and
-`.engineering/project.yaml` before work. Read the README and any scoped
+the root README, `docs/architecture/ontology.md`,
+`docs/governance/engineering-policy.md`, and `.engineering/project.yaml`. Read the README and any scoped
 AGENTS.md in each affected directory.
 
 ## Roles and boundaries
@@ -16,7 +16,9 @@ Canonical role briefs live in `.engineering/roles/`:
 
 Development agents edit the repository. Application agents live under app/agents;
 tools are capabilities; workflows orchestrate. Roles, assignments, skills,
-context, artifacts, evaluations, and handoffs use the same ontology. A folder
+context, artifacts, evaluations, and handoffs use the same ontology.
+Canonical skills live in .agents/skills; use add-typed-api-endpoint for assigned
+HTTP changes. TaskSpec JSON examples live in .engineering/tasks. A folder
 README describes local purpose; AGENTS.md supplies instructions; a role brief
 defines responsibility. Keep these sources consistent.
 Instructions are not an execution sandbox or automatic agent scheduler.
@@ -35,6 +37,7 @@ Instructions are not an execution sandbox or automatic agent scheduler.
    `uv run pre-commit run --all-files`, `uv run ruff check .`,
    `uv run black --check .`, `uv run mypy`, `uv run pytest --cov=app`,
    `uv run python scripts/check_structure.py`,
+   `uv run python scripts/check_scaffold.py`, `uv run python -m evals`,
    `uv run python scripts/smoke_service.py`,
    `uv run pip-audit --local --skip-editable`, and
    `SPHINX_STRICT=1 uv run sphinx-build -W -b html docs docs/_build/html`.
@@ -62,3 +65,15 @@ Instructions are not an execution sandbox or automatic agent scheduler.
 - Document migration and rollback. Changes to mandatory policy, .engineering/,
   CI, security, ownership, and approval controls require independent human
   review. Remote protections must be configured per repository.
+
+
+## Optional foundations
+
+Use app/config for explicit provider/history settings, app/contracts for TaskSpec
+and RunRecord, and evals for offline declared-handoff assessment. Install SDKs
+with the optional models group; never make paid/network model calls in default
+checks. The provider factory creates no Agent. History defaults off and stores
+only sanitized completed-run JSON under a user-chosen external root/project.
+No repo-local memory/data directory, config/environment dumps, exception messages,
+or automatic recall. Instructions, skill selection, and eval passes are not
+permission grants or independent approval. GET /version remains an example task.

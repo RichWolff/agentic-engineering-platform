@@ -86,5 +86,5 @@ For this scaffold and each derived project:
    automation.
 5. Build docs in CI and review the diagram with the code change.
 
-See the [project customization guide](../getting-started/consumer-repositories.md)
+See the [project customization guide](../getting-started/customization.md)
 for the initial integration steps.

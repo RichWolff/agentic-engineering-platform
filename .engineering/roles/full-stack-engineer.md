@@ -19,3 +19,8 @@ for user-facing code and all README/documentation journeys.
 Hand ops tested run commands, configuration, health semantics, logs,
 troubleshooting, rollback steps, and limitations. Complete checks and request
 independent review against the final SHA; never self-approve.
+
+Use typed TaskSpec assignments and the shared endpoint skill for scoped HTTP
+work. Keep evaluator declarations separate from real test evidence. Provider
+setup is optional; default checks never call a model. Store sanitized history
+only in a user-selected external namespace; do not add automatic recall.

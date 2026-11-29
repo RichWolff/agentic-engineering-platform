@@ -12,7 +12,8 @@ including root/folder READMEs, accessibility, navigation, and task completion.
 Full stack engineers own implementation, strict typing, contracts, TDD,
 explanatory module/function docstrings, and technically accurate ops guidance.
 Shared role briefs live in `.engineering/roles/`; coding-agent adapters point
-to those briefs. No application LLM runtime is installed in the starter.
+to those briefs. The health API uses no model. Provider construction is optional; no application
+agent or model request runs in the starter.
 
 ## Set up and run
 
@@ -51,6 +52,8 @@ uv run black --check .
 uv run mypy
 uv run pytest --cov=app --cov-report=term-missing
 uv run python scripts/check_structure.py
+uv run python scripts/check_scaffold.py
+uv run python -m evals
 uv run python scripts/smoke_service.py
 uv run pip-audit --local --skip-editable
 SPHINX_STRICT=1 uv run sphinx-build -W -b html docs docs/_build/html
@@ -61,3 +64,10 @@ Use scoped Conventional Commits, for example `feat(api): add health probe`.
 Inspect changed UI/diagrams in a browser at desktop and narrow widths; Sphinx
 success alone is not a visual review. Never invent review or test evidence.
 Follow [SECURITY.md](SECURITY.md) for private reporting and sensitive changes.
+
+
+Use `.engineering/tasks/template.json` for bounded assignments and the canonical
+`.agents/skills/add-typed-api-endpoint/SKILL.md` procedure for HTTP changes.
+Examples are synthetic; GET /version is not implemented. See the foundation
+guide for the offline evaluator, explicit provider setup, and user-owned external
+history. Default tests/evaluations need no model credentials or paid calls.

@@ -76,6 +76,21 @@ agent/tool permission boundaries. Keep local credentials and logs out of Git.
 
 Record the deployed commit before updates. In an isolated checkout, select the
 previous known-good commit, sync its lockfile, restart the service, and repeat
-the health probe. The starter has no persistent data or schema migrations.
+the health probe. The health API has no persistent data or schema migrations. Optional external
+run history uses typed JSON; preserve it before changes to that schema.
 Future projects must document data compatibility before rollback. See
-[CI evidence](architecture/ci-and-toolchain.md) and [migration](migration.md).
+[CI evidence](architecture/ci-and-toolchain.md) and [project setup](getting-started/create-project.md).
+
+
+## Optional foundation settings
+
+The health API ignores model/history settings. Future runners must explicitly
+construct them using [the foundation guide](foundations.md). Model SDKs install
+with `uv sync --locked --group models`; choose provider, model, endpoint, and
+credentials explicitly. Never log settings or raw provider errors.
+
+Run history defaults off and requires an external root plus project namespace.
+A successful write prunes expired records; `python -m app.memory purge` previews
+cleanup and `--apply` performs it. Protect the directory and backups with your
+chosen access/retention policy. Disabling history stops writes, not existing
+backups. No history is automatically recalled into prompts.

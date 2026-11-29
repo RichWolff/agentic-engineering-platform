@@ -4,7 +4,7 @@ Guides that get a new user from a template copy to a running service and first r
 
 ## Contents and boundaries
 
-using-the-platform.md now describes template creation; developing-the-platform.md lists local checks; consumer-repositories.md covers customization. Existing URLs remain usable.
+create-project.md now describes template creation; development.md lists local checks; customization.md covers customization.
 
 ## Work here
 

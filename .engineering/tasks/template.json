@@ -1,0 +1,11 @@
+{
+  "id": "replace-with-task-id",
+  "goal": "Replace with one observable user outcome.",
+  "owner": "replace-with-owner",
+  "role": "full-stack-engineer",
+  "allowed_paths": ["app/api", "app/contracts", "tests/api"],
+  "acceptance_criteria": [{"id": "observable-outcome", "description": "Replace with a verifiable outcome and failure behavior."}],
+  "skill": "add-typed-api-endpoint",
+  "expected_artifacts": ["diff", "test-evidence", "ops-handoff"],
+  "required_checks": ["pytest", "mypy", "ruff", "docs"]
+}

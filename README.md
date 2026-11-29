@@ -3,13 +3,15 @@
 Start a Python **3.14+** FastAPI project with typed contracts, TDD, established
 CI, and instructions for a staff behavioral UX/UI designer and full stack
 engineers. Create your own repository from this template; develop its code there.
-The first service is a health API. Application agents, tools, and workflows
-have documented extension points and do not execute yet.
+The first service is a health API. A shared development skill, typed tasks,
+offline handoff evaluations, optional provider setup, and external run-history
+adapter are ready to use. Application agents, tools, and workflows remain
+extension points; no agent or model call runs automatically.
 
 ## Create, run, verify
 
 Use GitHub's **Use this template → Create a new repository** after the template
-setting is enabled. Follow [project setup](docs/getting-started/using-the-platform.md)
+setting is enabled. Follow [project setup](docs/getting-started/create-project.md)
 to rename metadata, set maintainers, and enable repository protections.
 
 ```sh
@@ -58,30 +60,41 @@ The published docs include these same READMEs rather than another edited copy.
 
 <!-- repository-tree -->
 ```text
+├── .agents/ — Shared development-agent resources
+│   └── skills/ — Reusable development skills
+│       └── add-typed-api-endpoint/ — Typed endpoint skill
 ├── .claude/ — Claude Code adapters
-│   └── agents/ — Claude Code agent definitions
+│   ├── agents/ — Claude Code agent definitions
+│   └── skills/ — Claude skill adapters
+│       └── add-typed-api-endpoint/ — Typed endpoint adapter
 ├── .engineering/ — Engineering records
-│   └── roles/ — Development agent roles
+│   ├── roles/ — Development agent roles
+│   └── tasks/ — Typed development tasks
 ├── .github/ — GitHub collaboration
 │   └── workflows/ — Repository automation
 ├── app/ — Service application
 │   ├── agents/ — Application agent extension point
 │   ├── api/ — HTTP adapters
+│   ├── config/ — Explicit application configuration
 │   ├── contracts/ — Boundary contracts
+│   ├── memory/ — External run-history adapter
 │   ├── tools/ — Tool extension point
 │   └── workflows/ — Application workflow extension point
 ├── docs/ — Published project guidance
 │   ├── _static/ — Documentation assets
 │   ├── _templates/ — Documentation templates
 │   ├── architecture/ — Architecture and ontology
-│   │   └── decisions/ — Architecture decision history
+│   │   └── decisions/ — Architecture decisions
 │   ├── getting-started/ — Developer onboarding
 │   ├── governance/ — Engineering governance
 │   └── reference/ — Interface reference
+├── evals/ — Offline handoff evaluations
+│   └── cases/ — Synthetic handoff cases
 ├── scripts/ — Engineering checks and docs support
 └── tests/ — Behavior verification
     ├── agents/ — Agent test extension point
     ├── api/ — HTTP contract tests
+    ├── foundations/ — Scaffold foundation behavior tests
     ├── tools/ — Tool test extension point
     └── workflows/ — Workflow test extension point
 ```
@@ -105,6 +118,36 @@ maintainable code, TDD, meaningful module/function docstrings, and accurate ops
 handoff. Codex uses AGENTS.md; Claude Code and Copilot have thin adapters to the
 same role briefs. These instructions do not sandbox agents or launch a team.
 
+## Give a coding agent a task
+
+1. Copy `.engineering/tasks/template.json`; set owner, goal, allowed paths,
+   acceptance criteria, skill, artifacts, and checks. Record the baseline SHA
+   in the assignment registry. The `add-version.json` example is a **future task**;
+   GET /version is not implemented.
+2. Use the canonical [typed endpoint skill](.agents/skills/add-typed-api-endpoint/README.md).
+   Codex/Copilot use `.agents/skills`; Claude has a thin discovery adapter.
+   Skills guide work and do not grant permissions or execute a scheduler.
+3. Supply real diff/test/ops evidence. Run `uv run python -m evals` to exercise
+   the labeled synthetic handoff suite. Its pass means expected rubric results
+   matched, not that an agent ran or the declared checks are independently verified.
+4. Request independent review of the actual evidence and exact final SHA.
+
+[The foundation walkthrough](docs/foundations.md) covers task submissions, the
+human review rubric, and optional model/provider configuration.
+
+## Choose external history storage
+
+History is **disabled by default**. `app/memory` contains adapter code, never
+runtime data. To opt in for a future runner, set `SCAFFOLD_HISTORY_ENABLED=true`,
+an absolute `SCAFFOLD_HISTORY_ROOT` **outside all checkouts**, and a
+`SCAFFOLD_HISTORY_PROJECT` slug. A user-owned location such as
+`$HOME/.local/share/agentic-run-history` keeps history independent of Git.
+
+RunRecord stores sanitized JSON input/output, times, status, and exception type.
+Retention defaults to 30 days and is configurable; purge previews by default.
+There is no automatic memory recall, agent instrumentation, or HTTP recording.
+See [setup and retention](docs/foundations.md) and [security](SECURITY.md).
+
 ## Make a first change
 
 Read the local README, record scope and acceptance criteria, and work on a
@@ -117,13 +160,15 @@ uv run black --check .
 uv run mypy
 uv run pytest --cov=app --cov-report=term-missing
 uv run python scripts/check_structure.py
+uv run python scripts/check_scaffold.py
+uv run python -m evals
 uv run python scripts/smoke_service.py
 SPHINX_STRICT=1 uv run sphinx-build -W -b html docs docs/_build/html
 uv run python scripts/check_docs_site.py
 ```
 
 Update the affected folder guide and interface docs; request independent review
-of the final SHA. See [contributing](CONTRIBUTING.md), [developer setup](docs/getting-started/developing-the-platform.md),
+of the final SHA. See [contributing](CONTRIBUTING.md), [developer setup](docs/getting-started/development.md),
 and [CI rationale](docs/architecture/ci-and-toolchain.md). CI cannot prove TDD
 chronology or usability; attach actual red/green and UX/ops review evidence.
 
@@ -135,9 +180,6 @@ files; sanitized configuration examples remain versioned.
 
 Repository settings, Pages, Read the Docs, CODEOWNERS, and deployment access
 controls need administrator setup per project. See [publishing](docs/hosting.md).
-The current starter has no frontend, persistence, authentication, containers,
-application LLM runtime, or agent orchestration engine. Pydantic AI is the
-approved choice when application agents are added.
-
-The historical `v0.0.1` tag retains the former governance library. This branch
-is an application scaffold. See [migration and rollback](docs/migration.md).
+The current starter has no frontend, authentication, containers, application
+LLM agent, or orchestration engine. Pydantic AI provider construction is optional
+(`uv sync --locked --group models`). The health API works without model SDKs.

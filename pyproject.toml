@@ -3,7 +3,7 @@ name = "agentic-project-scaffold"
 version = "0.1.0"
 description = "A Python 3.14 FastAPI scaffold for agent-assisted projects"
 requires-python = ">=3.14"
-dependencies = ["fastapi>=0.121,<1", "uvicorn>=0.38,<1", "pydantic>=2.12,<3"]
+dependencies = ["fastapi>=0.121,<1", "uvicorn>=0.38,<1", "pydantic>=2.12,<3", "pydantic-settings>=2.12,<3"]
 
 [tool.uv]
 package = false
@@ -18,7 +18,10 @@ dev = [
   "httpx>=0.28,<1",
   "ruff==0.17.6",
   "pip-audit>=2.8,<3",
+  "PyYAML>=6,<7",
+  "types-PyYAML>=6,<7",
 ]
+models = ["pydantic-ai-slim[openai,anthropic]>=1,<2"]
 docs = [
   "pydata-sphinx-theme>=0.24,<0.25",
   "sphinx>=8.2,<9",
@@ -44,7 +47,7 @@ target-version = ["py314"]
 [tool.mypy]
 python_version = "3.14"
 strict = true
-files = ["app", "tests", "scripts"]
+files = ["app", "tests", "scripts", "evals"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

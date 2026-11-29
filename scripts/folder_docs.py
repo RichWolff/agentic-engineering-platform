@@ -105,6 +105,8 @@ def resolve_readme_links(
         }:
             doc = resolved.relative_to(Path(app.srcdir)).with_suffix("").as_posix()
         else:
+            if not repository:
+                return label
             source = resolved.relative_to(ROOT).as_posix()
             return f"[{label}]({repository}/blob/main/{source}{separator}{fragment})"
         relative = posixpath.relpath(doc, posixpath.dirname(parent_docname))

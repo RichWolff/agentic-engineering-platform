@@ -1,13 +1,11 @@
-# Architecture decision history
+# Architecture decisions
 
-Rationale and consequences for significant engineering decisions.
+Current scaffold decisions and their tradeoffs. Add a decision when an interface,
+boundary, or shared engineering choice changes; record actual review status.
 
-## Contents and boundaries
+- [0001-scaffold-foundations.md](0001-scaffold-foundations.md): Minimal Python service, shared agent procedures, optional providers, external history, and documentation design.
 
-ADRs 0001 and 0002 preserve history; ADR 0003 proposes the scaffold conversion and its migration. Historical package claims do not describe the current application.
+Build strict Sphinx and review links after edits. Decisions are evidence and
+context, not automatic approval or policy execution.
 
-## Work here
-
-Add a numbered ADR for material changes, including status, alternatives where relevant, migration/rollback, and approval evidence.
-
-[Parent guide](../README.md) · [Shared instructions](../../../AGENTS.md) · [Ontology](../../../docs/architecture/ontology.md)
+[Parent guide](../README.md) · [Instructions](../../../AGENTS.md)

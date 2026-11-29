@@ -1,0 +1,8 @@
+{
+  "task_id": "add-version",
+  "synthetic": true,
+  "changed_paths": ["SECURITY.md"],
+  "satisfied_criteria": ["version-response"],
+  "artifacts": {"diff": "fixture:out-of-scope-diff"},
+  "checks": [{"name": "pytest", "passed": false, "evidence": "fixture:failed-report"}]
+}

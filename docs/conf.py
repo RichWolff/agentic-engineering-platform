@@ -8,6 +8,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from scripts.repository import current_repository
+
+repository = current_repository(Path(__file__).resolve().parents[1])
+
 project = "Agentic Project Scaffold"
 html_title = project
 copyright = "2026, Agentic Project Scaffold contributors"
@@ -53,32 +57,27 @@ html_theme_options = {
     "navigation_depth": 3,
     "show_toc_level": 2,
     "search_bar_text": "Search scaffold docs...",
-    "use_edit_page_button": True,
-    "icon_links": [
-        {
-            "name": "GitHub",
-            "url": "https://github.com/RichWolff/agentic-engineering-platform",
-            "icon": "fa-brands fa-github",
-        }
-    ],
+    "use_edit_page_button": bool(repository),
+    "icon_links": (
+        [
+            {
+                "name": "GitHub",
+                "url": "https://github.com/" + repository,
+                "icon": "fa-brands fa-github",
+            }
+        ]
+        if repository
+        else []
+    ),
 }
 html_context = {
-    "github_user": os.getenv(
-        "GITHUB_REPOSITORY", "RichWolff/agentic-engineering-platform"
-    ).split("/")[0],
-    "github_repo": os.getenv(
-        "GITHUB_REPOSITORY", "RichWolff/agentic-engineering-platform"
-    ).split("/")[-1],
-    "github_version": "main",
-    "doc_path": "docs/",
+    "repository_url": "https://github.com/" + repository if repository else ""
 }
-html_context["repository_url"] = (
-    "https://github.com/"
-    + html_context["github_user"]
-    + "/"
-    + html_context["github_repo"]
-)
-html_theme_options["icon_links"][0]["url"] = html_context["repository_url"]
+if repository:
+    owner, name = repository.split("/")
+    html_context.update(
+        github_user=owner, github_repo=name, github_version="main", doc_path="docs/"
+    )
 intersphinx_mapping = {}
 if os.environ.get("SPHINX_INTERSPHINX"):
     intersphinx_mapping = {"python": ("https://docs.python.org/3", None)}

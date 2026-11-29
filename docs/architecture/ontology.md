@@ -24,20 +24,20 @@ They do not imply new runtime services or a directory for every noun.
 | Entity | Meaning | Scaffold example or boundary |
 | --- | --- | --- |
 | Role | Responsibility and expertise assigned to an agent | UX designer and full stack engineer briefs |
-| Task / assignment | Scoped work with an owner, baseline, allowed paths, and acceptance criteria | Assignment record and PR |
+| Task / assignment | Scoped work with an owner, baseline, allowed paths, and acceptance criteria | TaskSpec in .engineering/tasks, active assignment baseline, and PR |
 | Instructions / policy | Rules guiding development | Root/scoped AGENTS.md and engineering policy |
-| Skill | Reusable procedure an agent follows | A documentation usability review procedure; no shared skill runtime is installed |
+| Skill | Reusable procedure an agent follows | add-typed-api-endpoint in .agents/skills; a procedure, not a runtime |
 | Context / resource | Information used to understand a task | Folder README, code, contracts, and architecture records |
 | Session / run | One execution of an agent working toward an outcome | A development session or future application agent invocation |
 | State | Current progress and intermediate execution results | Failing test, implementation complete, review pending |
-| Memory | Selected information retained across sessions | Explicit project decisions; private session history stays local |
+| Memory | Selected information retained across sessions | Curated knowledge is distinct from opt-in external run history; no automatic recall |
 | Artifact | A concrete output of work | Commit diff, test report, screenshot, README |
 | Handoff | Transfer of responsibility with relevant context | Candidate SHA, contracts, checks, limitations, and ops instructions |
 | Environment / workspace | Where code runs and which dependencies/permissions are available | Isolated worktree and Python 3.14 environment |
 | Permissions / approvals | Allowed actions and separately recorded authorization | Runner tool permissions and independent human merge approval |
-| Evaluation / check | Evidence assessing an outcome | pytest, typing checks, or an evidence-backed UX review |
+| Evaluation / check | Evidence assessing an outcome | Offline handoff rubric, separate from pytest/code checks and human approval |
 | Hook / event | Lifecycle trigger and configured response | Git pre-commit checks; runner-specific hooks need explicit configuration |
-| Model / provider | Reasoning engine and its supplying service | Coding-assistant configuration; application models are deferred |
+| Model / provider | Reasoning engine and its supplying service | Optional ModelSettings/build_model adapter; no agent or model call |
 
 A role defines responsibility; a development agent carries out an assignment
 under that role. Instructions govern the work, a skill guides a recurring
@@ -51,6 +51,30 @@ Use handoffs to preserve the goal, interfaces, final SHA, executed checks,
 unresolved risks, and next owner. An ops handoff must include tested run/stop,
 configuration, health, logging, troubleshooting, and rollback guidance. Do not
 store secrets or private session transcripts in versioned memory/artifacts.
+
+## Current foundations and extension priorities
+
+Use what exists before introducing another runtime entity:
+
+| Priority | Scaffolded now | Why it comes first |
+| --- | --- | --- |
+| 1 | Typed TaskSpec and one reusable development skill | Give a coding agent a bounded outcome and repeatable procedure |
+| 2 | Offline evaluation contracts, fixtures, and human rubric | Define assessable handoffs before autonomous execution |
+| 3 | Explicit optional provider/model configuration | Keep SDK details separate from tasks and avoid implicit paid calls |
+| 4 | Opt-in external RunRecord adapter and retention | Let the user own history location and lifecycle before collecting data |
+| Later | Application agent, orchestration state, retrieval, model judges | Add only for an actual use case with its own contracts, permissions, and evals |
+
+A **TaskSpec** is a work definition; a **run** is one attempt. A **RunRecord**
+is a completed attempt's external history, not the task definition, a transcript,
+a durable workflow checkpoint, or knowledge automatically supplied to another
+agent. **Context** is information explicitly supplied to the current execution.
+**Memory** is selected retained information; storage alone does not authorize
+recall. **ModelSettings** select an engine/provider; they do not define an agent's
+role, skills, tools, or permissions. **Evaluations** assess outputs against a
+rubric; **tests** verify code behavior; **approval** authorizes an action.
+
+See [the foundation walkthrough](../foundations.md) to assign the example task,
+run evaluations, configure a provider, and choose external history storage.
 
 ## Allowed interactions
 
@@ -84,8 +108,9 @@ accDescr: HTTP adapters pass validated requests to workflows. Workflows coordina
 ```
 
 The diagram describes the permitted extension architecture. Today only the
-HTTP health endpoint and its Pydantic contract execute. No model, external
-service, application agent, tool, or application workflow is implemented.
+HTTP health endpoint executes as a service. The task/eval/provider/history
+foundations run only when explicitly called. No application agent, tool,
+application workflow, model request, or automatic recall is implemented.
 Keep clients injected at composition points, not created through import-time
 network calls or implicit global registries. A workflow calls independent
 agents sequentially by default; introduce concurrency only with a stated

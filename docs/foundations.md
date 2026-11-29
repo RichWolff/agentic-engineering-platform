@@ -1,0 +1,208 @@
+# Give an agent its first bounded task
+
+The scaffold includes a reusable development skill and typed task examples.
+Start with those before adding an application LLM agent. The health API needs
+no model, credential, database, or history directory.
+
+## 1. Assign a task and choose a skill
+
+Copy `.engineering/tasks/template.json` to a new JSON file in that folder.
+Set a specific goal, actual owner, role, allowed paths, acceptance criteria,
+expected artifacts, and check labels. Record the active assignment's baseline
+SHA in `docs/governance/assignments.md`. Read the root/scoped instructions and
+folder guides before work.
+
+The provided `add-version.json` example asks for **GET /version**. The endpoint
+is not implemented. Its `add-typed-api-endpoint` skill guides contracts, a real
+failing test, implementation, documentation, and ops handoff. Merely selecting
+or discovering a skill does not execute the task or grant permissions.
+
+- Canonical procedure: `.agents/skills/add-typed-api-endpoint/SKILL.md`.
+- Codex and Copilot: discover the repository skill; root instructions also name
+  it explicitly. If discovery is unavailable in a client, ask it to read that file.
+- Claude Code: `.claude/skills/add-typed-api-endpoint/SKILL.md` delegates to the
+  same procedure. Role adapters remain under `.claude/agents`.
+
+Validate references without executing a task:
+
+```sh
+uv run python scripts/check_scaffold.py
+```
+
+A task says **what** outcome is assigned. A skill says **how** to approach a
+recurring kind of work. A tool performs an operation; a workflow coordinates
+operations. See [the ontology](architecture/ontology.md) for the full vocabulary.
+
+## 2. Evaluate the handoff
+
+After work, collect the actual diff, candidate SHA, red/green test output, and
+ops handoff. Record a structured submission matching `evals/models.py`.
+Use real evidence references; keep private reports outside the checkout.
+
+Try the offline synthetic regression suite:
+
+```sh
+uv run python -m evals
+```
+
+Expect JSON with `suite: synthetic-handoff-regression` and `passed: true`.
+This means the complete fixture passed and the intentionally incomplete fixture
+failed as expected. Both are labeled synthetic; neither ran an agent, created
+the listed files, or executed the listed checks.
+
+To assess one declared handoff:
+
+```sh
+uv run python -m evals \
+  --task .engineering/tasks/add-version.json \
+  --submission evals/cases/complete.json
+```
+
+The grader checks task identity, path scope, acceptance coverage, named artifacts,
+and reported check results. Exit 0 means all mandatory declarations are present;
+1 means criteria failed; 2 means input could not be read/validated. JSON goes to
+stdout. The evaluator never runs shell commands, opens artifact links, or
+verifies the actual diff. CI separately runs pytest against the grader's code
+and the synthetic suite against its expected outcomes.
+
+An independent reviewer must inspect the evidence and exact SHA. Use the
+[human rubric](reference/handoff-rubric.md) for correctness, maintainability, usability,
+security, and ops readiness. A green evaluation cannot grant merge approval.
+
+```{mermaid}
+:zoom:
+
+flowchart TB
+accTitle: A development task produces evidence for independent review
+accDescr: A scoped task selects a reusable skill. The developer supplies a handoff whose declarations are graded offline; an independent reviewer inspects actual evidence separately.
+  subgraph assigned["1. Assign"]
+    direction LR
+    task[Typed task] -->|procedure name| skill[Shared skill]
+  end
+  subgraph work["2. Build"]
+    direction LR
+    tests[Failing test] -->|implementation| handoff[Diff and reports]
+  end
+  subgraph assess["3. Assess"]
+    direction LR
+    grader[Offline rubric] -->|declared results| reviewer[Human reviewer]
+  end
+  assigned -->|goal and scope| work
+  work -->|handoff evidence| assess
+```
+
+The rubric assesses declarations. The reviewer checks actual evidence and
+records approval separately. Instructions are not an execution sandbox.
+
+## 3. Configure a provider only when needed
+
+Provider setup is an optional composition point for a future application agent.
+It constructs a Pydantic AI model; it creates no `Agent` and sends no model request.
+Core startup works without installing model SDKs.
+
+```sh
+uv sync --locked --group models
+```
+
+`app.config.models.ModelSettings` reads exported `SCAFFOLD_MODEL_*` variables,
+or accepts explicit constructor values. `.env.example` is a reference, not an
+automatically loaded file. Set these through your environment/secret manager:
+
+| Setting | Required when | Purpose |
+| --- | --- | --- |
+| `SCAFFOLD_MODEL_PROVIDER` | Configuring a model | `openai`, `anthropic`, or `openai-compatible` |
+| `SCAFFOLD_MODEL_MODEL` | Any selected provider | Explicit model identifier; no paid model default |
+| `SCAFFOLD_MODEL_API_KEY` | Hosted providers | Explicit credential; excluded from settings repr/dumps |
+| `SCAFFOLD_MODEL_BASE_URL` | Compatible endpoints | Explicit endpoint URL; optional hosted override; no embedded credentials/query |
+
+Your future composition code calls `build_model(ModelSettings())`, injects the
+result into an application agent, and owns provider client shutdown. For a
+keyless compatible endpoint, the adapter uses a non-secret placeholder rather
+than inheriting `OPENAI_API_KEY` from the host. Review and trust any custom base
+URL before supplying a real key: the SDK sends the key to that endpoint.
+
+All three construction paths are tested offline with outbound HTTP disabled.
+No model identifier, endpoint availability, quality, cost, or live authentication
+is verified. Add a typed, tested adapter and dependency when adding a provider;
+do not put provider details in task or history contracts.
+
+## 4. Choose where external history lives
+
+Memory storage is a user decision. **Do not add a repo-local data/ or memory/
+directory for runtime records.** `app/memory` contains adapter code only. The
+starter does not record requests or model activity automatically.
+
+Leave history off unless you need it. To opt in, choose a user-owned absolute
+directory outside all Git checkouts and a project slug:
+
+```sh
+export SCAFFOLD_HISTORY_ENABLED=true
+export SCAFFOLD_HISTORY_ROOT="$HOME/.local/share/agentic-run-history"
+export SCAFFOLD_HISTORY_PROJECT=my-project
+export SCAFFOLD_HISTORY_RETENTION_DAYS=30
+```
+
+`HistorySettings` reads these names. A future runner opts in explicitly:
+
+```python
+from pathlib import Path
+
+from app.config.history import HistorySettings
+from app.memory.store import HistoryStore
+
+history = HistoryStore(HistorySettings(), repository_root=Path.cwd())
+with history.record("example-task", {"goal": "sanitized example"}) as run:
+    run.output = {"result": "example completed"}
+```
+
+When enabled, this writes one typed record to
+`<root>/my-project/runs/<generated-uuid>.json`. A failed block records status and
+exception type, then re-raises the error. If history also fails, the original
+error remains primary with a generic note. A storage failure after a successful
+block propagates. Disabled history creates no directories. The HTTP starter
+never calls this adapter; tests simulate runner blocks without executing agents.
+
+```{mermaid}
+:zoom:
+
+flowchart TB
+accTitle: Completed runs reach external storage only through explicit configuration
+accDescr: A future runner supplies JSON outcomes. User configuration selects an external root and project. The adapter writes redacted records atomically and prunes expired records only in that namespace.
+  subgraph runner["1. Future caller"]
+    direction LR
+    block[Task block] -->|JSON outcome| adapter[History adapter]
+  end
+  subgraph choice["2. User choice"]
+    direction LR
+    settings[Explicit settings] -->|root and project| validate[Validate location]
+  end
+  subgraph external["3. External storage"]
+    direction LR
+    record[UUID JSON] -->|age cutoff| retention[Retention cleanup]
+  end
+  runner -->|completed run| choice
+  choice -->|enabled: redacted JSON| external
+```
+
+Disabled history stops before storage. The health route does not enter this flow.
+
+Records contain task ID, sanitized JSON input/output, aware timestamps, status,
+and optional exception type. Writes are atomic. Known secret fields are
+redacted recursively; arbitrary text can still contain sensitive data, so the
+caller must minimize and sanitize payloads. Configuration, environment dumps,
+raw exceptions, and production transcripts do not belong in history.
+
+Records older than the configured retention period (30 days by default) are
+pruned on writes. Preview a cleanup, then explicitly apply it:
+
+```sh
+uv run python -m app.memory purge
+uv run python -m app.memory purge --apply
+```
+
+Only the selected project's expired, valid UUID records are deleted. Keep
+filesystem permissions and backups under your control; pruning does not erase
+backups. Existing symlink escapes and checkout paths are rejected, but this
+adapter is not a sandbox against hostile concurrent filesystem changes. There
+is no automatic recall, prompt injection, vector store, or curated knowledge
+system. Add those only after defining their data and security boundaries.

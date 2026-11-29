@@ -4,10 +4,6 @@ project:
   role: scaffold
   version: 0.1.0
   python: ">=3.14"
-profiles:
-  required: [git-core, python-core, python-service, docs, security-enhanced]
-  conditional:
-    pydantic-ai: when-application-agents-are-implemented
 policies:
   integration_contracts: pydantic
   llm_agent_framework: pydantic-ai
@@ -16,3 +12,8 @@ policies:
   folder_guides: readme-in-every-maintained-directory
   self_approval: prohibited
   candidate_as_trusted_governance: prohibited
+  development_skills: repository-local-canonical
+  task_contract: pydantic-task-spec
+  evaluations: offline-declared-handoffs
+  model_setup: optional-explicit-provider
+  run_history: opt-in-external-project-namespace

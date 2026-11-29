@@ -6,6 +6,8 @@ Precise current service contracts and public API descriptions.
 
 api.rst documents GET /health and renders the Pydantic response/factory docstrings. Put onboarding and conceptual explanations in their dedicated guides.
 
+handoff-rubric.md publishes the canonical evals/rubric.md human review guidance.
+
 ## Work here
 
 Update reference with public interfaces and build Sphinx strictly to catch broken imports or references.

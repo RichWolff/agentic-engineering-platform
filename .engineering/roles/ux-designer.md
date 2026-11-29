@@ -11,3 +11,8 @@ Mermaid label visibility and scrolling. Give actionable findings with evidence.
 Engineers supply accurate commands, contracts, and operational facts; you own
 how those facts guide a user through a task. Hand off a journey specification,
 review findings, and outstanding limitations. Do not approve your own work.
+
+Review the task/skill/evaluation journey and optional configuration instructions:
+readers must know what executes, what is synthetic, where data lives, and how to
+verify success. Check Mermaid subgraphs at desktop and narrow widths; keep
+visible labels and scrolling without global font-size overrides.

@@ -1,5 +1,8 @@
 /* Keep Mermaid diagrams large enough to read in both desktop and mobile pages. */
 .mermaid-container {
+  box-sizing: border-box;
+  /* Reserve a toolbar row so fullscreen never covers a graph label. */
+  padding-top: 2.5rem;
   max-width: 100%;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
@@ -40,4 +43,28 @@
     min-width: 40rem;
     width: 40rem !important;
   }
+}
+
+/* Fullscreen must preserve readable geometry rather than letterbox the SVG. */
+.mermaid-container-fullscreen {
+  display: block !important;
+}
+
+.mermaid-container-fullscreen > pre.mermaid {
+  display: block !important;
+  height: auto !important;
+  min-width: 40rem;
+  width: 100%;
+}
+
+.mermaid-container-fullscreen pre.mermaid > svg {
+  height: auto !important;
+  max-width: none !important;
+  min-width: 40rem;
+  width: 100% !important;
+}
+
+.mermaid-fullscreen-modal {
+  width: 100vw !important;
+  background: var(--pst-color-background) !important;
 }

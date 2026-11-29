@@ -8,6 +8,7 @@ Keep Claude-specific discovery metadata here. Put canonical engineering rules in
 
 ## Child folders
 
+- [skills/](skills/README.md): Thin adapters to canonical .agents/skills procedures.
 - [agents/](agents/README.md): Discoverable UX designer and full stack engineer definitions.
 
 ## Work here

@@ -22,3 +22,10 @@ editing. Follow the shared rules rather than maintaining a second policy here.
   files. Shared configuration is committed; local settings are ignored.
 - Obtain independent review against the final SHA. Do not self-approve policy,
   CI, security, or ownership changes or claim unavailable browser/test evidence.
+
+
+Shared skills live in `.agents/skills`; `.claude/skills` contains thin discovery
+adapters. Use the typed endpoint skill for an assigned HTTP change. Tasks live
+in `.engineering/tasks`; the add-version example is not implemented. Follow the
+foundation guide for offline evals, optional model construction, and user-defined
+external history. No automatic agent runs, model calls, or memory recall occurs.

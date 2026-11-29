@@ -1,5 +1,6 @@
 # Template setup: replace @repository-admins with actual authorized maintainers.
 # CODEOWNERS does not enforce review until repository settings require it.
+/.agents/ @repository-admins
 /.engineering/ @repository-admins
 /.claude/ @repository-admins
 **/AGENTS.md @repository-admins
@@ -13,3 +14,7 @@
 /.gitignore @repository-admins
 /.pre-commit-config.yaml @repository-admins
 /.readthedocs.yaml @repository-admins
+/app/config/ @repository-admins
+/app/memory/ @repository-admins
+/evals/ @repository-admins
+/scripts/ @repository-admins

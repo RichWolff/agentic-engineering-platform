@@ -37,3 +37,10 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
+
+      - id: scaffold-task-skills
+        name: Check typed tasks and shared skill references
+        entry: uv run --locked --all-groups python scripts/check_scaffold.py
+        language: system
+        pass_filenames: false
+        always_run: true

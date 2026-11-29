@@ -20,7 +20,7 @@ plus migration and rollback steps where those controls change.
 Use Python 3.14+, uv, the committed lockfile, strict typing, lint/format checks,
 behavior tests with coverage, secret/dependency scanning, and strict Sphinx.
 New shared or persisted application contracts use Pydantic. Application LLM
-agents use Pydantic AI when introduced. The starter has no LLM runtime today.
+agents use Pydantic AI when introduced. No application agent or model request runs in the starter.
 Follow the security policy and use least privilege in environments and automation.
 Do not claim instructions or checks enforce a control without actual evidence.
 
@@ -50,10 +50,10 @@ provides documentation publication, not a package release service or deployment
 platform. Repository administrators configure protected branches, CODEOWNERS,
 private reporting, and Pages/Read the Docs settings per repository.
 
-## Improvement and historical evidence
+## Improvement and evidence
 
 Turn repeated defects into meaningful regression coverage and update guidance
 with implementation changes. Record actual checks, known limitations, manual
-controls, and migration/rollback where applicable. Historical ADRs and old
-assignment evidence describe this repository's history, not completed work or
-automation inherited by a new project.
+controls, and migration/rollback where applicable. New projects reset assignment
+and approval evidence; template files do not
+prove completed work or configured remote controls.

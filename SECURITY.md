@@ -21,8 +21,7 @@ reproduction, and proposed mitigation privately. Never include live secrets.
 This repository supplies source for a Python 3.14+ FastAPI application. Security
 fixes are proposed against its current scaffold branch; derived projects own
 their deployed code, dependency upgrades, and patch adoption. They do not
-receive updates automatically by copying the template. Historical package tags
-are migration references, not an ongoing package support commitment.
+receive updates automatically by copying the template. Copying a scaffold does not create a package support commitment.
 
 Use the committed uv.lock and review dependency/lockfile changes. CI runs
 Gitleaks and pip-audit alongside code, test, documentation, and startup checks.
@@ -33,7 +32,8 @@ secure. Report only checks actually executed against the candidate commit.
 
 The starter exposes process liveness at /health, OpenAPI at /openapi.json, and
 interactive API documentation at /docs; / redirects to /docs. It has no login,
-authorization layer, persistence, application LLM agents, or deployment perimeter.
+authorization layer, application LLM agents, or deployment perimeter.
+Optional external run history is not connected to HTTP requests.
 Use localhost for development. An ops team must define access control, TLS,
 network exposure, process supervision, and logging before a shared deployment.
 Health means the process answers HTTP, not that external services are ready.
@@ -59,3 +59,26 @@ review against the final SHA. A changed workflow or validator cannot serve as
 independent approval of its own authority. Record mitigation, migration, and
 rollback where behavior or policy changes. Configure protected branches and
 real CODEOWNERS in every derived repository; copying files does not enable them.
+
+
+## Optional providers and history
+
+Provider selection is explicit. Hosted SDKs require an explicit key; settings
+mask/exclude it from repr/dumps. Only send keys to trusted endpoints, including
+custom base URLs. Provider construction is tested offline, not live provider
+quality or authentication. Never dump provider settings or environments into
+history, logs, prompts, or handoffs. Optional dependencies need the same audits.
+
+History defaults off and needs a user-owned absolute root outside checkouts plus
+a project namespace. The adapter rejects checkout paths and existing symlink
+escapes and writes UUID records atomically. It is not a sandbox against hostile
+concurrent filesystem changes or a replacement for filesystem access control.
+Known secret fields are redacted, but free text may contain private information;
+callers must sanitize/minimize it. Only exception types are stored, not messages.
+Records are pruned after a configurable 30-day default on writes or an explicit
+purge; purge previews by default. Backups need separate retention. No automatic
+recall, prompt injection, vector store, or agent instrumentation is provided.
+
+Task/skill metadata and evaluator check reports do not execute shell commands or
+grant permissions. An evaluation pass assesses declarations; independent review
+must inspect actual evidence and approve the exact SHA separately.

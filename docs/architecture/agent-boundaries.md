@@ -15,5 +15,20 @@ These are instructions and review responsibilities, not a filesystem sandbox,
 agent scheduler, or automated ownership lease. Reviewers must compare changed
 paths with the assignment and approve the exact candidate SHA. CI passing is
 not human approval. Repository administrators must configure remote protections.
-See [the ontology](ontology.md) for application agents and [governance](../governance/constitution.md)
+See [the ontology](ontology.md) for application agents and [governance](../governance/engineering-policy.md)
 for mandatory controls.
+
+
+## Procedures and evidence
+
+Use the canonical skill in `.agents/skills` and assign a typed TaskSpec from
+`.engineering/tasks`. Claude's skill adapter delegates to that same procedure;
+Codex/Copilot instructions identify the canonical location. A skill never expands
+allowed paths or tool authority. Run `python scripts/check_scaffold.py` to catch
+broken task/role/skill references.
+
+The offline evaluator assesses submitted declarations, not actual filesystem
+changes or command execution. Reviewers compare the real diff and artifacts.
+Future application runners can explicitly record sanitized outcomes in external
+history, but no coding assistant or HTTP route is automatically instrumented.
+See [the walkthrough](../foundations.md) and [human rubric](../reference/handoff-rubric.md).

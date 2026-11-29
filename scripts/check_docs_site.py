@@ -3,7 +3,9 @@
 import sys
 from pathlib import Path
 
-from folder_docs import guide_name, maintained_directories
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.folder_docs import guide_name, maintained_directories  # noqa: E402
 
 site = Path("docs/_build/html")
 index = (site / "index.html").read_text(encoding="utf-8")
@@ -12,8 +14,8 @@ mermaid_config = Path("docs/conf.py").read_text(encoding="utf-8")
 
 required_index_content = (
     "A Python 3.14 FastAPI project template",
-    "getting-started/using-the-platform.html",
-    "getting-started/developing-the-platform.html",
+    "getting-started/create-project.html",
+    "getting-started/development.html",
     "architecture/patterns.html",
     "architecture/agent-boundaries.html",
     "architecture/ci-and-toolchain.html",
@@ -21,7 +23,6 @@ required_index_content = (
     "folder-guides/root.html",
     "operations.html",
     "Search scaffold docs...",
-    "Edit on GitHub",
 )
 missing = [text for text in required_index_content if text not in index]
 if missing:
@@ -35,17 +36,16 @@ if "bd-navbar-elements" in header:
 if "Agentic Scaffold" not in header:
     sys.exit("The compact global header must retain scaffold branding")
 if not all(
-    control in header
-    for control in ("search-button__button", "theme-switch-button", "navbar-icon-links")
+    control in header for control in ("search-button__button", "theme-switch-button")
 ):
-    sys.exit("The compact global header must retain search, theme, and GitHub controls")
+    sys.exit("The compact global header must retain search and theme controls")
 
 primary_sidebar = index.split('<div id="pst-primary-sidebar"', maxsplit=1)[1].split(
     '<main id="main-content"', maxsplit=1
 )[0]
 required_sidebar_links = (
-    "getting-started/using-the-platform.html",
-    "getting-started/developing-the-platform.html",
+    "getting-started/create-project.html",
+    "getting-started/development.html",
     "architecture/ontology.html",
     "folder-guides/index.html",
 )
@@ -75,7 +75,12 @@ for directory in maintained_directories():
     if not (site / "folder-guides" / (name + ".html")).exists():
         sys.exit(f"Missing published folder guide: {directory}")
 
-diagram_pages = ("architecture/data-flows", "architecture/ontology")
+diagram_pages = (
+    "architecture/data-flows",
+    "architecture/ontology",
+    "architecture/ci-and-toolchain",
+    "foundations",
+)
 for page in diagram_pages:
     rendered = (site / (page + ".html")).read_text(encoding="utf-8")
     if '<pre data-zoom-id="' not in rendered:

@@ -1,8 +1,11 @@
 """Check folder guide coverage and the canonical root repository tree."""
 
 from pathlib import Path
+import sys
 
-from folder_docs import ROOT, maintained_directories
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.folder_docs import ROOT, maintained_directories  # noqa: E402
 
 
 def main() -> None:
