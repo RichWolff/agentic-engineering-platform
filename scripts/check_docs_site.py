@@ -23,6 +23,36 @@ missing = [text for text in required_index_content if text not in index]
 if missing:
     sys.exit(f"Documentation home is missing expected content or links: {missing}")
 
+header = index.split('<header id="pst-header"', maxsplit=1)[1].split(
+    "</header>", maxsplit=1
+)[0]
+if "bd-navbar-elements" in header:
+    sys.exit("Page navigation must not crowd the global header")
+if "Agentic Platform" not in header:
+    sys.exit("The compact global header must retain platform branding")
+if not all(
+    control in header
+    for control in ("search-button__button", "theme-switch-button", "navbar-icon-links")
+):
+    sys.exit("The compact global header must retain search, theme, and GitHub controls")
+
+primary_sidebar = index.split('<div id="pst-primary-sidebar"', maxsplit=1)[1].split(
+    '<main id="main-content"', maxsplit=1
+)[0]
+required_sidebar_links = (
+    "getting-started/using-the-platform.html",
+    "getting-started/developing-the-platform.html",
+    "architecture/patterns.html",
+    "architecture/agent-boundaries.html",
+)
+missing_sidebar_links = [
+    link for link in required_sidebar_links if link not in primary_sidebar
+]
+if missing_sidebar_links:
+    sys.exit(
+        f"The sidebar is missing primary developer navigation: {missing_sidebar_links}"
+    )
+
 required_theme_assets = ("pydata-sphinx-theme.css", "sphinx-design.min.css")
 missing_assets = [asset for asset in required_theme_assets if asset not in index]
 if missing_assets or index.count("sd-card-hover") != 4:

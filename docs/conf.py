@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 project = "Agentic Engineering Platform"
+html_title = "Agentic Engineering Platform"
 copyright = "2026, Agentic Engineering Platform contributors"
 author = "Agentic Engineering Platform contributors"
 extensions = [
@@ -33,11 +34,19 @@ mermaid_width = "100%"
 mermaid_height = "auto"
 html_static_path = ["_static"]
 html_css_files = ["diagrams.css"]
+templates_path = ["_templates"]
+html_sidebars = {
+    "**": ["sidebar-collapse.html", "sidebar-nav-full.html"],
+}
 autosummary_generate = True
 nitpicky = True
 exclude_patterns = ["_build"]
 html_theme = "pydata_sphinx_theme"
 html_theme_options = {
+    # Page links live in the expandable sidebar; keep the global header to
+    # branding and utilities so the long toctree cannot wrap over itself.
+    "navbar_center": [],
+    "logo": {"text": "Agentic Platform"},
     "show_nav_level": 1,
     "navigation_depth": 3,
     "show_toc_level": 2,
