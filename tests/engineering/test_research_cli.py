@@ -91,3 +91,40 @@ def test_cli_migration_and_document_analysis(tmp_path: Path) -> None:
         json.loads(analyzed.stdout)["claims"][0]["quote"]
         == "Refunds are available within 30 days."
     )
+
+
+def test_resume_accepts_the_same_explicit_configuration(tmp_path: Path) -> None:
+    """Operator recovery can supply the same profile file used by execution."""
+    started = runner.invoke(
+        cli,
+        [
+            "workflow",
+            "run",
+            "--fixture",
+            "--state-root",
+            str(tmp_path / "state"),
+            "--seed",
+            "https://fixture.example/",
+            "--objective",
+            "Find refund period",
+        ],
+    )
+    assert started.exit_code == 0, started.output
+    report = json.loads(started.stdout)
+    config = tmp_path / "app.toml"
+    config.write_text("")
+    resumed = runner.invoke(
+        cli,
+        [
+            "runs",
+            "resume",
+            report["run_id"],
+            "--state-root",
+            str(tmp_path / "state"),
+            "--fixture",
+            "--config",
+            str(config),
+        ],
+    )
+    assert resumed.exit_code == 0, resumed.output
+    assert json.loads(resumed.stdout)["run_id"] == report["run_id"]

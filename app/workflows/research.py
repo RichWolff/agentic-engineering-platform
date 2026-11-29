@@ -112,26 +112,26 @@ class ResearchService:
 
     async def _retrieve(self, request: ResearchRequest) -> CrawlResult:
         fetcher = self.fetcher_factory(request)
-        omissions: list[str] = []
-        queue = [
-            (validate_url(str(url), request.allowed_domains), 0)
-            for url in request.seed_urls
-        ]
-        if self.search is None:
-            omissions.append(
-                "Optional search/browser provider is not configured; discovery uses seeds and links."
-            )
-        else:
-            for url in (await self.search.search(request.objective))[:100]:
-                try:
-                    queue.append((validate_url(url, request.allowed_domains), 0))
-                except WebError:
-                    omissions.append("An out-of-scope search result was ignored.")
-        documents: list[SourceDocument] = []
-        visited: set[str] = set()
-        hashes: set[str] = set()
-        received = 0
         try:
+            omissions: list[str] = []
+            queue = [
+                (validate_url(str(url), request.allowed_domains), 0)
+                for url in request.seed_urls
+            ]
+            if self.search is None:
+                omissions.append(
+                    "Optional search/browser provider is not configured; discovery uses seeds and links."
+                )
+            else:
+                for url in (await self.search.search(request.objective))[:100]:
+                    try:
+                        queue.append((validate_url(url, request.allowed_domains), 0))
+                    except WebError:
+                        omissions.append("An out-of-scope search result was ignored.")
+            documents: list[SourceDocument] = []
+            visited: set[str] = set()
+            hashes: set[str] = set()
+            received = 0
             if request.use_sitemap and isinstance(fetcher, SitemapFetcher):
                 origin = urlsplit(str(request.seed_urls[0]))
                 sitemap = urlunsplit(

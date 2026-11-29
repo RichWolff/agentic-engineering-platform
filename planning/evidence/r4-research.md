@@ -51,3 +51,20 @@ RED `/tmp/agent-resume-config-red.log` showed an interrupted run could resume
 under different fixture/live settings. GREEN rejects selection drift before
 recovering. The snapshot includes workflow/version/budgets and nonsecret
 provider/profile and approved search identities; keys are excluded.
+
+## Independent review follow-ups
+
+Security review found CLI resume could not accept the original configuration
+file. Root RED `test_resume_accepts_the_same_explicit_configuration` reproduced
+`No such option: --config`; root GREEN accepts and replays the compatible run.
+Architecture review found optional discovery happened before crawler cleanup.
+Root RED `test_discovery_failure_always_closes_fetcher[False/True]` demonstrated
+both error and cancellation leaked the owned adapter. Moving discovery inside
+the cleanup boundary made both pass. Combined focused CLI/cleanup suite: 6 pass.
+Independent retest is requested against the resulting commit.
+
+Integrated pre-generator regression: 297 deterministic tests pass, 5 explicit
+Docker/PostgreSQL cases deselected; combined app coverage 89.96%. Strict mypy
+passes 117 source files after enabling normal explicit namespace package bases
+for multiple pytest conftest modules and including deploy source; no exclusions
+were added. Final broader evidence supersedes these intermediate counts.

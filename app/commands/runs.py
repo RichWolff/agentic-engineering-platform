@@ -9,6 +9,7 @@ from uuid import UUID
 import typer
 
 from app.commands.common import open_repository, safe_errors
+from app.config.application import load_settings
 from app.workflows.research import create_research_service
 
 cli = typer.Typer(
@@ -50,12 +51,20 @@ def list_runs(
 
 
 def execute_action(
-    action: Literal["resume", "cancel"], run_id: UUID, state_root: Path, fixture: bool
+    action: Literal["resume", "cancel"],
+    run_id: UUID,
+    state_root: Path,
+    fixture: bool,
+    config: Path | None = None,
 ) -> None:
     """Recompose the same service; recovery requires the prior worker to be stopped."""
 
     async def execute() -> None:
-        service = create_research_service(state_root, fixture=fixture)
+        service = create_research_service(
+            state_root,
+            fixture=fixture,
+            settings=load_settings(config) if not fixture else None,
+        )
         try:
             if action == "resume":
                 typer.echo((await service.resume(run_id)).model_dump_json(indent=2))
@@ -73,10 +82,11 @@ def resume(
     run_id: UUID,
     state_root: Annotated[Path, typer.Option()],
     fixture: Annotated[bool, typer.Option()] = False,
+    config: Annotated[Path | None, typer.Option()] = None,
 ) -> None:
     """Explicitly resume compatible checkpoints after stopping their old worker."""
     with safe_errors():
-        execute_action("resume", run_id, state_root, fixture)
+        execute_action("resume", run_id, state_root, fixture, config)
 
 
 @cli.command("cancel")
@@ -84,7 +94,8 @@ def cancel(
     run_id: UUID,
     state_root: Annotated[Path, typer.Option()],
     fixture: Annotated[bool, typer.Option()] = False,
+    config: Annotated[Path | None, typer.Option()] = None,
 ) -> None:
     """Cancel a queued run; another process's active worker must be stopped there."""
     with safe_errors():
-        execute_action("cancel", run_id, state_root, fixture)
+        execute_action("cancel", run_id, state_root, fixture, config)
