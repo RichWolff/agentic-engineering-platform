@@ -29,18 +29,3 @@ repos:
     rev: v8.24.2
     hooks:
       - id: gitleaks
-  - repo: local
-    hooks:
-      - id: scaffold-folder-guides
-        name: Check scaffold folder READMEs and root tree
-        entry: uv run --locked --all-groups python scripts/check_structure.py
-        language: system
-        pass_filenames: false
-        always_run: true
-
-      - id: scaffold-task-skills
-        name: Check typed tasks and shared skill references
-        entry: uv run --locked --all-groups python scripts/check_scaffold.py
-        language: system
-        pass_filenames: false
-        always_run: true

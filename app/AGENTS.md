@@ -8,3 +8,7 @@ tools implement capabilities; contracts define validated records. Read each
 child README for its dependency rules. Inject clients; do not open network
 connections at import time or build implicit global registries.
 Update this folder's guide and the affected child guide with behavioral changes.
+
+Use app/resources.py as an explicit composition example for optional model,
+history, and artifact dependencies. Keep generated files outside the checkout;
+record references in run metadata. Adapt the boundaries to the project's needs.

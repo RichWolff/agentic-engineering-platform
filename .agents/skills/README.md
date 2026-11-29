@@ -8,7 +8,7 @@ coordinate them. Keep shared procedures here and Claude adapters thin.
 
 - [add-typed-api-endpoint/](add-typed-api-endpoint/README.md): Typed FastAPI endpoint work with real TDD evidence and an ops handoff.
 
-Use the skill named by an assignment. Run `uv run python scripts/check_scaffold.py`
-to validate task/skill references. Skills do not grant additional authority.
+Use the skill named by an assignment and adapt it to the project. Skills guide
+work without running a scaffold validator or granting additional authority.
 
 [Parent guide](../README.md) · [Instructions](../../AGENTS.md)

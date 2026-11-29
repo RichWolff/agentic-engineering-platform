@@ -94,3 +94,10 @@ A successful write prunes expired records; `python -m app.memory purge` previews
 cleanup and `--apply` performs it. Protect the directory and backups with your
 chosen access/retention policy. Disabling history stops writes, not existing
 backups. No history is automatically recalled into prompts.
+
+
+Artifact storage is also opt-in. Set the SCAFFOLD_ARTIFACTS_ENABLED/ROOT/PROJECT
+variables, or supply ArtifactSettings directly. app/resources.py composes these
+with provider and history settings for a future workflow. Users own artifact
+access, backups, and deletion; history cleanup never deletes artifact files.
+See the foundation guide for a complete configuration and reference handoff.

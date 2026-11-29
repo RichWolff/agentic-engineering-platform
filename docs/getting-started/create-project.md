@@ -26,6 +26,11 @@ Do not copy historical assignments or approval claims into your new project.
 7. Run the [contributor checks](development.md), then hand off the
    [ops guide](../operations.md). No model keys, database, or account setup is needed.
 
+The folder layout and supplied CI are editable examples. Add or remove
+components as the project grows; no scaffold-conformance scripts run before
+shipping. Start with the service and opt into model/memory/artifact configuration
+when a workflow needs those dependencies.
+
 For docs publication, see [hosting](../hosting.md). Python 3.13 and older are
 unsupported; install 3.14 rather than bypassing the interpreter requirement.
 

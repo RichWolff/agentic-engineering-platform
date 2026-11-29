@@ -66,13 +66,13 @@ or fullscreen for detail. On narrow screens, allow horizontal scrolling instead
 of shrinking labels. After editing, build the docs and inspect the rendered page
 in a browser at desktop and narrow viewport sizes. Confirm every word is visible,
 nodes and arrows do not overlap, and the graph remains usable without relying on
-zoom. CI checks diagram structure and styling but cannot detect visual
-clipping. A successful Sphinx build alone is not a visual check; the agent must
+zoom. The docs build can catch syntax/references, but does not validate diagram
+structure, styling, or visual clipping. A successful Sphinx build alone is not a visual check; the agent must
 inspect the browser rendering and report that check before handoff.
 
-The CI documentation check also protects the home page's project summary and
-direct setup/folder-guide links, plus the responsive styles and zoom controls
-for the scaffold's diagrams. Update those checks when the site structure changes.
+The example CI builds Sphinx documentation; there is no custom rendered-site
+validator or shipping gate for a particular layout. Review visual usability
+while adapting the docs to your project.
 
 ## Project documentation checklist
 

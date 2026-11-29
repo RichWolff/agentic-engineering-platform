@@ -82,3 +82,13 @@ recall, prompt injection, vector store, or agent instrumentation is provided.
 Task/skill metadata and evaluator check reports do not execute shell commands or
 grant permissions. An evaluation pass assesses declarations; independent review
 must inspect actual evidence and approve the exact SHA separately.
+
+
+## Generated artifacts
+
+Artifact storage is separately opt-in at a user-selected external root/project.
+The local adapter returns typed references and does not sanitize arbitrary file
+contents. Callers must remove sensitive content before saving. Users own access
+controls, backups, and deletion; history pruning never deletes artifacts. The
+resource composition function creates no agent or model request, and the health
+API does not capture requests in either store.

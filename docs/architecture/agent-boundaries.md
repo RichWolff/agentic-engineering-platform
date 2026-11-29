@@ -24,8 +24,8 @@ for mandatory controls.
 Use the canonical skill in `.agents/skills` and assign a typed TaskSpec from
 `.engineering/tasks`. Claude's skill adapter delegates to that same procedure;
 Codex/Copilot instructions identify the canonical location. A skill never expands
-allowed paths or tool authority. Run `python scripts/check_scaffold.py` to catch
-broken task/role/skill references.
+allowed paths or tool authority. Follow the linked procedure; task/role/skill
+references are documentation rather than a scaffold validation gate.
 
 The offline evaluator assesses submitted declarations, not actual filesystem
 changes or command execution. Reviewers compare the real diff and artifacts.

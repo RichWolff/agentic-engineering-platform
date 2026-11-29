@@ -11,6 +11,6 @@ permission grant. The assignment registry adds the active owner and baseline SHA
 Use exact checkout-relative paths or directory prefixes, not globs. Tasks use
 roles from ../roles and skills from .agents/skills. The four example check names
 are labels for a handoff, not shell commands an evaluator runs. Root handoff
-checks still apply. Run `uv run python scripts/check_scaffold.py` after edits.
+checks are useful examples to adapt to your project.
 
 [Parent guide](../README.md) · [Task and skill guide](../../docs/foundations.md)

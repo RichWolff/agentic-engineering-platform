@@ -34,9 +34,10 @@ clear review responsibilities.
       Start, probe, troubleshoot, stop, and roll back a running service.
 
 The health API runs without model keys. Task contracts, a reusable development
-skill, offline handoff evaluations, optional provider setup, and external history
+skill, offline handoff evaluations, optional provider setup, and external history/artifact adapters
 are ready to extend. No application agent runs yet. Instructions do not sandbox
-development agents.
+development agents. Adapt the supplied folders and CI to your project;
+there are no custom scaffold or documentation-layout checks before shipping.
 
 .. toctree::
    :maxdepth: 1

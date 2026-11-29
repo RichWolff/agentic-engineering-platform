@@ -16,9 +16,13 @@ skills in .agents/skills with thin client adapters. Use typed TaskSpec assignmen
 and deterministic offline handoff evaluations with explicit evidence limitations.
 Optional Pydantic AI provider construction has no agent or request side effects.
 External run history requires explicit user configuration and has no automatic
-recall. The health route remains independent of all optional foundations.
+recall. External artifact storage returns typed references; AppSettings and
+create_resources compose those adapters with optional model setup. The health
+route remains independent of all optional foundations.
 
-README-per-folder guidance is canonical and published by Sphinx. Use the PyData
+The structure and configuration are starting points to adapt. There are no
+scaffold, layout, or rendered-site validators as shipping prerequisites. Sphinx
+publishes the README guides that exist and tolerates folders without one. Use the PyData
 theme with sidebar navigation, compact branding/utilities, task cards, and small
 Mermaid subgraphs. Inspect actual browser rendering; builds are insufficient.
 

@@ -1,12 +1,13 @@
 # Current scaffold assignment
 
 - **Implementation owner:** Codex, assigned by the scaffold implementation request.
-- **Baseline:** `585ab4237283c569e774a7558bddf85abc1b7c7f`.
+- **Baseline:** `385c8e9eb4d4d897dbf95056b825c8a648230cdf`.
 - **Scope:** root instructions/configuration; `.agents/`, `.claude/`,
   `.engineering/`, `.github/`; `app/`, `tests/`, `evals/`, `scripts/`, and `docs/`.
-- **Acceptance:** remove obsolete library records; add a usable coding
-  skill, typed task, deterministic evals, optional provider construction, and
-  external project-isolated run history. No application agent or model call.
+- **Acceptance:** remove the three requested scaffold/structure/site validators
+  and their hooks/CI calls; retain standard CI and review records; publish existing
+  README guides without requiring every folder to have one; provide explicit,
+  opt-in memory/artifact/provider resource composition and usage documentation.
 - **Status:** implemented on the scaffold feature branch; local checks complete;
   independent human review pending.
 - **Review:** independent human approval of the final SHA remains required.

@@ -24,3 +24,8 @@ Use typed TaskSpec assignments and the shared endpoint skill for scoped HTTP
 work. Keep evaluator declarations separate from real test evidence. Provider
 setup is optional; default checks never call a model. Store sanitized history
 only in a user-selected external namespace; do not add automatic recall.
+
+Use the resource composition example to wire optional model, memory, and artifact
+adapters into a workflow. Keep content separate from run metadata and document
+user-selected locations and retention. No scaffold-conformance scripts are part
+of the handoff; standard code checks remain useful defaults.

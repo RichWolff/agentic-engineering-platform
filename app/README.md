@@ -4,10 +4,11 @@ The FastAPI service and the component boundaries for future application features
 
 ## Contents and boundaries
 
-main.py creates FastAPI and includes the health router. API adapters may call workflows; workflows coordinate agents/tools; contracts remain independent.
+main.py creates FastAPI and includes the health router. resources.py is a composition point for optional models, history, and artifacts; the health route needs none of them. API adapters may call workflows; workflows coordinate agents/tools; contracts remain independent.
 
 ## Child folders
 
+- [artifacts/](artifacts/README.md): Opt-in external output files and typed references for workflow results.
 - [agents/](agents/README.md): Future runtime agents organized by bounded capability, distinct from coding assistants.
 - [api/](api/README.md): Routes, request validation, status codes, and translation between HTTP and application outcomes.
 - [config/](config/README.md): Explicit optional provider and external-history settings.

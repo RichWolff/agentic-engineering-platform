@@ -1,6 +1,7 @@
 # CI and tool choices
 
-Run the same locked checks locally and in GitHub Actions on Python 3.14.
+The example CI runs standard code, test, documentation, security, and startup
+checks on Python 3.14. Adapt these defaults and coverage thresholds to the project.
 The aggregate `quality-gate` fails if any required job fails or is skipped.
 
 | Tool / job | Purpose and reason |
@@ -11,17 +12,18 @@ The aggregate `quality-gate` fails if any required job fails or is skipped.
 | Ruff + Black | Lint, docstring presence for modules/public interfaces, and consistent formatting |
 | Strict mypy | Check application, test, evaluation, and script types |
 | pytest + coverage | Verify behavior; enforce 80% application coverage; HTTPX supports FastAPI test clients |
-| pre-commit | Run Python 3.14 hooks for lint, format, file hygiene, secrets, folder-guide/tree, and task/skill reference checks; Ruff/Black pins match pyproject.toml |
+| pre-commit | Run Python 3.14 hooks for lint, format, file hygiene, and secrets; Ruff/Black pins match pyproject.toml |
 | Gitleaks + pip-audit | Detect secrets and known dependency vulnerabilities |
 | Sphinx + MyST + Mermaid | Build strict task-oriented documentation and boundary diagrams |
 | PyData Sphinx Theme + Sphinx Design | Responsive sidebar, search, page outlines, and task cards |
-| Folder/documentation checks | Require a README per maintained directory, an accurate root tree, published guides, and compact navigation |
 | Pydantic AI (optional models group) | Construct explicit provider adapters; no agent/model call, installed in all-groups CI for offline construction tests |
 | Offline evaluations | Grade declared handoffs and regress the rubric with labeled synthetic cases; separate from code tests and approval |
 | Server smoke check | Start the actual ASGI process, verify `/health`, and terminate it reliably |
 
 CI jobs are `python-quality`, `application-tests`, `documentation`, `security`,
 `offline-evaluations`, and `service-startup`; all feed the required `quality-gate`.
+There are no custom scaffold, structure, or rendered-site validators. Sphinx
+publishes existing folder READMEs; a missing folder guide does not fail the build.
 There is no package publication job. See [security](../security.md) for reporting
 and runtime exposure boundaries. Pydantic AI is the approved application agent framework. Its provider SDKs
 are optional for core startup; all-groups development/CI installs them to test

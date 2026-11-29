@@ -23,17 +23,14 @@ or discovering a skill does not execute the task or grant permissions.
 - Claude Code: `.claude/skills/add-typed-api-endpoint/SKILL.md` delegates to the
   same procedure. Role adapters remain under `.claude/agents`.
 
-Validate references without executing a task:
-
-```sh
-uv run python scripts/check_scaffold.py
-```
+Read the linked skill and adapt the example task to your project. No scaffold
+validation command is needed to start building.
 
 A task says **what** outcome is assigned. A skill says **how** to approach a
 recurring kind of work. A tool performs an operation; a workflow coordinates
 operations. See [the ontology](architecture/ontology.md) for the full vocabulary.
 
-## 2. Evaluate the handoff
+## 2. Try the optional evaluation example
 
 After work, collect the actual diff, candidate SHA, red/green test output, and
 ops handoff. Record a structured submission matching `evals/models.py`.
@@ -62,8 +59,8 @@ The grader checks task identity, path scope, acceptance coverage, named artifact
 and reported check results. Exit 0 means all mandatory declarations are present;
 1 means criteria failed; 2 means input could not be read/validated. JSON goes to
 stdout. The evaluator never runs shell commands, opens artifact links, or
-verifies the actual diff. CI separately runs pytest against the grader's code
-and the synthetic suite against its expected outcomes.
+verifies the actual diff. The example CI runs pytest and the synthetic suite;
+these are templates to adapt, not validators for a project's layout.
 
 An independent reviewer must inspect the evidence and exact SHA. Use the
 [human rubric](reference/handoff-rubric.md) for correctness, maintainability, usability,
@@ -206,3 +203,75 @@ backups. Existing symlink escapes and checkout paths are rejected, but this
 adapter is not a sandbox against hostile concurrent filesystem changes. There
 is no automatic recall, prompt injection, vector store, or curated knowledge
 system. Add those only after defining their data and security boundaries.
+
+## 5. Connect workflow dependencies and save an artifact
+
+`AppSettings` gathers the three independent configuration sections.
+`create_resources` is the composition point: it selects an optional model,
+external history, and an artifact store, ready to pass to a workflow. The
+health API stays independent. This is a wiring example rather than a runner,
+plugin registry, or orchestration engine.
+
+An artifact is generated content such as a report or file. A run record is
+metadata about an attempt. Save the content once and put its reference in the
+run result. To enable the local artifact adapter, choose your external location:
+
+```sh
+export SCAFFOLD_ARTIFACTS_ENABLED=true
+export SCAFFOLD_ARTIFACTS_ROOT="$HOME/.local/share/my-project"
+export SCAFFOLD_ARTIFACTS_PROJECT=my-project
+```
+
+History can use the same root/project or a separate user-selected location.
+Both stores default off. The configuration names are listed in `.env.example`;
+no configuration file is loaded implicitly.
+
+```python
+from pathlib import Path
+
+from app.config.runtime import AppSettings
+from app.resources import create_resources
+
+resources = create_resources(AppSettings(), repository_root=Path.cwd())
+with resources.history.record("example-task", {"goal": "write a report"}) as run:
+    artifact = resources.artifacts.write_text("Sanitized example report")
+    run.output = {"artifact": artifact.model_dump(mode="json") if artifact else None}
+```
+
+With artifact storage enabled, the file lives at
+`<artifact-root>/<project>/artifacts/<generated-uuid>`. ArtifactRef contains its
+ID, URI, media type, and byte count. Use `resources.artifacts.read(artifact.id)`
+to read it within that project. If disabled, a write returns None and creates
+nothing. History records the reference only when history is also enabled.
+Construction makes no model request and starts no agent.
+
+The adapter writes atomically and keeps runtime files outside the checkout.
+It does not inspect or redact file contents: callers sanitize generated content.
+Users choose access controls, backup, and artifact deletion. History retention
+does not delete artifacts, which may be referenced by more than one run.
+Replace the local adapter with an object-storage client when the project needs it.
+
+```{mermaid}
+:zoom:
+
+flowchart TB
+accTitle: A workflow saves content externally and records its reference
+accDescr: Explicit settings compose a future workflow's dependencies. Generated content is saved in an external artifact store, while the completed run records its typed artifact reference in external history.
+  subgraph setup["1. Configure"]
+    direction LR
+    settings[AppSettings] -->|selected adapters| resources[Resources]
+  end
+  subgraph output["2. Save output"]
+    direction LR
+    workflow[Future workflow] -->|content bytes| artifact[Artifact store]
+  end
+  subgraph history["3. Record result"]
+    direction LR
+    reference[ArtifactRef] -->|run output| record[Run history]
+  end
+  setup -->|explicit dependencies| output
+  output -->|file reference| history
+```
+
+The graph illustrates the opt-in example above. Use these boundaries as a
+starting point and adapt them to your application's workflow and storage needs.

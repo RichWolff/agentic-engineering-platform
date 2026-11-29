@@ -1,5 +1,10 @@
 # Scaffold engineering policy
 
+These records describe contributions to this repository. They are not a runtime
+feature or a policy engine installed into projects. Derived teams choose which
+practices and review settings fit their own work. The starter has no custom
+scaffold, structure, or rendered-site shipping validators.
+
 ## Apply the scaffold's own standards
 
 This Python 3.14+ FastAPI scaffold follows the engineering practices it supplies

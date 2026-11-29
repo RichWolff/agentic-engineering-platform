@@ -1,5 +1,9 @@
 # Contributing to the FastAPI scaffold
 
+This repository supplies a starting point. Customize the application structure,
+CI settings, and contributor workflow for your team; there are no scaffold,
+structure, or rendered-site conformance checks to pass.
+
 ## Find the right responsibility
 
 Read [the root README](README.md), [AGENTS.md](AGENTS.md),
@@ -51,13 +55,10 @@ uv run ruff check .
 uv run black --check .
 uv run mypy
 uv run pytest --cov=app --cov-report=term-missing
-uv run python scripts/check_structure.py
-uv run python scripts/check_scaffold.py
 uv run python -m evals
 uv run python scripts/smoke_service.py
 uv run pip-audit --local --skip-editable
 SPHINX_STRICT=1 uv run sphinx-build -W -b html docs docs/_build/html
-uv run python scripts/check_docs_site.py
 ```
 
 Use scoped Conventional Commits, for example `feat(api): add health probe`.

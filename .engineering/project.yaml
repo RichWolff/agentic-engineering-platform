@@ -17,3 +17,5 @@ policies:
   evaluations: offline-declared-handoffs
   model_setup: optional-explicit-provider
   run_history: opt-in-external-project-namespace
+  artifact_storage: opt-in-external-project-namespace
+  runtime_configuration: explicit-resource-composition

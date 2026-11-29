@@ -16,7 +16,7 @@ Describe the reader/user goal, behavior changed, and assigned paths.
 - [ ] Ops commands, configuration, health, troubleshooting, and rollback are current.
 - [ ] Desktop/narrow browser evidence is attached for UI/diagram changes.
 
-- [ ] Task/skill references validate; synthetic eval results are labeled separately
+- [ ] Task/skill examples are current; synthetic eval results are labeled separately
       from real test execution and approval evidence.
 - [ ] Optional providers make no default model calls; history storage is external
       and user-configured when relevant.

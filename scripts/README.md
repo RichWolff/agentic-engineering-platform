@@ -1,13 +1,14 @@
-# Engineering checks and docs support
+# Documentation helpers and service smoke test
 
-Small repository utilities used locally and by CI.
+Small utilities supporting a starter project, without scaffold-conformance checks.
 
-## Contents and boundaries
+- `folder_docs.py`: Publishes the READMEs that exist as Sphinx folder guides. New folders without a README do not block the build.
+- `repository.py`: Derives optional GitHub source links from the current checkout.
+- `smoke_service.py`: Starts a temporary ASGI process and probes the service.
 
-check_structure.py verifies folder guides/tree locally and through pre-commit; folder_docs.py publishes canonical READMEs; check_docs_site.py guards the rendered site; smoke_service.py probes a real server; check_scaffold.py validates typed task/role/skill references; repository.py derives source links from CI identity or git origin.
+Build docs with `uv run sphinx-build -W -b html docs docs/_build/html`.
+Run `uv run python scripts/smoke_service.py` to check real HTTP startup.
+There is no script checking folder layout, task/skill metadata, or site design
+before a project can ship. Adapt the helpers and CI to your own application.
 
-## Work here
-
-Run scripts from the repository root via `uv run python scripts/<name>.py`. Build Sphinx before checking the rendered docs. The smoke check needs localhost sockets.
-
-[Parent guide](../README.md) · [Shared instructions](../AGENTS.md) · [Ontology](../docs/architecture/ontology.md)
+[Parent guide](../README.md) · [Instructions](../AGENTS.md)

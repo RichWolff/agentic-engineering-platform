@@ -6,6 +6,6 @@ in the canonical file rather than maintaining two versions.
 
 - [add-typed-api-endpoint/](add-typed-api-endpoint/README.md): Adapter for typed API changes.
 
-Read root CLAUDE.md. Validate references with `uv run python scripts/check_scaffold.py`.
+Read root CLAUDE.md and follow the linked canonical procedure.
 
 [Parent guide](../README.md) · [Canonical skills](../../.agents/skills/README.md)

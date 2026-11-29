@@ -5,6 +5,15 @@ the root README, `docs/architecture/ontology.md`,
 `docs/governance/engineering-policy.md`, and `.engineering/project.yaml`. Read the README and any scoped
 AGENTS.md in each affected directory.
 
+## Scaffold intent
+
+Help users start quickly with useful code, CI, tests, docs, folder examples,
+and explicit configuration. These are a starting point to adapt to the project.
+Do not add validators for scaffold layout, README coverage, task/skill metadata,
+or site design as shipping prerequisites. Folder guides publish available
+READMEs and tolerate folders without one. This checkout's contribution/review
+process is separate from what a new project chooses to adopt.
+
 ## Roles and boundaries
 
 Canonical role briefs live in `.engineering/roles/`:
@@ -36,12 +45,9 @@ Instructions are not an execution sandbox or automatic agent scheduler.
 5. Use Python 3.14 and `uv sync --locked --all-groups`. Run
    `uv run pre-commit run --all-files`, `uv run ruff check .`,
    `uv run black --check .`, `uv run mypy`, `uv run pytest --cov=app`,
-   `uv run python scripts/check_structure.py`,
-   `uv run python scripts/check_scaffold.py`, `uv run python -m evals`,
    `uv run python scripts/smoke_service.py`,
    `uv run pip-audit --local --skip-editable`, and
    `SPHINX_STRICT=1 uv run sphinx-build -W -b html docs docs/_build/html`.
-   Run `uv run python scripts/check_docs_site.py` after the docs build.
 6. Request independent review of the exact final SHA. Record approval in the
    PR. Authors cannot approve themselves or candidate governance validators.
 
@@ -69,11 +75,14 @@ Instructions are not an execution sandbox or automatic agent scheduler.
 
 ## Optional foundations
 
-Use app/config for explicit provider/history settings, app/contracts for TaskSpec
+Use app/config for provider/history/artifact settings and app/resources.py to
+compose them for a future workflow. Use app/contracts for TaskSpec, ArtifactRef,
 and RunRecord, and evals for offline declared-handoff assessment. Install SDKs
 with the optional models group; never make paid/network model calls in default
 checks. The provider factory creates no Agent. History defaults off and stores
 only sanitized completed-run JSON under a user-chosen external root/project.
+Artifact storage is also opt-in; save generated files externally and keep
+ArtifactRef in run results. Users own artifact access, backups, and deletion.
 No repo-local memory/data directory, config/environment dumps, exception messages,
 or automatic recall. Instructions, skill selection, and eval passes are not
 permission grants or independent approval. GET /version remains an example task.

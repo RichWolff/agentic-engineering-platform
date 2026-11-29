@@ -8,6 +8,11 @@ offline handoff evaluations, optional provider setup, and external run-history
 adapter are ready to use. Application agents, tools, and workflows remain
 extension points; no agent or model call runs automatically.
 
+The scaffold is a starting point: adapt the folders, CI, test settings, and
+agent instructions to your application. No bespoke scaffold, structure, or
+documentation-site validator blocks shipping. Standard code tests and docs builds
+are supplied as useful defaults.
+
 ## Create, run, verify
 
 Use GitHub's **Use this template → Create a new repository** after the template
@@ -75,6 +80,7 @@ The published docs include these same READMEs rather than another edited copy.
 ├── app/ — Service application
 │   ├── agents/ — Application agent extension point
 │   ├── api/ — HTTP adapters
+│   ├── artifacts/ — External artifact storage
 │   ├── config/ — Explicit application configuration
 │   ├── contracts/ — Boundary contracts
 │   ├── memory/ — External run-history adapter
@@ -90,7 +96,7 @@ The published docs include these same READMEs rather than another edited copy.
 │   └── reference/ — Interface reference
 ├── evals/ — Offline handoff evaluations
 │   └── cases/ — Synthetic handoff cases
-├── scripts/ — Engineering checks and docs support
+├── scripts/ — Documentation helpers and service smoke test
 └── tests/ — Behavior verification
     ├── agents/ — Agent test extension point
     ├── api/ — HTTP contract tests
@@ -135,7 +141,11 @@ same role briefs. These instructions do not sandbox agents or launch a team.
 [The foundation walkthrough](docs/foundations.md) covers task submissions, the
 human review rubric, and optional model/provider configuration.
 
-## Choose external history storage
+## Connect models, memory, and artifacts
+
+`AppSettings` gathers the model, history, and artifact configuration.
+`create_resources` in app/resources.py creates the selected adapters for a future
+workflow; it starts no agent and makes no model request.
 
 History is **disabled by default**. `app/memory` contains adapter code, never
 runtime data. To opt in for a future runner, set `SCAFFOLD_HISTORY_ENABLED=true`,
@@ -146,7 +156,11 @@ an absolute `SCAFFOLD_HISTORY_ROOT` **outside all checkouts**, and a
 RunRecord stores sanitized JSON input/output, times, status, and exception type.
 Retention defaults to 30 days and is configurable; purge previews by default.
 There is no automatic memory recall, agent instrumentation, or HTTP recording.
-See [setup and retention](docs/foundations.md) and [security](SECURITY.md).
+Artifacts are separate from run metadata. Set `SCAFFOLD_ARTIFACTS_ENABLED=true`,
+`SCAFFOLD_ARTIFACTS_ROOT`, and `SCAFFOLD_ARTIFACTS_PROJECT` to save generated files
+externally; run outputs can keep their typed references. Users own artifact
+retention and backups. See [setup and examples](docs/foundations.md) and
+[security](SECURITY.md).
 
 ## Make a first change
 
@@ -159,12 +173,9 @@ uv run ruff check .
 uv run black --check .
 uv run mypy
 uv run pytest --cov=app --cov-report=term-missing
-uv run python scripts/check_structure.py
-uv run python scripts/check_scaffold.py
 uv run python -m evals
 uv run python scripts/smoke_service.py
 SPHINX_STRICT=1 uv run sphinx-build -W -b html docs docs/_build/html
-uv run python scripts/check_docs_site.py
 ```
 
 Update the affected folder guide and interface docs; request independent review

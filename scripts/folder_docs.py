@@ -52,7 +52,7 @@ def generate_guides(app: Sphinx) -> None:
     for directory in maintained_directories():
         readme = ROOT / directory / "README.md"
         if not readme.exists():
-            raise ValueError(f"Missing folder guide: {readme.relative_to(ROOT)}")
+            continue
         name = guide_name(directory)
         wrapper = destination / (name + ".md")
         wrapper.parent.mkdir(parents=True, exist_ok=True)
