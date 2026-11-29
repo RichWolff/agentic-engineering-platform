@@ -131,3 +131,36 @@ quickstart adcb242, configuration 4b45261 (Git blob prefixes at evidence capture
 No rendered desktop/narrow browser inspection has been performed by this
 reviewer. A strict docs build is not visual evidence; diagram clipping, label
 readability and navigation must still be checked on the final rendered snapshot.
+
+## Independent fix retest and updated source review
+
+Finding 2 and the configured-state CLI limitation are now closed by technical
+retest of parent f07a601 (local b84f2c4), with its catalog dependency 77a970d
+(local 58040d7). No fix was authored by this reviewer. Root composes unspecified
+research stores from the explicit state root while preserving an explicitly
+disabled artifact store. Operator commands accept --config and select the
+matching state backend/project.
+
+Actual independent retest:
+
+```sh
+uv run pytest /tmp/test_a24_documented_config_qa.py \
+  /tmp/test_a24_research_deep_qa.py /tmp/test_r5_research_resource_qa.py \
+  tests/engineering/test_application_config.py \
+  tests/engineering/test_research_cli.py \
+  tests/engineering/test_reference_commands.py \
+  tests/engineering/test_schedule_cli.py tests/research/test_resource_cleanup.py -q
+```
+
+Result: 22 passed in 5.83 seconds; output /tmp/a24-config-final-retest.log. Both
+originally failing config/native CLI probes pass, not merely new tests mirroring
+the correction. Explicit-disabled artifact behavior is also covered. Added
+independent populated custom-state inspect/list assertions return the original
+run through the same --config path. The original probes rerun separately:
+7 passed in 3.95 seconds (output /tmp/a24-original-probes-final.log).
+
+Read-only source recheck confirms root home cards now target application/quickstart
+and application/operations; quickstart commands consistently use uv run, and
+project creation introduces agentctl init. Application operations/security docs
+and rendered desktop/narrow visual verification remain root-owned work. No
+rendered-browser claim or final-SHA human approval is made by this evidence.
