@@ -1,0 +1,8 @@
+{
+  "objective": "Find refund period",
+  "seed_urls": [
+    "https://fixture.example/"
+  ],
+  "max_pages": 5,
+  "max_depth": 1
+}

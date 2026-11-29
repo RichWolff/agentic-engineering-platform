@@ -20,6 +20,7 @@ from app.contracts.research import (
 )
 from app.skills.research import analyze_documents, compare_snapshots
 from app.scaffold import initialize_project
+from app.runtime.errors import RuntimeFailure
 
 cli = typer.Typer(
     no_args_is_help=True, help="Start, inspect, and extend your agent application."
@@ -43,7 +44,7 @@ def doctor(
     """Validate local configuration without contacting a model or exposing secrets."""
     try:
         settings = load_settings(config)
-    except ValueError:
+    except ValueError, OSError, RuntimeFailure:
         typer.echo(json.dumps({"status": "invalid_configuration"}))
         raise typer.Exit(2) from None
     typer.echo(

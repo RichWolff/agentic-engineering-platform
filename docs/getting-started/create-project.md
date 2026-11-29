@@ -1,8 +1,17 @@
 # Create a project from the scaffold
 
 Use GitHub's **Use this template → Create a new repository**. The repository
-administrator must enable the template setting first. If unavailable, copy the
-repository contents into a new repository; do not add this repo as a dependency.
+administrator must enable the template setting first. Or use the local initializer from a trusted template checkout:
+
+```sh
+uv run agentctl init ../my-agent --name my-agent --template .
+cd ../my-agent
+uv sync --locked --all-groups
+make verify
+```
+
+It refuses overwrites and resets assignment history. Do not add the template
+repo as a dependency.
 Do not copy historical assignments or approval claims into your new project.
 
 1. Set your project name and repository identity in the project metadata,
@@ -21,10 +30,11 @@ Do not copy historical assignments or approval claims into your new project.
    and request `http://127.0.0.1:8767/health`; expect `{"status":"ok"}`.
 5. Read the root tree, [folder guides](../folder-guides/index),
    [ontology](../architecture/ontology.md), and role briefs before your first change.
-6. Try [tasks, skills, and evaluations](../foundations.md). Keep models/history
+6. Run the [complete offline research example](../application/quickstart.md),
+   then explore [tasks, skills, and evaluations](../foundations.md). Keep models/history
    disabled until needed; a user must choose an external history location.
 7. Run the [contributor checks](development.md), then hand off the
-   [ops guide](../operations.md). No model keys, database, or account setup is needed.
+   [application ops guide](../application/operations.md). No model keys, database, or account setup is needed.
 
 The folder layout and supplied CI are editable examples. Add or remove
 components as the project grows; no scaffold-conformance scripts run before

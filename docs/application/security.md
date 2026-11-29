@@ -1,7 +1,3 @@
----
-orphan: true
----
-
 # Understand the trust boundaries
 
 Use the reference application to retrieve scoped public pages and produce cited

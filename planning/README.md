@@ -11,3 +11,6 @@ for the implementation requested in [.planning](../.planning/README.md).
 
 This is delivery documentation, not a scaffold-layout validator. Update with
 actual results. [Parent guide](../README.md).
+
+[Acceptance results](acceptance-results.md) and [final verification](evidence/final-verification.md)
+record the completed local candidate and recorded protected human approval.

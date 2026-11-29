@@ -3,7 +3,9 @@
 `models.py` validates provider/model selection and constructs a Pydantic AI model
 only when requested. `history.py` validates opt-in external history settings; `artifacts.py` selects
 external output storage. `runtime.py` gathers these in AppSettings for the
-app/resources.py composition function.
+app/resources.py composition function. `application.py` reads nonsecret TOML;
+`profiles.py` selects named model configurations; `persistence.py` chooses
+external operational state. The reference service uses these explicitly.
 Neither is loaded by the health route; imports make no provider requests.
 
 Install optional SDKs with `uv sync --locked --group models`. Select a provider

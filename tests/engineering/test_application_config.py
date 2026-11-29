@@ -119,3 +119,18 @@ def test_mcp_search_snapshot_detects_endpoint_and_policy_changes() -> None:
     first = configured("first.example")
     second = configured("second.example")
     assert first.snapshot() != second.snapshot()
+
+
+def test_doctor_reports_invalid_profile_without_private_exception(
+    tmp_path: Path,
+) -> None:
+    """Operator diagnostics use safe exit codes for unresolved configuration."""
+    from typer.testing import CliRunner
+    from app.cli import cli
+
+    path = tmp_path / "unknown.toml"
+    path.write_text('research_profile="missing"\n')
+    result = CliRunner().invoke(cli, ["doctor", "--config", str(path)])
+    assert result.exit_code == 2
+    assert "invalid_configuration" in result.output
+    assert "Traceback" not in result.output

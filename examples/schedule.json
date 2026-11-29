@@ -1,0 +1,14 @@
+{
+  "id": "policy-watch",
+  "version": "1.0.0",
+  "enabled": false,
+  "interval_seconds": 3600,
+  "request": {
+    "objective": "Find refund period",
+    "seed_urls": [
+      "https://fixture.example/"
+    ],
+    "max_pages": 5,
+    "max_depth": 1
+  }
+}

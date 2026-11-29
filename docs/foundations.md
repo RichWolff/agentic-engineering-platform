@@ -1,3 +1,7 @@
+> The scaffold foundations below remain available. For the complete working
+> application, start with [cited research](application/quickstart.md); its explicit
+> service connects these adapters to checkpointed state and actual SDK agents.
+
 # Give an agent its first bounded task
 
 The scaffold includes a reusable development skill and typed task examples.
@@ -93,7 +97,7 @@ records approval separately. Instructions are not an execution sandbox.
 
 ## 3. Configure a provider only when needed
 
-Provider setup is an optional composition point for a future application agent.
+Provider setup supplies explicit dependencies to the reference research agent.
 It constructs a Pydantic AI model; it creates no `Agent` and sends no model request.
 Core startup works without installing model SDKs.
 
@@ -256,7 +260,7 @@ Replace the local adapter with an object-storage client when the project needs i
 
 flowchart TB
 accTitle: A workflow saves content externally and records its reference
-accDescr: Explicit settings compose a future workflow's dependencies. Generated content is saved in an external artifact store, while the completed run records its typed artifact reference in external history.
+accDescr: Explicit settings compose the reference workflow's dependencies. Generated content is saved in an external artifact store, while the completed run records its typed artifact reference in external history.
   subgraph setup["1. Configure"]
     direction LR
     settings[AppSettings] -->|selected adapters| resources[Resources]

@@ -6,15 +6,16 @@ before application changes. Inputs in .planning/ remain the requested scope.
 | Release | Status | Actual evidence / remaining work |
 |---|---|---|
 | R0 Discovery | PASS | discovery-report, gap-matrix, backlog, ADRs, evidence/baseline.json; ten baseline commands passed |
-| R1 Engineering | PASS (initial harness) | Local editable app/CLI, strict outer config, safe init, readiness, Makefile and real non-root container test; further CI hardening belongs to R5 |
-| R2 Runtime | NOT STARTED | Contracts, actual Agent, bounded execution, recovery state |
-| R3 Integrations | NOT STARTED | Real local MCP sessions, policies, synthetic ports |
-| R4 Research | NOT STARTED | Fixture cited report end-to-end |
-| R5 Hardening | NOT STARTED | Adversarial/migration/container/recovery proof |
-| R6 Template GA | NOT STARTED | Generators/catalogs/fresh-project/review evidence |
+| R1 Engineering | PASS locally | Locked app/CLI bootstrap, safe init, quality negatives, non-root image, strict docs; hardened CI candidate prepared |
+| R2 Runtime | PASS locally | Typed manifests/registries, actual SDK tools, bounded checkpoints and migrations; r2-runtime.md |
+| R3 Integrations | PASS locally | Real stdio/Streamable HTTP, reviewed schema hashes, bounded validation and synthetic ports; r3-integrations.md |
+| R4 Research | PASS locally | Shared API/CLI cited workflow, source artifacts, idempotency/recovery, common native skills and explicit MCP search/profile config; r4-research.md |
+| R5 Hardening | PASS local scope | 11 measured controls, security scans, fresh/prior SQLite/PostgreSQL, owned digest deployment/backup/compatible rollback and manual schedules; live target unconfigured |
+| R6 Template GA | PASS local implementation; approved for integration | Five executable generators, offline references, coding skills and fresh-project verification; protected changes approved by the user; no public release claimed |
 
 No production deployment, publishing, remote setting change, or live inference
-has occurred. Current remote template flag is false and main is unprotected.
+has occurred. R0 audit observed the remote template flag disabled and main unprotected; those
+settings were not changed by this implementation.
 Existing runtime memory/artifact schemas are preserved. License is not specified;
 owner selection is a publication prerequisite, not something implementation invents.
 
@@ -66,3 +67,52 @@ without model requests. These are discovery reviews, not implementation approval
   rerun exited0. This was not silently treated as a passing first run.
 - Four standard-tool negative characterization fixtures passed; Ruff/mypy and
   strict Sphinx passed after removal of an unused test import.
+
+
+## Final integrated candidate
+
+- Deterministic full run: **379 passed, 6 explicit container/PostgreSQL cases
+  deselected**, 79.55 seconds. **94.63% statement coverage, 92.67% combined
+  line/branch coverage**; branch-only coverage 84.73%. The existing 80% global
+  gate remains unchanged. No blanket skips or new coverage exclusions.
+- The first final shell was externally terminated with exit143 before a result;
+  it was not counted as a pass. The complete rerun above finished successfully.
+- Final PostgreSQL selection: **3 passed, 382 deselected** in14.85 seconds, using
+  uniquely owned disposable containers. Includes fresh/N-1 migrations and schedule
+  replay/baseline/artifact persistence.
+- Runtime evaluation: **11/11 controls**, 6 exact claims checked,
+  citation precision1.0, 15 TestModel requests and8 tool calls. This is mechanism
+  evidence, not live-model quality. Retained summary lives outside the repo.
+- Strict mypy141 sources, Ruff, Black, all required pre-commit hooks, strict
+  Sphinx, actual HTTP startup/root navigation and local sdist/wheel build passed.
+- pip-audit/Bandit/actionlint/Trivy passed; CycloneDX SBOM produced. No known
+  dependency vulnerabilities or selected high/critical scan findings.
+- Chromium:24 desktop/narrow page visits,12 rendered graph checks; no syntax
+  errors, clipped SVG labels, page overflow or header wrapping. Actual screenshots
+  inspected. Two dense graph phases were made vertical and rechecked.
+- Original reviewer RED cases for state/permissions/schema/cleanup/configuration
+  were fixed and independently retested. See A24 and runtime-evaluation evidence.
+- Fresh generated project locked bootstrap, make verify, build and cited demo
+  passed;3 actual generated Docker tests passed in92.11 seconds. See
+  evidence/final-verification.md and acceptance-results.md.
+
+## Protected review and approval
+
+The automatic approval reviewer rejected an optional CI-settings edit and then
+rejected committing the complete staged candidate because AGENTS.md and
+.engineering/project.yaml are protected governance. Existing AGENTS.md lines71–73
+require independent human review of policy, CI, security and ownership controls.
+The rejected optional workflow edit was not applied; no bypass was attempted.
+The candidate was prepared in /tmp/agent-application-v1 on
+feature/agent-application-v1. The user subsequently approved the protected changes
+and AGENTS.md changes explicitly:
+
+> i approve the the protected changes. and the agents.md changes
+
+The approved protected diff has SHA256
+`56bb2df255993a68c238ac2271f945da538fb0495b829dead0f17c72c2fc13ee`.
+It was rechecked against the candidate after approval and matches exactly.
+This authorizes the local commit and workspace feature-branch integration;
+remote publication, deployments and settings remain outside this action.
+See evidence/protected-approval.md for the authorization record and, after
+integration, evidence/workspace-integration.md for the exact implementation SHA.

@@ -28,10 +28,15 @@ Shared skills live in `.agents/skills`; `.claude/skills` contains thin discovery
 adapters. Use the typed endpoint skill for an assigned HTTP change. Tasks live
 in `.engineering/tasks`; the add-version example is not implemented. Follow the
 foundation guide for offline evals, optional model construction, and user-defined
-external history. No automatic agent runs, model calls, or memory recall occurs.
+external history. The explicit research workflow runs a bounded SDK agent; imports and health checks
+make no provider calls. No automatic memory recall occurs.
 
 Use app/config/runtime.py and app/resources.py to connect optional model,
-external history, and artifact storage for a future workflow. These adapters are
+external history, and artifact storage for the explicit reference workflow. These adapters are
 starting points to adapt. There are no scaffold layout, task/skill metadata, or
 rendered-site validation scripts to run before shipping. Store content externally
 and keep typed ArtifactRef references in run results when storage is enabled.
+
+Use `make verify` and the focused shared skills for component generation, MCP,
+migrations, evaluation, docs and local operations. Run default checks offline;
+only explicit live execution may use operator-configured models/tools.

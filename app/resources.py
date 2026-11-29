@@ -1,4 +1,4 @@
-"""Wire optional model, history, and artifact adapters for a future workflow."""
+"""Wire optional model, history, and artifact adapters for an explicitly composed workflow."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 class Resources:
     """Explicit dependencies a caller can pass into a workflow or agent.
 
-    Construction sends no model request and writes no files. The future caller
+    Construction sends no model request and writes no files. The workflow caller
     owns any provider client shutdown; stores write only when explicitly used.
     """
 
@@ -29,7 +29,7 @@ class Resources:
 
 
 def create_resources(settings: AppSettings, *, repository_root: Path) -> Resources:
-    """Compose selected adapters without creating an agent or starting a workflow."""
+    """Compose selected adapters without sending a model request or starting a workflow."""
     history = HistoryStore(settings.history, repository_root=repository_root)
     artifacts = ArtifactStore(settings.artifacts, repository_root=repository_root)
     return Resources(

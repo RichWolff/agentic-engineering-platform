@@ -24,6 +24,7 @@ from app.contracts.research import (
     VerifiedEvidence,
 )
 from app.contracts.runtime import CapabilityManifest
+from app.contracts.schedules import ScheduleSpec, ScheduleResult
 from app.integrations.contracts import IntegrationHealth, IntegrationMetadata
 from app.integrations.synthetic import InProcessEvents, SyntheticData, SyntheticPlatform
 from app.runtime.registry import CapabilityRegistry
@@ -62,7 +63,7 @@ def build_catalog() -> CapabilityRegistry:
                     "side_effect": side_effect,
                     "timeout_seconds": 30,
                     "docs_ref": (
-                        "docs/research.md"
+                        "docs/application/quickstart.md"
                         if identifier.startswith(("research.", "website."))
                         else "docs/generated/capabilities.md"
                     ),
@@ -110,6 +111,8 @@ def build_catalog() -> CapabilityRegistry:
         "Workflow-owned typed report assembly phase; not a model-visible tool.",
         ReportInput.model_json_schema(),
         ResearchReport.model_json_schema(),
+        ("artifact.write",),
+        "write",
     )
     add(
         "website.research",
@@ -117,8 +120,17 @@ def build_catalog() -> CapabilityRegistry:
         "Compose scoped retrieval, evidence validation and a required external report artifact.",
         ResearchRequest.model_json_schema(),
         ResearchReport.model_json_schema(),
-        ("web.read",),
-        "read",
+        ("web.read", "artifact.write", "state.write"),
+        "write",
+    )
+    add(
+        "schedule.tick",
+        "workflow",
+        "Explicit enabled interval bucket with persisted research and source-hash comparison; no daemon.",
+        ScheduleSpec.model_json_schema(),
+        ScheduleResult.model_json_schema(),
+        ("web.read", "artifact.write", "state.write"),
+        "write",
     )
     add(
         "web.fetch",

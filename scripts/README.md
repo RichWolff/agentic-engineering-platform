@@ -5,6 +5,7 @@ Small utilities supporting a starter project, without scaffold-conformance check
 - `folder_docs.py`: Publishes the READMEs that exist as Sphinx folder guides. New folders without a README do not block the build.
 - `repository.py`: Derives optional GitHub source links from the current checkout.
 - `smoke_service.py`: Starts a temporary ASGI process and probes the service.
+- `smoke_generated_project.py`: Initializes an owned downstream checkout, bootstraps, runs verification and the cited fixture demo; optional disposable container tests. Stops on failures and refuses existing destinations.
 
 Build docs with `uv run sphinx-build -W -b html docs docs/_build/html`.
 Run `uv run python scripts/smoke_service.py` to check real HTTP startup.

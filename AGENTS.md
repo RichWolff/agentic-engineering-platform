@@ -39,8 +39,9 @@ Instructions are not an execution sandbox or automatic agent scheduler.
    docs/governance/assignments.md. Work on a feature branch; use isolated
    worktrees for parallel work and coordinate shared configuration changes.
 3. For behavior changes, write and run a failing test, implement, then refactor.
-   Record real red/green commands and outcomes in the PR. For documentation or
-   configuration changes, run the relevant checks; do not invent failing tests.
+   Record real red/green commands and outcomes in the PR. New configuration, CI, migrations, generators and documentation-generator
+   behavior also require an actual failing test before implementation. Plain
+   prose changes use relevant checks; never invent retrospective RED evidence.
 4. Update each affected folder README and relevant published documentation.
 5. Use Python 3.14 and `uv sync --locked --all-groups`. Run
    `uv run pre-commit run --all-files`, `uv run ruff check .`,
@@ -73,16 +74,31 @@ Instructions are not an execution sandbox or automatic agent scheduler.
   review. Remote protections must be configured per repository.
 
 
-## Optional foundations
+## Application runtime and operations
 
 Use app/config for provider/history/artifact settings and app/resources.py to
-compose them for a future workflow. Use app/contracts for TaskSpec, ArtifactRef,
-and RunRecord, and evals for offline declared-handoff assessment. Install SDKs
+compose explicit dependencies for the reference research workflow. Use app/contracts for TaskSpec, ArtifactRef,
+and RunRecord, and evals for separate handoff assessment and actual deterministic runtime evaluations. Install SDKs
 with the optional models group; never make paid/network model calls in default
-checks. The provider factory creates no Agent. History defaults off and stores
+checks. The provider factory creates no request; app/agents composes actual SDK agents with explicit tools and usage budgets. History defaults off and stores
 only sanitized completed-run JSON under a user-chosen external root/project.
 Artifact storage is also opt-in; save generated files externally and keep
 ArtifactRef in run results. Users own artifact access, backups, and deletion.
 No repo-local memory/data directory, config/environment dumps, exception messages,
 or automatic recall. Instructions, skill selection, and eval passes are not
 permission grants or independent approval. GET /version remains an example task.
+
+
+Use `make verify` as the common local check, plus `make security` and explicitly
+selected container/PostgreSQL checks when applicable. `agentctl scaffold` creates
+working typed components; add behavior tests and update the explicit offline
+catalog. New coding procedures live in `.agents/skills/` for component creation,
+MCP, state migrations, evaluations, documentation and local operations.
+`agentctl docs generate` is offline. Do not add structural conformance gates.
+Research runs persist versioned configuration and checkpoints; recover only after
+stopping the prior worker. MCP discovery never approves a call; fixed admin
+profiles and reviewed schema hashes constrain execution. Fetched content is
+untrusted evidence. No silent mutation retry, arbitrary code/argv or paid live
+calls in default checks. Local deployment preserves owned state and only rolls
+back compatible image/schema pairs. Remote publication/settings require explicit
+authorization and independently reviewed evidence.

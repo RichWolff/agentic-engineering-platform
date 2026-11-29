@@ -67,3 +67,14 @@ backup, export and deletion for reports and artifacts; no automatic memory recal
 or permission grant is attached to an evaluation result.
 
 [Parent guide](../README.md) · [Research security](../docs/application/security.md)
+
+The default `uv run python -m evals` runs both suites and deletes its temporary
+runtime evidence afterward. To retain actual measured results outside Git:
+
+```sh
+uv run python -m evals --runtime --state-root /absolute/user-owned/eval-evidence
+```
+
+No live inference benchmark is included in this deterministic score. Establish
+separate quality thresholds against your chosen provider/model before using
+model results for business decisions.

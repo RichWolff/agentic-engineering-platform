@@ -1,7 +1,7 @@
 schema_version: 1
 project:
   name: agentic-project-scaffold
-  role: scaffold
+  role: agent-application-template
   version: 0.1.0
   python: ">=3.14"
 policies:
@@ -14,8 +14,13 @@ policies:
   candidate_as_trusted_governance: prohibited
   development_skills: repository-local-canonical
   task_contract: pydantic-task-spec
-  evaluations: offline-declared-handoffs
+  evaluations: deterministic-runtime-and-declared-handoffs
   model_setup: optional-explicit-provider
   run_history: opt-in-external-project-namespace
   artifact_storage: opt-in-external-project-namespace
   runtime_configuration: explicit-resource-composition
+  operational_state: external-sqlalchemy-alembic-checkpoints
+  mcp_policy: explicit-enable-and-reviewed-schema-hash
+  reference_workflow: bounded-cited-website-research
+  scheduled_execution: explicit-enabled-manual-ticks
+  template_extensions: executable-typed-generators

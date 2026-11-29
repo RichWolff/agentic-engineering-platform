@@ -1,0 +1,22 @@
+{
+  "previous": [
+    {
+      "id": "policy",
+      "url": "https://fixture.example/policies",
+      "title": "Refund policy",
+      "text": "Refunds are available within 30 days.",
+      "content_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "retrieved_at": "2026-11-29T12:00:00Z"
+    }
+  ],
+  "current": [
+    {
+      "id": "policy",
+      "url": "https://fixture.example/policies",
+      "title": "Refund policy",
+      "text": "Refunds are available within 30 days.",
+      "content_hash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "retrieved_at": "2026-11-29T12:00:00Z"
+    }
+  ]
+}

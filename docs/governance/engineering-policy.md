@@ -25,7 +25,8 @@ plus migration and rollback steps where those controls change.
 Use Python 3.14+, uv, the committed lockfile, strict typing, lint/format checks,
 behavior tests with coverage, secret/dependency scanning, and strict Sphinx.
 New shared or persisted application contracts use Pydantic. Application LLM
-agents use Pydantic AI when introduced. No application agent or model request runs in the starter.
+agents use Pydantic AI. Explicit fixture research runs SDK doubles and real
+registered tools; live model requests remain opt-in.
 Follow the security policy and use least privilege in environments and automation.
 Do not claim instructions or checks enforce a control without actual evidence.
 
@@ -51,8 +52,8 @@ checks for documentation/configuration-only changes. Integrate independently
 approved final SHAs with passing required checks and documented ops handoff.
 
 Publishing follows the destination project's authorized workflow. The scaffold
-provides documentation publication, not a package release service or deployment
-platform. Repository administrators configure protected branches, CODEOWNERS,
+provides documentation publication and opt-in manual image workflow
+configuration plus a local owned Compose controller; it is not a production deployment service. Repository administrators configure protected branches, CODEOWNERS,
 private reporting, and Pages/Read the Docs settings per repository.
 
 ## Improvement and evidence

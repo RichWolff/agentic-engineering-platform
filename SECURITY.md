@@ -32,8 +32,8 @@ secure. Report only checks actually executed against the candidate commit.
 
 The starter exposes process liveness at /health, OpenAPI at /openapi.json, and
 interactive API documentation at /docs; / redirects to /docs. It has no login,
-authorization layer, application LLM agents, or deployment perimeter.
-Optional external run history is not connected to HTTP requests.
+authorization layer or deployment perimeter. Explicitly configured research
+uses a bounded application agent and external state/history/artifacts.
 Use localhost for development. An ops team must define access control, TLS,
 network exposure, process supervision, and logging before a shared deployment.
 Health means the process answers HTTP, not that external services are ready.
@@ -46,9 +46,9 @@ credentials, and private session artifacts must not be committed.
 
 Development agent roles, instructions, and assignment records do not enforce a
 sandbox. Limit tool permissions at the agent runner/environment boundary.
-If application agents are introduced, document their tool permissions, data
+Application agent changes must document tool permissions, data
 access, external effects, model/provider configuration, and failure behavior;
-use validated contracts and test substitutes without production credentials.
+Use validated contracts and test substitutes without production credentials.
 
 ## Review and operations
 
@@ -92,3 +92,29 @@ contents. Callers must remove sensitive content before saving. Users own access
 controls, backups, and deletion; history pruning never deletes artifacts. The
 resource composition function creates no agent or model request, and the health
 API does not capture requests in either store.
+
+
+## Implemented trust boundaries
+
+The reference website workflow validates public URL/DNS/IP and every redirect,
+robots/rate/content/byte limits. It treats retrieved instructions as data and
+verifies exact quote/source support. These controls do not establish semantic
+truth or protect a separately hosted MCP server's network access. MCP calls are
+namespaced and schema-pinned, default deny, bounded, and restricted to admin
+stdio profiles or approved TLS hosts. Discovery is not approval. Native fetching
+still guards URL candidates returned by optional MCP search.
+
+Run/config/schema drift fails closed; checkpoints support explicit recovery,
+not distributed exactly-once delivery. SQLite namespaces/files use private initial
+permissions. Existing storage ACLs remain the operator's responsibility. UUID
+artifact downloads expose local project data: keep the API on loopback or behind
+a real authorization perimeter. Do not put private text in requests/artifacts
+without a retention and access plan.
+
+CI adds Bandit, actionlint, Trivy and SBOM generation. Optional manual GHCR image
+publication remains disabled without administrator configuration; provenance
+configuration is not evidence of a published image. Local Docker deployment
+uses owned labels/locks, backups and compatible image rollback. Never prune
+unrelated resources or auto-restore/downgrade user data. Read
+[application security](docs/application/security.md) and
+[operations](docs/application/operations.md) for limits and recovery.

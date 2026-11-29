@@ -26,6 +26,8 @@ accDescr: An operator sends an HTTP request to FastAPI. The health handler retur
 ```
 
 This is liveness, not database readiness or proof an LLM provider works. The
-starter has no external dependencies beyond installed Python packages. See
+core health route needs no external service. Explicit research composes
+external state, artifacts and optional models/MCP; see the
+[research data flow](../application/quickstart.md). See
 [the ontology](ontology.md) before adding orchestration and [operations](../operations.md)
 for commands and failure diagnosis.

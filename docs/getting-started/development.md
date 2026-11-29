@@ -29,3 +29,9 @@ and green commands in the PR, then refactor. The UX designer reviews the user
 journey and documentation; engineers review technical correctness and ops
 handoff. Protected policy/CI changes need independent human approval against
 the final SHA. All directory guides appear in [folder guides](../folder-guides/index).
+
+
+`make verify` groups local lint, types, deterministic tests/evals, strict docs and
+HTTP smoke. `make security` adds audit/scanning. Select Docker/PostgreSQL suites
+explicitly when changing their boundaries. Component work can start with
+`uv run agentctl scaffold --help`; follow the [extension guide](../application/extensions.md).

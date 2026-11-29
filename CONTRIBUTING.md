@@ -16,8 +16,8 @@ including root/folder READMEs, accessibility, navigation, and task completion.
 Full stack engineers own implementation, strict typing, contracts, TDD,
 explanatory module/function docstrings, and technically accurate ops guidance.
 Shared role briefs live in `.engineering/roles/`; coding-agent adapters point
-to those briefs. The health API uses no model. Provider construction is optional; no application
-agent or model request runs in the starter.
+to those briefs. The health API uses no model. Provider construction is optional; explicit fixture research uses an actual SDK
+TestModel and a registered tool without contacting a provider.
 
 ## Set up and run
 
@@ -38,7 +38,7 @@ See [operations](docs/operations.md) for health checks, logs, and troubleshootin
    assignment registry. Use a feature branch and isolated worktrees for
    parallel work. Coordinate shared configuration changes with the owner.
 2. Write and run a failing behavior test, implement, then refactor. Record real
-   red/green commands and outcomes in the PR. For documentation-only changes,
+   red/green commands and outcomes in the PR. Include new configuration, generator and CI behavior in TDD. For prose-only changes,
    record the relevant documentation/configuration checks instead.
 3. Keep application boundaries aligned with the ontology. Validate shared data
    with Pydantic, inject external clients, and keep imports free of network effects.
@@ -72,3 +72,7 @@ Use `.engineering/tasks/template.json` for bounded assignments and the canonical
 Examples are synthetic; GET /version is not implemented. See the foundation
 guide for the offline evaluator, explicit provider setup, and user-owned external
 history. Default tests/evaluations need no model credentials or paid calls.
+
+`make verify` is the common local command. Use `make security` for dependency
+and code scans; select disposable container/PostgreSQL integration checks for
+affected boundaries. Read the [application extension guide](docs/application/extensions.md).

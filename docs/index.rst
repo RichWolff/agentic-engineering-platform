@@ -1,19 +1,19 @@
 Agentic Project Scaffold
 ========================
 
-A Python 3.14 FastAPI project template for agent-assisted development.
-Create a repository from this scaffold, sync its lockfile, and run a typed
-health API. Coding agents and users share folder guides, an ontology, and
-clear review responsibilities.
+Build an owned Python 3.14+ agent application with typed HTTP and CLI entry
+points, a working cited-research workflow, explicit external state, and
+Pydantic AI tools. Start offline without model credentials; extend the example
+using the same tests, docs and CI.
 
 .. grid:: 1 1 2 2
    :gutter: 3
 
-   .. grid-item-card:: Start a project
-      :link: getting-started/create-project
+   .. grid-item-card:: Run an offline example
+      :link: application/quickstart
       :link-type: doc
 
-      Create a repository, run the service, and verify your first request.
+      Produce a cited report without credentials, then create your project.
 
    .. grid-item-card:: Find the right folder
       :link: folder-guides/root
@@ -28,16 +28,28 @@ clear review responsibilities.
       Distinguish development agents, application agents, tools, and workflows.
 
    .. grid-item-card:: Operate the service
-      :link: operations
+      :link: application/operations
       :link-type: doc
 
       Start, probe, troubleshoot, stop, and roll back a running service.
 
-The health API runs without model keys. Task contracts, a reusable development
-skill, offline handoff evaluations, optional provider setup, and external history/artifact adapters
-are ready to extend. No application agent runs yet. Instructions do not sandbox
-development agents. Adapt the supplied folders and CI to your project;
-there are no custom scaffold or documentation-layout checks before shipping.
+The reference workflow retrieves bundled pages, invokes a registered SDK tool,
+verifies source quotes and saves a cited artifact. Live models and MCP tools
+require explicit configuration and approval. This is source to adapt: no
+scaffold-layout shipping checks, automatic memory recall or production access
+perimeter are installed. Instructions do not sandbox coding agents.
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Build and operate
+
+   application/quickstart
+   application/configuration
+   application/extensions
+   application/security
+   application/operations
+   application/upgrades
+   generated/index
 
 .. toctree::
    :maxdepth: 1

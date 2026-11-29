@@ -68,3 +68,27 @@ Docker/PostgreSQL cases deselected; combined app coverage 89.96%. Strict mypy
 passes 117 source files after enabling normal explicit namespace package bases
 for multiple pytest conftest modules and including deploy source; no exclusions
 were added. Final broader evidence supersedes these intermediate counts.
+
+## Final composition/security review
+
+Independent reviews found and root reproduced these additional RED cases:
+profile-only TOML did not enable research report storage; native CLI inherited
+that failure; operational inspection selected the wrong state; ambient service
+variables could migrate a dataset during default tests; fixture AppSettings
+still read incomplete live state; model credential errors blocked unrelated
+state inspection; and MCP search snapshots omitted endpoint/connection policy.
+Corresponding tests now cover exact sample composition, explicit-disabled
+preservation, custom-state migration/inspection, a nested ambient-environment
+probe using disposable state, fixture isolation, state-only settings loading,
+and a canonical nonsecret MCP config hash. Resolved at f07a601 / 026c352 and
+independently retested by security/architecture reviewers. Doctor unknown-profile
+RED (exit1) is separately normalized to safe invalid_configuration exit2.
+
+The reference/command adapter RED log is
+`/tmp/agent-reference-cli-red.log`; GREEN verifies deterministic complete CLI,
+OpenAPI, catalog/schema/graph files, HTTP capability inspection, executable source
+generation and overwrite rejection. Schedule CLI RED lacked the schedule command;
+GREEN verifies explicit enablement, persisted change results and same-bucket replay.
+`/tmp/agent-generated-smoke-red.log` records the missing downstream verification
+module; focused GREEN confirms initialization, first-error stop and no overwrite.
+Actual fresh-project verification is recorded separately after final integration.

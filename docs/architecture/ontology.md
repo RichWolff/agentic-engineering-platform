@@ -1,133 +1,79 @@
-# Ontology: agents, tools, and workflows
+# Ontology: components, execution and ownership
 
-Use these terms in code, assignments, READMEs, and reviews. Start here before
-adding a component so users and development agents share the same model.
+Use the same terms in code, docs, tasks and reviews. A new noun does not require
+a new service or folder. Start with one bounded workflow and add complexity
+when actual behavior needs it.
 
-| Term | Meaning | Owns / interacts with |
+| Entity | Meaning | Implemented example |
 | --- | --- | --- |
-| Development agent | A coding assistant working under an assigned repository role | Edits code/docs, follows instructions, supplies review evidence |
-| Application agent | A runtime LLM component performing one bounded task | Accepts validated input/context, uses explicitly supplied tools, returns validated output |
-| Tool | A typed callable providing one capability | Inputs, outputs, errors, side effects, and injected external clients |
-| Application workflow | Explicit orchestration toward an outcome | Sequences agents/tools; owns completion, failure, timeout, and retry decisions |
-| Contract | A Pydantic model defining exchanged data | Validation across HTTP, agent, tool, and workflow boundaries |
-| GitHub Actions workflow | Repository automation | Runs CI or publishing; it is not application orchestration |
+| Development agent | Coding assistant acting under an assigned role | Staff behavioral UX/UI designer or full stack engineer |
+| Application agent | Model-driven component with validated output and supplied tools | `app/agents/research.py` uses Pydantic AI |
+| Tool | One typed callable with permissions, limits and side effects | Registered `research.collect`; native public retrieval |
+| Runtime skill | Reusable bounded procedure, native or agent-assisted | Plan, analyze documents, verify exact quotes, compare snapshots |
+| Coding skill | Instructions for recurring development work | `.agents/skills/extend-agent-component/SKILL.md` |
+| Workflow | Explicit application orchestration owning success/failure decisions | `website.research` with five checkpointed steps |
+| Step | One versioned capability invocation plus typed dependency bindings | Fetch receives the plan's validated request |
+| Capability manifest | Stable ID/version, schemas, permissions, side effects and docs | `CapabilityManifest` in the offline registry |
+| Registry | Explicit lookup/version selection; tools also validate SDK schema/permissions | `CapabilityRegistry`, `ToolRegistry` |
+| Integration | Injected external I/O boundary with supported capability protocols | Actual MCP client; synthetic platform/data adapters |
+| Contract | Pydantic boundary/persisted record rejecting unknown fields | ResearchRequest, ResearchReport, RunSnapshot |
+| Model / provider / profile | Selected reasoning model, supplying endpoint and named configuration | ModelSettings and ModelProfiles, explicit use only |
+| Policy | Runtime checks for permitted tools, safe network access and budgets | Granted permissions, approved MCP hashes, WebPolicy |
+| Run | One immutable request/config snapshot and execution lifecycle | queued → running → succeeded/failed/cancelled |
+| Checkpoint / state | Durable intermediate step output and progress | External SQLite/PostgreSQL run and step tables |
+| History | Sanitized completed-run metadata, distinct from state | Optional external JSON history with retention |
+| Memory | Curated cross-session knowledge or conversation context | User chooses location/recall policy; no automatic recall adapter |
+| Artifact | Opaque saved output referenced by ID | External normalized snapshots and cited report JSON |
+| Evaluation | Measured behavior or declared handoff criteria | Deterministic runtime cases; separate handoff rubric |
+| Schedule | Explicit periodic bucket selection, not a daemon | `schedule.tick`, disabled until operator enables it |
+| GitHub Actions workflow | Repository automation, distinct from application workflow | Quality, tests, security, docs and opt-in image jobs |
 
-Development agents are configured through repository instructions and role
-briefs. They do not live in `app/agents`. Those packages are reserved for the
-application a team builds from this scaffold. Instructions are not a sandbox.
+## How the runtime entities interact
 
-## Supporting development entities
-
-These terms describe responsibilities and records a coding agent may work with.
-They do not imply new runtime services or a directory for every noun.
-
-| Entity | Meaning | Scaffold example or boundary |
-| --- | --- | --- |
-| Role | Responsibility and expertise assigned to an agent | UX designer and full stack engineer briefs |
-| Task / assignment | Scoped work with an owner, baseline, allowed paths, and acceptance criteria | TaskSpec in .engineering/tasks, active assignment baseline, and PR |
-| Instructions / policy | Rules guiding development | Root/scoped AGENTS.md and engineering policy |
-| Skill | Reusable procedure an agent follows | add-typed-api-endpoint in .agents/skills; a procedure, not a runtime |
-| Context / resource | Information used to understand a task | Folder README, code, contracts, and architecture records |
-| Session / run | One execution of an agent working toward an outcome | A development session or future application agent invocation |
-| State | Current progress and intermediate execution results | Failing test, implementation complete, review pending |
-| Memory | Selected information retained across sessions | Curated knowledge is distinct from opt-in external run history; no automatic recall |
-| Artifact | A concrete output, distinct from run metadata | ArtifactStore saves generated files externally and returns ArtifactRef; development outputs also include diffs and reports |
-| Handoff | Transfer of responsibility with relevant context | Candidate SHA, contracts, checks, limitations, and ops instructions |
-| Environment / workspace | Where code runs and which dependencies/permissions are available | Isolated worktree and Python 3.14 environment |
-| Permissions / approvals | Allowed actions and separately recorded authorization | Runner tool permissions and independent human merge approval |
-| Evaluation / check | Evidence assessing an outcome | Offline handoff rubric, separate from pytest/code checks and human approval |
-| Hook / event | Lifecycle trigger and configured response | Git pre-commit checks; runner-specific hooks need explicit configuration |
-| Model / provider | Reasoning engine and its supplying service | Optional ModelSettings/build_model adapter; no agent or model call |
-
-A role defines responsibility; a development agent carries out an assignment
-under that role. Instructions govern the work, a skill guides a recurring
-procedure, tools perform operations, and a workflow coordinates steps. Context
-informs decisions. State belongs to a current run; memory carries selected
-information across runs. Artifacts contain outputs, evaluations assess them,
-and approvals authorize the next action. Evidence from an author or validator
-does not substitute for independent approval.
-
-Use handoffs to preserve the goal, interfaces, final SHA, executed checks,
-unresolved risks, and next owner. An ops handoff must include tested run/stop,
-configuration, health, logging, troubleshooting, and rollback guidance. Do not
-store secrets or private session transcripts in versioned memory/artifacts.
-
-## Current foundations and extension priorities
-
-These are starting points to adapt, without scaffold layout or documentation
-validators as shipping prerequisites. Use what exists before introducing another
-runtime entity:
-
-| Priority | Scaffolded now | Why it comes first |
-| --- | --- | --- |
-| 1 | Typed TaskSpec and one reusable development skill | Give a coding agent a bounded outcome and repeatable procedure |
-| 2 | Offline evaluation contracts, fixtures, and human rubric | Define assessable handoffs before autonomous execution |
-| 3 | Explicit optional provider/model configuration | Keep SDK details separate from tasks and avoid implicit paid calls |
-| 4 | Opt-in history and artifact adapters, composed by AppSettings/create_resources | Let users choose storage locations; pass explicit dependencies into future workflows |
-| Later | Application agent, orchestration state, retrieval, model judges | Add only for an actual use case with its own contracts, permissions, and evals |
-
-A **TaskSpec** is a work definition; a **run** is one attempt. A **RunRecord**
-is a completed attempt's external history, not the task definition, a transcript,
-a durable workflow checkpoint, or knowledge automatically supplied to another
-agent. **Context** is information explicitly supplied to the current execution.
-**Memory** is selected retained information; storage alone does not authorize
-recall. **ModelSettings** select an engine/provider; they do not define an agent's
-role, skills, tools, or permissions. **Evaluations** assess outputs against a
-rubric; **tests** verify code behavior; **approval** authorizes an action.
-
-See [the foundation walkthrough](../foundations.md) to assign the example task,
-run evaluations, configure a provider, and connect external history/artifact storage.
-
-## Allowed interactions
-
-HTTP routes validate input and translate results. A simple health route can
-return a contract directly; meaningful orchestration belongs in workflows.
-Workflows call agents and/or tools. Application agents use Pydantic AI when
-implemented and receive an explicit set of tools and dependencies. Tools
-implement capabilities without importing routes, workflows, or agents.
-Contracts import no application orchestration or adapters.
-
-```{mermaid}
-:zoom:
-
+```mermaid
 flowchart TB
-accTitle: Future extension path through explicit application boundaries
-accDescr: HTTP adapters pass validated requests to workflows. Workflows coordinate agents and tools, using shared contracts. The orchestration and capability components are future extension points.
-  subgraph http["HTTP boundary"]
-    direction LR
-    caller[Caller] -->|HTTP request| route[Route]
+  subgraph composition[Composition]
+    A[Validated config] -->|profile and approvals| B[Explicit capabilities]
   end
-  subgraph orchestration["Future orchestration"]
-    direction LR
-    workflow[Workflow] -->|bounded task| agent[Application agent]
+  subgraph execution[Execution]
+    direction TB
+    C[Workflow steps] -->|typed context| D[Bounded agent]
+    D -->|permitted arguments| E[Registered tool]
   end
-  subgraph capability["Future capabilities"]
-    direction LR
-    tool[Tool] -->|validated request| external[External service]
+  subgraph persistence[Persistence]
+    F[Run checkpoints] -->|UUID references| G[External artifacts]
   end
-  http -->|typed input and output| orchestration
-  orchestration -->|explicit tool call and result| capability
+  composition -->|selected dependencies| execution
+  execution -->|status and result| persistence
 ```
 
-The diagram describes the permitted extension architecture. Today only the
-HTTP health endpoint executes as a service. The task/eval/provider/storage
-foundations run only when explicitly called. No application agent, tool,
-application workflow, model request, or automatic recall is implemented.
-Keep clients injected at composition points, not created through import-time
-network calls or implicit global registries. A workflow calls independent
-agents sequentially by default; introduce concurrency only with a stated
-isolation, cancellation, and failure policy.
+Routes and commands adapt input to the same service. Contracts import no
+application orchestration. The runtime helper imports no research domain; the
+composition root supplies closures and explicit bindings. Conditional routing
+uses trusted Python predicates, never arbitrary expressions from config. Ready
+steps may run in bounded parallel batches; mutations are not silently retried.
+SDK-native tools and usage limits remain the agent framework's responsibility.
+The application helper adds fixed step dependencies and durable checkpoints,
+not a replacement general-purpose orchestration engine.
 
-## Add another capability
+A model can request only the tools supplied by its AgentSpec and granted
+permissions. MCP discovery returns untrusted metadata; only reviewed namespaced
+IDs/schema hashes permit calls. Website text and search URLs remain untrusted
+data. Instructions in a page cannot alter the tool registry or policy. These
+checks constrain this application's supplied capabilities; repository
+AGENTS.md instructions do not sandbox a coding assistant.
 
-1. Read the relevant folder README and define acceptance criteria.
-2. Add shared input/output models to `app/contracts` only when data crosses a boundary.
-3. Write failing behavior tests in the corresponding test folder.
-4. Put the capability in its named module under agents, tools, or workflows.
-   For example, a future `summarize` agent can use a `read_document` tool in a
-   `review_document` workflow. A second agent gets its own module and tests;
-   do not combine unrelated responsibilities in one large agent prompt.
-5. Inject tools/clients into the agent or workflow. Define timeouts, errors,
-   retries, permissions, and side effects before exposing a route.
-6. Update folder guides and the data flow; test with substitutes and request
-   independent review. Default tests must not require paid model calls.
+## Who owns what
+
+Roles define responsibility; assignments define owner, allowed paths, baseline
+and acceptance criteria. The staff behavioral UX/UI designer owns frontend and
+documentation journeys, including folder/root READMEs and ops task completion.
+Full stack engineers own maintainable typed code, TDD, explanatory docstrings,
+contracts and operational correctness. A handoff includes the exact SHA,
+executed checks, configuration, startup/stop, recovery, risks and next owner.
+
+Code and nonsecret examples live in Git. Current state, history, artifacts and
+curated memory live in explicit external user-owned locations. Filesystem access,
+retention and backups are operator responsibilities. A passing test/evaluation
+is evidence, not authorization or independent human approval. Derived projects
+own their code and remote protection settings after copying the scaffold.

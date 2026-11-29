@@ -19,6 +19,7 @@ coverage.xml
 # Generated documentation, includes, build output, and local review evidence
 docs/_build/
 docs/folder-guides/
+docs/generated/
 dist/
 build/
 *.egg-info/

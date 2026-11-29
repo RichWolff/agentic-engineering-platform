@@ -91,4 +91,11 @@ def setup(app):
     """Include canonical folder guides before Sphinx discovers source files."""
     from scripts.folder_docs import generate_guides
 
+    from app.documentation import generate_documentation
+
+    def generate_application_reference(application):
+        """Build offline schema/catalog/API/CLI pages before source discovery."""
+        generate_documentation(Path(application.srcdir) / "generated")
+
     app.connect("builder-inited", generate_guides)
+    app.connect("builder-inited", generate_application_reference)

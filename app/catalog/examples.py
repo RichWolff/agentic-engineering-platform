@@ -10,6 +10,8 @@ from pydantic import HttpUrl, JsonValue
 from app.agents.research import EvidenceResult
 from app.catalog.contracts import ReportInput
 from app.contracts.artifacts import ArtifactRef
+from app.contracts.schedules import ScheduleSpec, ScheduleResult
+from app.contracts.research import SnapshotComparison
 from app.contracts.research import (
     CrawlResult,
     ResearchMetrics,
@@ -179,6 +181,24 @@ def reference_examples() -> dict[str, ReferenceExample]:
             ).model_dump(mode="json"),
         ),
     }
+    schedule = ScheduleSpec(id="example-watch", enabled=True, request=request)
+    scheduled = ScheduleResult(
+        tick_run_id=UUID("00000000-0000-0000-0000-000000000002"),
+        schedule_id=schedule.id,
+        schedule_version=schedule.version,
+        bucket_start=datetime(2026, 1, 1, tzinfo=UTC),
+        config_digest="b" * 64,
+        changes=SnapshotComparison(added=[document.id], removed=[], changed=[]),
+        report=report,
+    )
+    examples["schedule.tick"] = ReferenceExample(
+        source="app/workflows/schedules.py:tick",
+        consumers="Explicit CLI schedule tick or trusted caller with an injected UTC clock.",
+        failures="Disabled config, same-version selection drift, active/failed bucket replay and invalid clocks fail without automatic retries.",
+        context="Illustrative schema-valid successful tick; the config hash is synthetic, no task ran. Enablement is explicit, config versions select comparison baselines, and no background timer or external notification connector is installed.",
+        request=schedule.model_dump(mode="json"),
+        response=scheduled.model_dump(mode="json"),
+    )
     for adapter in (SyntheticPlatform(), SyntheticData(), InProcessEvents()):
         examples[adapter.metadata.id] = ReferenceExample(
             source=f"app/integrations/synthetic.py:{type(adapter).__name__}",

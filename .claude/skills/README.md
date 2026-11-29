@@ -9,3 +9,6 @@ in the canonical file rather than maintaining two versions.
 Read root CLAUDE.md and follow the linked canonical procedure.
 
 [Parent guide](../README.md) · [Canonical skills](../../.agents/skills/README.md)
+
+Application skills mirror discovery for the canonical component, MCP, state,
+evaluation, documentation and local-operations procedures in `.agents/skills`.

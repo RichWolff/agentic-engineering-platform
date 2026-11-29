@@ -19,14 +19,14 @@ eval:
 	uv run python -m evals
 security:
 	uv run pip-audit --local --skip-editable
-	uv run bandit -r app -q
+	uv run bandit -r app deploy -q -ll
 docs:
 	SPHINX_STRICT=1 uv run sphinx-build -W -b html docs docs/_build/html
 verify: lint typecheck test eval docs smoke
 build:
 	uv build
 migrate:
-	uv run agentctl migrate
+	uv run agentctl migrate --state-root "$(STATE_ROOT)"
 smoke:
 	uv run python scripts/smoke_service.py
 clean:

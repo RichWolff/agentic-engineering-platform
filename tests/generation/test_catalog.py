@@ -128,3 +128,22 @@ def test_each_capability_has_valid_examples_and_task_handoff_guidance(
         assert "Failures:" in section
         assert "Example request" in section
         assert "Example response" in section
+
+
+def test_catalog_discloses_report_and_workflow_artifact_writes() -> None:
+    """Documentation cannot classify artifact-producing operations as read-only."""
+    registry = build_catalog()
+    for name in ["research.report", "website.research"]:
+        manifest = registry.get(name)
+        assert manifest.side_effect == "write"
+        assert "artifact.write" in manifest.permissions
+
+
+def test_catalog_describes_explicit_schedule_contract() -> None:
+    """An implemented scheduled tick appears with its actual validated boundaries."""
+    from app.contracts.schedules import ScheduleSpec, ScheduleResult
+
+    manifest = build_catalog().get("schedule.tick")
+    assert manifest.input_schema == ScheduleSpec.model_json_schema()
+    assert manifest.output_schema == ScheduleResult.model_json_schema()
+    assert manifest.side_effect == "write"

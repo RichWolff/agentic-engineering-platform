@@ -1,7 +1,3 @@
----
-orphan: true
----
-
 # Run, inspect and recover research
 
 Start with the offline fixture. It executes the actual workflow and SDK evidence

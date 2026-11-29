@@ -14,3 +14,10 @@ service. Liveness does not assert external dependency readiness.
 
 ``GET /ready`` returns ``{"status": "ready"}`` for the configured core service.
 It does not contact optional model providers.
+
+The configured research application also exposes research execution, persisted
+run inspection, explicit resume/cancel, UUID artifact downloads and offline
+capability metadata. See the :doc:`../generated/api` for its complete generated
+OpenAPI schema and :doc:`../application/quickstart` for a copyable fixture task.
+Readiness returns 503 if configured operational state or its schema is unavailable;
+liveness remains independent.

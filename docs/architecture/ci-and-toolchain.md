@@ -1,61 +1,59 @@
-# CI and tool choices
+# Packages, CI and why they are here
 
-The example CI runs standard code, test, documentation, security, and startup
-checks on Python 3.14. Adapt these defaults and coverage thresholds to the project.
-The aggregate `quality-gate` fails if any required job fails or is skipped.
+Run `make verify` before handing a change to another engineer. It runs pinned
+format/lint checks, strict typing, deterministic tests and evaluations, strict
+Sphinx and actual HTTP startup smoke. `make security` additionally audits the
+installed lockfile dependencies and runs Bandit. Network audits are separate
+from the credential-free application tests.
 
-| Tool / job | Purpose and reason |
-| --- | --- |
-| uv and uv.lock | Sync the same dependency versions for developers and CI; the project is an application, not a wheel distribution |
-| FastAPI + Uvicorn | Typed HTTP endpoints and an ASGI server |
-| Pydantic | Validate HTTP, task, and history records; pydantic-settings validates explicit configuration |
-| Ruff + Black | Lint, docstring presence for modules/public interfaces, and consistent formatting |
-| Strict mypy | Check application, test, evaluation, and script types |
-| pytest + coverage | Verify behavior; enforce 80% application coverage; HTTPX supports FastAPI test clients |
-| pre-commit | Run Python 3.14 hooks for lint, format, file hygiene, and secrets; Ruff/Black pins match pyproject.toml |
-| Gitleaks + pip-audit | Detect secrets and known dependency vulnerabilities |
-| Sphinx + MyST + Mermaid | Build strict task-oriented documentation and boundary diagrams |
-| PyData Sphinx Theme + Sphinx Design | Responsive sidebar, search, page outlines, and task cards |
-| Pydantic AI (optional models group) | Construct explicit provider adapters; no agent/model call, installed in all-groups CI for offline construction tests |
-| Offline evaluations | Grade declared handoffs and regress the rubric with labeled synthetic cases; separate from code tests and approval |
-| Server smoke check | Start the actual ASGI process, verify `/health`, and terminate it reliably |
+| Package/tool | Purpose | Why this choice |
+| --- | --- | --- |
+| Python 3.14, uv, uv.lock | Interpreter, local application packaging and locked dependency setup | One reproducible application environment and agentctl entry point |
+| FastAPI, Uvicorn | Typed HTTP/OpenAPI and ASGI serving | Small API adapters share workflow contracts with CLI |
+| Pydantic, pydantic-settings | Validated boundary records and explicit environment settings | Reject unknown input; exclude credentials from serialization |
+| Pydantic AI slim | Actual agent/tool execution, TestModel, usage limits | Reuse upstream typed agent primitives; optional provider SDK group |
+| Typer | agentctl commands and generated help | Same services, explicit operator paths and selections |
+| SQLAlchemy, Alembic, psycopg | Run/step state and migrations on SQLite/PostgreSQL | Durable checkpoints and tested fresh/N-1 upgrades |
+| MCP SDK, JSON Schema | stdio/Streamable HTTP sessions and reviewed remote contracts | Standard transport, typed envelopes and schema-pinned approval |
+| HTTPX, HTTPcore, defusedxml | Protocol clients, connection-pinned native public retrieval, safe sitemap parsing | Bound network I/O and reject unsafe XML/destinations |
+| pytest, pytest-cov | Behavioral contracts, e2e, security, migration and deployment evidence | Tests assert observable outcomes, not folder conformance |
+| mypy, Ruff, Black | Full typing, lint/docstring presence and formatting | Keep generated and handwritten source maintainable |
+| pre-commit, Gitleaks | Local checks and secret scanning | Catch issues before handoff; humans still review semantics |
+| pip-audit, Bandit, Trivy, actionlint | Dependency/code/image/config/workflow scans | Complement behavior tests; no single scan certifies security |
+| Sphinx, MyST, PyData theme, Mermaid | Task guides and offline reference publication | Readable developer navigation and simple data-flow diagrams |
+| Docker, Compose | Non-root application image and owned local deployment | Disposable verification, explicit digest and compatible rollback |
 
-CI jobs are `python-quality`, `application-tests`, `documentation`, `security`,
-`offline-evaluations`, and `service-startup`; all feed the required `quality-gate`.
-There are no custom scaffold, structure, or rendered-site validators. Sphinx
-publishes existing folder READMEs; a missing folder guide does not fail the build.
-There is no package publication job. See [security](../security.md) for reporting
-and runtime exposure boundaries. Pydantic AI is the approved application agent framework. Its provider SDKs
-are optional for core startup; all-groups development/CI installs them to test
-construction offline. No agent runs and no model is invoked. Tool configuration can check docstring presence, but reviewers
-must judge whether explanations are useful. TDD chronology and UX/ops review
-also require real PR evidence rather than inferred CI results.
+The package is the downstream application itself. No removed
+`agentic_engineering_platform` package, policy installer, scaffold-layout gate,
+visual workflow builder or real platform/data connector is reintroduced.
 
+## Allowed delivery flow
 
-## Follow a candidate through CI
-
-```{mermaid}
-:zoom:
-
+```mermaid
 flowchart TB
-accTitle: Six required CI jobs report results for one candidate commit
-accDescr: A candidate commit and lockfile define the environment. Six jobs run checks and feed an aggregate gate. Independent approval remains a separate prerequisite for integration when remote protections are configured.
-  subgraph source["1. Candidate"]
-    direction LR
-    sha[Commit SHA] -->|uv.lock| environment[Python 3.14]
+  subgraph change[Change]
+    A[Scoped branch] -->|failing test| B[Implement and refactor]
   end
-  subgraph checks["2. CI"]
-    direction LR
-    jobs[Six required jobs] -->|results| gate[Quality gate]
+  subgraph evidence[Evidence]
+    C[Quality and security] -->|offline fixtures| D[Docs and smoke]
   end
-  subgraph integration["3. Review"]
-    direction LR
-    reviewer[Human review] -->|approval| main[Main integration]
+  subgraph decision[Decision]
+    E[Independent review] -->|authorized promotion| F[Verified digest]
   end
-  source -->|locked checkout| checks
-  checks -->|check evidence| integration
+  change -->|candidate SHA| evidence
+  evidence -->|recorded results| decision
 ```
 
-The six jobs run independently; the aggregate requires every result to succeed.
-Configure branch protection in the new repository to require that gate and
-review. Without remote settings, these files alone cannot prevent a merge.
+CI preserves `python-quality`, `application-tests`, `offline-evaluations`,
+`documentation`, `security`, `service-startup` and `quality-gate`. Additional
+`container-startup`, `migrations` and `generated-project` checks establish
+actual disposable behavior. Actions use immutable SHAs, read-only default
+permissions, concurrency limits and deadlines. Default application tests need
+no model credentials; local MCP integration sessions are real protocol tests.
+
+The optional manual image workflow requires configured administrator controls
+and tests the exact candidate digest before verified promotion. Its SBOM and
+provenance configuration is not a claim that publication occurred. There is no
+configured live staging/production target. Template copies must configure their
+own required checks, branch protection, environments and permissions; see
+[repository setup](../governance/repository-setup.md).

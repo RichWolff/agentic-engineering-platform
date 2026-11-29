@@ -27,8 +27,10 @@ Codex/Copilot instructions identify the canonical location. A skill never expand
 allowed paths or tool authority. Follow the linked procedure; task/role/skill
 references are documentation rather than a scaffold validation gate.
 
-The offline evaluator assesses submitted declarations, not actual filesystem
-changes or command execution. Reviewers compare the real diff and artifacts.
-Future application runners can explicitly record sanitized outcomes in external
-history, but no coding assistant or HTTP route is automatically instrumented.
+The handoff evaluator assesses submitted declarations, not actual filesystem
+changes or command execution. A separate deterministic runtime evaluation suite
+measures actual fixture workflow/tool/citation/policy behavior. Reviewers compare the real diff and artifacts.
+The explicitly configured research service records sanitized outcomes and
+checkpoints externally; the health route and coding assistants are not
+automatically instrumented.
 See [the walkthrough](../foundations.md) and [human rubric](../reference/handoff-rubric.md).
