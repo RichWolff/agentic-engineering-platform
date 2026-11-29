@@ -6,7 +6,7 @@ import sys
 
 import typer
 
-from app.config.application import load_settings
+from app.config.application import load_settings, load_state_settings
 from app.commands.common import open_repository, safe_errors
 from app.commands.workflows import cli as workflows
 from app.commands.runs import cli as runs
@@ -97,7 +97,7 @@ def migrate(
 ) -> None:
     """Apply packaged schema upgrades to explicitly selected external local state."""
     with safe_errors():
-        repository = open_repository(state_root, load_settings(config).state)
+        repository = open_repository(state_root, load_state_settings(config))
         try:
             repository.migrate()
             typer.echo(json.dumps({"revision": repository.current_revision()}))

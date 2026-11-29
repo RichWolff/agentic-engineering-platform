@@ -2,6 +2,8 @@
 
 from collections.abc import Mapping
 from pathlib import Path
+from hashlib import sha256
+import json
 import sys
 from typing import Self
 
@@ -63,6 +65,13 @@ class MCPSearch:
             "version": self.config.server.version,
             "tool_id": self.config.tool_id,
             "schema_hash": self.config.schema_hash,
+            "config_hash": sha256(
+                json.dumps(
+                    self.config.model_dump(mode="json"),
+                    sort_keys=True,
+                    separators=(",", ":"),
+                ).encode()
+            ).hexdigest(),
         }
 
     async def search(self, objective: str) -> list[str]:

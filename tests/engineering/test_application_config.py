@@ -3,6 +3,7 @@
 import asyncio
 from pathlib import Path
 import sys
+from pydantic import HttpUrl
 
 from app.config.application import load_settings
 from app.integrations.mcp.client import MCPClient
@@ -95,3 +96,26 @@ def test_fixture_ignores_incomplete_ambient_state_settings(
     service = create_research_service(tmp_path / "fixture", fixture=True)
     assert service.repository.is_ready()
     service.repository.close()
+
+
+def test_mcp_search_snapshot_detects_endpoint_and_policy_changes() -> None:
+    """A reviewed schema hash alone cannot identify a different server authority."""
+
+    def configured(host: str) -> MCPSearch:
+        return MCPSearch(
+            MCPSearchConfig(
+                server=MCPServerConfig(
+                    id="source",
+                    enabled=True,
+                    transport="http",
+                    url=HttpUrl("https://" + host + "/mcp"),
+                ),
+                tool_id="source.search",
+                schema_hash="a" * 64,
+                allowed_http_hosts=(host,),
+            )
+        )
+
+    first = configured("first.example")
+    second = configured("second.example")
+    assert first.snapshot() != second.snapshot()

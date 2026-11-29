@@ -9,7 +9,7 @@ from uuid import UUID
 import typer
 
 from app.commands.common import open_repository, safe_errors
-from app.config.application import load_settings
+from app.config.application import load_settings, load_state_settings
 from app.workflows.research import create_research_service
 
 cli = typer.Typer(
@@ -26,7 +26,7 @@ def inspect(
 ) -> None:
     """Read one run without loading provider credentials or migrating state."""
     with safe_errors():
-        repository = open_repository(state_root, load_settings(config).state)
+        repository = open_repository(state_root, load_state_settings(config))
         try:
             typer.echo(repository.get(run_id).model_dump_json(indent=2))
         finally:
@@ -41,7 +41,7 @@ def list_runs(
 ) -> None:
     """Print recent local run snapshots with a bounded count."""
     with safe_errors():
-        repository = open_repository(state_root, load_settings(config).state)
+        repository = open_repository(state_root, load_state_settings(config))
         try:
             typer.echo(
                 json.dumps(

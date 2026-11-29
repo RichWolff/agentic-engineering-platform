@@ -166,3 +166,35 @@ def test_inspection_and_migration_use_selected_state_configuration(
     )
     assert listed.exit_code == 0, listed.output
     assert json.loads(listed.stdout) == []
+
+
+def test_state_inspection_does_not_require_valid_model_credentials(
+    tmp_path: Path, monkeypatch: object
+) -> None:
+    """Run operations remain usable while a hosted provider key is unavailable."""
+    import pytest
+
+    assert isinstance(monkeypatch, pytest.MonkeyPatch)
+    started = runner.invoke(
+        cli,
+        [
+            "workflow",
+            "run",
+            "--fixture",
+            "--state-root",
+            str(tmp_path / "state"),
+            "--seed",
+            "https://fixture.example/",
+            "--objective",
+            "Find refund period",
+        ],
+    )
+    assert started.exit_code == 0, started.output
+    run_id = json.loads(started.stdout)["run_id"]
+    monkeypatch.setenv("SCAFFOLD_MODEL_PROVIDER", "openai")
+    monkeypatch.setenv("SCAFFOLD_MODEL_MODEL", "synthetic")
+    inspected = runner.invoke(
+        cli, ["runs", "inspect", run_id, "--state-root", str(tmp_path / "state")]
+    )
+    assert inspected.exit_code == 0, inspected.output
+    assert json.loads(inspected.stdout)["status"] == "succeeded"
