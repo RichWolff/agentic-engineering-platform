@@ -70,3 +70,11 @@ def artifact(artifact_id: UUID, request: Request) -> Response:
             "X-Content-Type-Options": "nosniff",
         },
     )
+
+
+@router.get("/capabilities")
+def capabilities() -> list[dict[str, object]]:
+    """Inspect offline built-in metadata without approving or enabling tools."""
+    from app.catalog import build_catalog
+
+    return [item.model_dump(mode="json") for item in build_catalog().list()]

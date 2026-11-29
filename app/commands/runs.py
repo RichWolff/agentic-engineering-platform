@@ -19,10 +19,14 @@ cli = typer.Typer(
 
 
 @cli.command("inspect")
-def inspect(run_id: UUID, state_root: Annotated[Path, typer.Option()]) -> None:
+def inspect(
+    run_id: UUID,
+    state_root: Annotated[Path, typer.Option()],
+    config: Annotated[Path | None, typer.Option()] = None,
+) -> None:
     """Read one run without loading provider credentials or migrating state."""
     with safe_errors():
-        repository = open_repository(state_root)
+        repository = open_repository(state_root, load_settings(config).state)
         try:
             typer.echo(repository.get(run_id).model_dump_json(indent=2))
         finally:
@@ -33,10 +37,11 @@ def inspect(run_id: UUID, state_root: Annotated[Path, typer.Option()]) -> None:
 def list_runs(
     state_root: Annotated[Path, typer.Option()],
     limit: Annotated[int, typer.Option(min=1, max=100)] = 20,
+    config: Annotated[Path | None, typer.Option()] = None,
 ) -> None:
     """Print recent local run snapshots with a bounded count."""
     with safe_errors():
-        repository = open_repository(state_root)
+        repository = open_repository(state_root, load_settings(config).state)
         try:
             typer.echo(
                 json.dumps(

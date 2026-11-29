@@ -49,3 +49,49 @@ def test_reviewed_mcp_search_uses_real_stdio_server_and_typed_urls() -> None:
         assert await search.search("Find refund policy") == ["https://fixture.example/"]
 
     asyncio.run(check())
+
+
+def test_documented_application_config_composes_external_storage(
+    tmp_path: Path,
+) -> None:
+    """Profile-only config keeps explicit state-root research storage defaults."""
+    from app.workflows.research import create_research_service
+
+    service = create_research_service(
+        tmp_path / "state",
+        settings=load_settings(
+            Path(__file__).resolve().parents[2] / "config/application.example.toml"
+        ),
+    )
+    assert service.repository.is_ready()
+    assert service.resources.artifacts.settings.enabled
+    service.repository.close()
+
+
+def test_explicit_disabled_report_storage_is_not_overridden(tmp_path: Path) -> None:
+    """Choosing the reference service supplies defaults, not a permission override."""
+    import pytest
+    from app.config.artifacts import ArtifactSettings
+    from app.config.runtime import AppSettings
+    from app.workflows.research import create_research_service
+
+    with pytest.raises(ValueError, match="artifact storage"):
+        create_research_service(
+            tmp_path / "state",
+            settings=AppSettings(artifacts=ArtifactSettings(enabled=False)),
+        )
+
+
+def test_fixture_ignores_incomplete_ambient_state_settings(
+    tmp_path: Path, monkeypatch: object
+) -> None:
+    """Fixture composition supplies every DB field rather than reading live settings."""
+    import pytest
+
+    assert isinstance(monkeypatch, pytest.MonkeyPatch)
+    from app.workflows.research import create_research_service
+
+    monkeypatch.setenv("SCAFFOLD_STATE_ENABLED", "true")
+    service = create_research_service(tmp_path / "fixture", fixture=True)
+    assert service.repository.is_ready()
+    service.repository.close()

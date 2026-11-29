@@ -1,0 +1,7 @@
+{
+  "id": "fixture",
+  "version": "1.0.0",
+  "enabled": false,
+  "transport": "stdio",
+  "stdio_profile": "synthetic"
+}

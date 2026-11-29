@@ -531,6 +531,9 @@ def create_research_service(
         raise ValueError("state root must be absolute and external")
     if fixture:
         selected = AppSettings(
+            state=PersistenceSettings(
+                enabled=True, root=root, project="research", database_url=None
+            ),
             model=ModelSettings(provider=None, model=None, api_key=None, base_url=None),
             history=HistorySettings(
                 enabled=True, root=root, project="research", retention_days=30
@@ -541,11 +544,23 @@ def create_research_service(
             enabled=True, root=root, project="research", database_url=None
         )
     else:
-        selected = settings or AppSettings(
-            model=ModelSettings(),
-            history=HistorySettings(enabled=True, root=root, project="research"),
-            artifacts=ArtifactSettings(enabled=True, root=root, project="research"),
-        )
+        selected = settings or AppSettings()
+        overrides: dict[str, object] = {}
+        if (
+            "history" not in selected.model_fields_set
+            and not selected.history.model_fields_set
+        ):
+            overrides["history"] = HistorySettings(
+                enabled=True, root=root, project="research"
+            )
+        if (
+            "artifacts" not in selected.model_fields_set
+            and not selected.artifacts.model_fields_set
+        ):
+            overrides["artifacts"] = ArtifactSettings(
+                enabled=True, root=root, project="research"
+            )
+        selected = selected.model_copy(update=overrides)
         configured = selected.state
         persistence = (
             configured

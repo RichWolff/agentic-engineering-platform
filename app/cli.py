@@ -6,11 +6,13 @@ import sys
 
 import typer
 
-from app.config.runtime import AppSettings
+from app.config.application import load_settings
 from app.commands.common import open_repository, safe_errors
 from app.commands.workflows import cli as workflows
 from app.commands.runs import cli as runs
 from app.commands.mcp import cli as mcp
+from app.commands.schedules import cli as schedules
+from app.commands.extensions import docs, listing, scaffold
 from app.contracts.research import (
     DocumentAnalysisInput,
     SnapshotComparisonInput,
@@ -27,13 +29,20 @@ cli = typer.Typer(
 cli.add_typer(workflows, name="workflow")
 cli.add_typer(runs, name="runs")
 cli.add_typer(mcp, name="mcp")
+cli.add_typer(schedules, name="schedule")
+cli.add_typer(docs, name="docs")
+cli.add_typer(listing, name="list")
+cli.add_typer(scaffold, name="scaffold")
 
 
 @cli.command()
-def doctor(state_root: Path | None = typer.Option(None)) -> None:
+def doctor(
+    state_root: Path | None = typer.Option(None),
+    config: Path | None = typer.Option(None),
+) -> None:
     """Validate local configuration without contacting a model or exposing secrets."""
     try:
-        settings = AppSettings()
+        settings = load_settings(config)
     except ValueError:
         typer.echo(json.dumps({"status": "invalid_configuration"}))
         raise typer.Exit(2) from None
@@ -45,7 +54,7 @@ def doctor(state_root: Path | None = typer.Option(None)) -> None:
                 "model_configured": settings.model.provider is not None,
                 "history_enabled": settings.history.enabled,
                 "artifacts_enabled": settings.artifacts.enabled,
-                "state_ready": state_ready(state_root),
+                "state_ready": state_ready(state_root, config),
             }
         )
     )
@@ -69,12 +78,12 @@ def initialize(
     typer.echo(str(project))
 
 
-def state_ready(root: Path | None) -> bool | None:
+def state_ready(root: Path | None, config: Path | None = None) -> bool | None:
     """Inspect a deliberately selected location without creating a database."""
     if root is None:
         return None
     with safe_errors():
-        repository = open_repository(root)
+        repository = open_repository(root, load_settings(config).state)
         try:
             return repository.is_ready()
         finally:
@@ -83,10 +92,12 @@ def state_ready(root: Path | None) -> bool | None:
 
 
 @cli.command()
-def migrate(state_root: Path = typer.Option(...)) -> None:
+def migrate(
+    state_root: Path = typer.Option(...), config: Path | None = typer.Option(None)
+) -> None:
     """Apply packaged schema upgrades to explicitly selected external local state."""
     with safe_errors():
-        repository = open_repository(state_root)
+        repository = open_repository(state_root, load_settings(config).state)
         try:
             repository.migrate()
             typer.echo(json.dumps({"revision": repository.current_revision()}))

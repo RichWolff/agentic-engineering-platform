@@ -29,10 +29,16 @@ def safe_errors() -> Iterator[None]:
         raise typer.Exit(2) from None
 
 
-def open_repository(root: Path) -> RunRepository:
+def open_repository(
+    root: Path, settings: PersistenceSettings | None = None
+) -> RunRepository:
     """Open explicitly selected local state without migrating or choosing a default."""
-    settings = PersistenceSettings(
-        enabled=True, root=root, project="research", database_url=None
+    settings = (
+        settings
+        if settings is not None and settings.enabled
+        else PersistenceSettings(
+            enabled=True, root=root, project="research", database_url=None
+        )
     )
     return RunRepository(
         settings.url(repository_root=Path(__file__).resolve().parents[2])

@@ -128,3 +128,41 @@ def test_resume_accepts_the_same_explicit_configuration(tmp_path: Path) -> None:
     )
     assert resumed.exit_code == 0, resumed.output
     assert json.loads(resumed.stdout)["run_id"] == report["run_id"]
+
+
+def test_inspection_and_migration_use_selected_state_configuration(
+    tmp_path: Path,
+) -> None:
+    """Operational CLI commands select the same custom state as the service."""
+    config = tmp_path / "custom.toml"
+    config.write_text(
+        '[state]\nenabled=true\nroot="'
+        + str(tmp_path / "state")
+        + '"\nproject="custom-state"\n'
+    )
+    migrated = runner.invoke(
+        cli,
+        ["migrate", "--state-root", str(tmp_path / "state"), "--config", str(config)],
+    )
+    assert migrated.exit_code == 0, migrated.output
+    assert (tmp_path / "state/custom-state/state.sqlite3").exists()
+    assert not (tmp_path / "state/research/state.sqlite3").exists()
+    checked = runner.invoke(
+        cli,
+        ["doctor", "--state-root", str(tmp_path / "state"), "--config", str(config)],
+    )
+    assert checked.exit_code == 0, checked.output
+    assert json.loads(checked.stdout)["state_ready"] is True
+    listed = runner.invoke(
+        cli,
+        [
+            "runs",
+            "list",
+            "--state-root",
+            str(tmp_path / "state"),
+            "--config",
+            str(config),
+        ],
+    )
+    assert listed.exit_code == 0, listed.output
+    assert json.loads(listed.stdout) == []
