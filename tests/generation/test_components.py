@@ -124,6 +124,7 @@ def test_mcp_config_is_disabled_fixed_profile_data(tmp_path: Path) -> None:
     config = MCPServerConfig.model_validate_json(paths[0].read_text(encoding="utf-8"))
     assert not config.enabled
     assert config.stdio_profile == "synthetic"
+    assert (tmp_path / "config/README.md").is_file()
     assert "command" not in config.model_dump()
     with pytest.raises(ValueError):
         generate_mcp_config(tmp_path, "other", profile="/bin/sh")
@@ -174,3 +175,42 @@ def test_failed_write_removes_only_generated_partial_files(tmp_path: Path) -> No
     with patch.object(Path, "open", fail_test_file), pytest.raises(OSError):
         generate_component(tmp_path, "tool", "sample")
     assert list(tmp_path.iterdir()) == []
+
+
+def test_generated_docs_build_before_explicit_navigation_adoption(
+    tmp_path: Path,
+) -> None:
+    """An optional generated guide must not break strict Sphinx before it is linked."""
+    generate_component(tmp_path, "skill", "docs_sample")
+    source = tmp_path / "docs"
+    (source / "conf.py").write_text(
+        "extensions=['myst_parser','sphinxcontrib.mermaid']\n"
+        "myst_fence_as_directive=['mermaid']\n"
+        "exclude_patterns=['**/README.md']\n",
+        encoding="utf-8",
+    )
+    (source / "index.md").write_text("# Project documentation\n", encoding="utf-8")
+    checked = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "sphinx",
+            "-W",
+            "-q",
+            "-b",
+            "html",
+            str(source),
+            str(tmp_path / "html"),
+        ],
+        cwd=tmp_path,
+        text=True,
+        capture_output=True,
+        timeout=30,
+        check=False,
+        env={
+            key: value
+            for key, value in os.environ.items()
+            if not key.startswith(("COV_CORE", "COVERAGE_PROCESS"))
+        },
+    )
+    assert checked.returncode == 0, checked.stdout + checked.stderr

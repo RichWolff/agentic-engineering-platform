@@ -3,7 +3,8 @@
 from pydantic import Field, HttpUrl
 
 from app.contracts.records import Record
-from app.contracts.research import ExtractedClaim, ResearchRequest, SourceDocument
+from app.agents.research import EvidenceResult
+from app.contracts.research import CrawlResult, VerifiedEvidence
 
 
 class ResearchPlan(Record):
@@ -17,25 +18,16 @@ class ResearchPlan(Record):
     max_depth: int
 
 
-class CollectedSources(Record):
-    """Document the workflow-owned crawl boundary, not a model-visible tool."""
-
-    documents: list[SourceDocument]
-
-
-class VerificationInput(Record):
-    """Provide candidate claims and the only snapshots allowed to support them."""
-
-    claims: list[ExtractedClaim]
-    documents: list[SourceDocument]
-
-
 class ReportInput(Record):
-    """Describe the evidence handed to workflow-owned report assembly."""
+    """Match the report closure's three actual checkpoint input bindings.
 
-    request: ResearchRequest
-    documents: list[SourceDocument]
-    claims: list[ExtractedClaim]
+    ResearchService captures the validated request and run identity separately.
+    This contract documents phase data; it does not expose a public report API.
+    """
+
+    fetched: CrawlResult
+    extraction: EvidenceResult
+    verified: VerifiedEvidence
 
 
 class FetchInput(Record):

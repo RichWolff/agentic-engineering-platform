@@ -25,7 +25,11 @@ def _example(kind: str, category: str) -> str:
 
 def component_docs(kind: str, name: str) -> str:
     """Explain how to run, register, adapt and remove the generated component."""
-    return f"""# {name}: {kind} example
+    return f"""---
+orphan: true
+---
+
+# {name}: {kind} example
 
 Normalize typed input text and count its words. Run the example's behavior tests:
 
@@ -66,5 +70,5 @@ Link this page in your Sphinx navigation if useful. No storage or credentials
 are needed. To roll back, remove the returned generated files and any explicit
 composition references you later add. Existing files are never overwritten.
 
-[Parent guide](README.md).
+[Project documentation](../index.md).
 """

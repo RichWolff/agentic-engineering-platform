@@ -122,4 +122,9 @@ def generate_mcp_config(
         files[guide] = (
             "# MCP server configuration\n\nGenerated examples remain disabled. Trusted composition maps `synthetic` to\na fixed command and approves exact tool hashes. Never place credentials or\nexecutable commands in these files. [Parent guide](../README.md).\n"
         )
+    parent_guide = Path("config/README.md")
+    if not (root / parent_guide).exists() and not (root / parent_guide).is_symlink():
+        files[parent_guide] = (
+            "# Explicit configuration examples\n\n[mcp/](mcp/README.md) contains disabled, fixed-profile MCP configuration data.\nLoad and enable settings only in trusted composition; keep credentials outside\nthese files. [Parent guide](../README.md).\n"
+        )
     return _write(root, files)

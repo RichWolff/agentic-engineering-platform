@@ -69,3 +69,44 @@ Rollback: remove the new generator/catalog modules and root composition links.
 Generated component rollback removes only the listed returned files and any
 explicit registration the downstream developer later adds. No source initializer,
 existing project file, live connector, credential or persisted user data changes.
+
+## Follow-up: actual handoffs and developer examples
+
+Against root workflow/contracts commit 8713095, catalog crawl and verification
+now use the actual CrawlInput/CrawlResult and
+EvidenceVerificationInput/VerifiedEvidence schemas. ReportInput documents the
+three actual checkpoint bindings; the objective and run identity are captured
+by the private report closure. No standalone report callable is invented.
+
+Actual RED: `uv run pytest tests/generation/test_catalog.py -q -k each_capability`
+failed with missing examples/artifact.save.request.json before example generation
+was implemented. GREEN: all four catalog tests pass, including JSON-Schema
+validation of each capability's deterministic request and response fixture.
+The generated page now explains concrete source, consumers, context and failures,
+with expandable readable examples and downloadable JSON. Fixture generation
+executes native pure skills only; no live run, artifact write or remote I/O occurs.
+
+Actual additional RED: `uv run pytest tests/generation/test_components.py -q -k
+generated_docs` failed with toc.not_included and myst.xref_missing warnings. The
+generated guide was not yet adopted in navigation and linked an excluded README.
+Fixed the guide with explicit orphan metadata and a link to the actual docs index.
+The same actual strict Sphinx test then passed before any navigation adoption.
+
+Author Chromium inspection at 1440px and 390px used the actual PyData theme and
+repository diagram/guides CSS. The first rendered evidence subgraph made labels
+small; changed only its internal layout to top-to-bottom. Reviewed final desktop
+and both narrow horizontal-scroll extremes: labels fit their SVG, page width
+equals viewport width, and no Mermaid syntax errors occur. Capability example
+dropdowns open and code blocks scroll within a 390px page. Screenshots under
+/tmp/r6-browser-artifacts are untracked inspection artifacts, not independent
+approval. Root must inspect its final integrated navigation/pages separately.
+
+Final follow-up GREEN: the full tests/generation suite passed 22 tests in 52.87s
+with 97.12% combined line/branch coverage of app/generators and app/catalog.
+Strict mypy passed for all seven source/test modules in this scope. Generated
+guides and the expanded reference pages passed actual warning-as-error Sphinx
+builds; their JSON schema/example downloads were copied successfully.
+The generated component guide's separate input/behavior/output Mermaid was also
+rendered and visually inspected at 1440px and 390px, including the narrow scroll
+extremes. Its labels remain readable and the browser page has no horizontal
+overflow outside the intended diagram/code containers. All pre-commit hooks pass.

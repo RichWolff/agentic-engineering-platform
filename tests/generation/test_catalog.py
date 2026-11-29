@@ -4,9 +4,16 @@ import json
 from pathlib import Path
 from unittest.mock import patch
 
+from jsonschema import Draft202012Validator
 import pytest
 
 from app.catalog import build_catalog, generate_reference
+from app.contracts.research import (
+    CrawlInput,
+    CrawlResult,
+    EvidenceVerificationInput,
+    VerifiedEvidence,
+)
 
 
 def test_catalog_contains_versioned_typed_capabilities_without_io() -> None:
@@ -37,6 +44,18 @@ def test_catalog_contains_versioned_typed_capabilities_without_io() -> None:
         assert item.timeout_seconds > 0
     assert registry.get("web.fetch").permissions == ("web.read",)
     assert registry.get("artifact.save").side_effect == "write"
+    assert registry.get("research.crawl").input_schema == CrawlInput.model_json_schema()
+    assert (
+        registry.get("research.crawl").output_schema == CrawlResult.model_json_schema()
+    )
+    assert (
+        registry.get("research.verify").input_schema
+        == EvidenceVerificationInput.model_json_schema()
+    )
+    assert (
+        registry.get("research.verify").output_schema
+        == VerifiedEvidence.model_json_schema()
+    )
     assert registry.get("research.collect").input_schema == {
         "additionalProperties": False,
         "type": "object",
@@ -82,3 +101,30 @@ def test_reference_refuses_symlink_output_and_schema_directory(tmp_path: Path) -
         generate_reference(output)
     assert list(outside.iterdir()) == []
     assert not (output / "capabilities.json").exists()
+
+
+def test_each_capability_has_valid_examples_and_task_handoff_guidance(
+    tmp_path: Path,
+) -> None:
+    """Every documented boundary has schema-valid examples and usable engineering guidance."""
+    generate_reference(tmp_path)
+    page = (tmp_path / "capabilities.md").read_text(encoding="utf-8")
+    for manifest in build_catalog().list():
+        request = json.loads(
+            (tmp_path / "examples" / f"{manifest.id}.request.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        response = json.loads(
+            (tmp_path / "examples" / f"{manifest.id}.response.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        Draft202012Validator(manifest.input_schema).validate(request)
+        Draft202012Validator(manifest.output_schema).validate(response)
+        section = page.split(f"### {manifest.id}\n", 1)[1].split("\n### ", 1)[0]
+        assert "Source:" in section
+        assert "Consumers:" in section
+        assert "Failures:" in section
+        assert "Example request" in section
+        assert "Example response" in section
