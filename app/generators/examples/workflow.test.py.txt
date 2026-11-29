@@ -1,0 +1,22 @@
+"""Behavior checks for the generated workflow, requiring no credentials."""
+
+from app.workflows.__NAME__ import (
+    Input,
+    Output,
+    normalize,
+    run,
+)
+
+
+def test_normalizes_text() -> None:
+    """Exercise meaningful typed behavior rather than source-text structure."""
+    assert normalize(Input(text="  hello   world  ")) == Output(
+        text="hello world", word_count=2
+    )
+
+
+def test_runs_typed_example() -> None:
+    """Execute the complete generated workflow with deterministic local data."""
+    assert run(Input(text="  hello   world  ")) == Output(
+        text="hello world", word_count=2
+    )

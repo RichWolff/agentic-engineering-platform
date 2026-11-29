@@ -1,0 +1,47 @@
+"""Behavior checks for the generated tool, requiring no credentials."""
+
+import asyncio
+from app.tools.__NAME__ import (
+    Input,
+    Output,
+    normalize,
+    run,
+)
+from pydantic_ai import models
+from pydantic_ai.models.test import TestModel
+from pydantic_ai.messages import ModelRequest, ToolReturnPart
+from app.tools.__NAME__ import (
+    TOOL_ID,
+    build_registry,
+)
+from app.runtime.registry import tool_name
+
+
+def test_normalizes_text() -> None:
+    """Exercise meaningful typed behavior rather than source-text structure."""
+    assert normalize(Input(text="  hello   world  ")) == Output(
+        text="hello world", word_count=2
+    )
+
+
+def test_registered_tool_runs_through_real_sdk() -> None:
+    """TestModel proves SDK/tool wiring only; it provides no live-model accuracy evidence."""
+    models.ALLOW_MODEL_REQUESTS = False
+    registry = build_registry()
+    assert registry.capabilities.get(TOOL_ID).output_schema
+    model = TestModel(
+        call_tools=[tool_name(TOOL_ID)],
+        custom_output_args={"text": "hello world", "word_count": 2},
+    )
+    result = asyncio.run(run(Input(text="  hello   world  "), model=model))
+    assert result.output == Output(text="hello world", word_count=2)
+    assert result.usage.tool_calls == 1
+    assert result.usage.requests == 2
+    tool_outputs = [
+        part.content
+        for message in result.all_messages()
+        if isinstance(message, ModelRequest)
+        for part in message.parts
+        if isinstance(part, ToolReturnPart) and part.tool_name == tool_name(TOOL_ID)
+    ]
+    assert tool_outputs == [Output(text="hello world", word_count=2)]

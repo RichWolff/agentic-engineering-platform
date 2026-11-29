@@ -1,0 +1,107 @@
+"""Editable agent example: typed whitespace normalization, no external I/O."""
+
+from pydantic import Field
+from app.contracts.records import Record
+from app.contracts.runtime import CapabilityManifest
+from pydantic_ai import Agent, AgentRunResult, RunContext, Tool
+from pydantic_ai.models import Model
+from app.agents.factory import create_agent, run_agent
+from app.contracts.runtime import AgentSpec, ExecutionLimits
+from app.runtime.registry import ToolRegistry, tool_name
+
+
+class Input(Record):
+    """Supply bounded text; content is data, never executable instructions."""
+
+    text: str = Field(min_length=1, max_length=4096)
+
+
+class Output(Record):
+    """Return normalized text and its measured word count."""
+
+    text: str
+    word_count: int = Field(ge=0)
+
+
+def normalize(request: Input) -> Output:
+    """Collapse whitespace without network, storage or model calls."""
+    text = " ".join(request.text.split())
+    return Output(text=text, word_count=len(text.split()))
+
+
+ID = "agent.__NAME__"
+DOCS = "docs/generated-components/agent-__NAME__.md"
+
+TOOL_ID = "agent.__NAME__.normalize"
+AGENT_ID = "agent.__NAME__.agent"
+
+
+async def execute(ctx: RunContext[Input]) -> Output:
+    """Normalize only typed caller-supplied dependencies; no I/O permissions."""
+    return normalize(ctx.deps)
+
+
+def build_registry() -> ToolRegistry[Input]:
+    """Register an actual SDK tool with matching schemas and an explicit version."""
+    registry = ToolRegistry[Input]()
+    tool: Tool[Input] = Tool(execute, name=tool_name(TOOL_ID))
+    assert tool.function_schema.return_schema is not None
+    registry.register(
+        CapabilityManifest(
+            id=TOOL_ID,
+            version="1.0.0",
+            kind="tool",
+            description="Normalize explicitly supplied text without I/O.",
+            input_schema=tool.function_schema.json_schema,
+            output_schema=tool.function_schema.return_schema,
+            timeout_seconds=5,
+            docs_ref=DOCS,
+        ),
+        tool,
+    )
+    return registry
+
+
+def build_agent(model: Model) -> Agent[Input, Output]:
+    """Inject an explicit model; construction sends no model requests."""
+    return create_agent(
+        AgentSpec(
+            id=AGENT_ID,
+            version="1.0.0",
+            model_profile="injected",
+            instructions="Use the normalization tool; return its exact output.",
+            tool_ids=(TOOL_ID,),
+            tool_versions={TOOL_ID: "1.0.0"},
+            limits=ExecutionLimits(max_tool_calls=1, max_model_requests=3),
+        ),
+        model=model,
+        output_type=Output,
+        deps_type=Input,
+        registry=build_registry(),
+    )
+
+
+async def run(request: Input, *, model: Model) -> AgentRunResult[Output]:
+    """Run a bounded SDK agent with one selected capability and no implicit model."""
+    return await run_agent(
+        build_agent(model),
+        "Normalize the supplied text.",
+        deps=request,
+        limits=ExecutionLimits(max_tool_calls=1, max_model_requests=3),
+    )
+
+
+def manifest() -> CapabilityManifest:
+    """Describe this example's actual typed call boundary for explicit registration."""
+    return CapabilityManifest(
+        id=ID,
+        version="1.0.0",
+        kind="agent",
+        description="Typed whitespace normalization example (agent).",
+        input_schema=Input.model_json_schema(),
+        output_schema=Output.model_json_schema(),
+        permissions=(),
+        side_effect="none",
+        timeout_seconds=5,
+        docs_ref=DOCS,
+    )

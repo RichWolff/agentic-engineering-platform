@@ -1,0 +1,70 @@
+"""Editable workflow example: typed whitespace normalization, no external I/O."""
+
+from pydantic import Field
+from app.contracts.records import Record
+from app.contracts.runtime import CapabilityManifest
+from app.contracts.runtime import DependencyBinding, ExecutionLimits, StepSpec
+from app.runtime.steps import validate_steps
+
+
+class Input(Record):
+    """Supply bounded text; content is data, never executable instructions."""
+
+    text: str = Field(min_length=1, max_length=4096)
+
+
+class Output(Record):
+    """Return normalized text and its measured word count."""
+
+    text: str
+    word_count: int = Field(ge=0)
+
+
+def normalize(request: Input) -> Output:
+    """Collapse whitespace without network, storage or model calls."""
+    text = " ".join(request.text.split())
+    return Output(text=text, word_count=len(text.split()))
+
+
+ID = "workflow.__NAME__"
+DOCS = "docs/generated-components/workflow-__NAME__.md"
+
+
+def workflow_steps() -> list[StepSpec]:
+    """Describe the two fixed pure phases; no data-driven code execution."""
+    steps = [
+        StepSpec(id="normalize", capability_id=ID + ".normalize"),
+        StepSpec(
+            id="count",
+            capability_id=ID + ".count",
+            depends_on=("normalize",),
+            bindings={
+                "text": DependencyBinding(step_id="normalize", output_path=("text",))
+            },
+        ),
+    ]
+    validate_steps(steps, limits=ExecutionLimits(max_steps=2))
+    return steps
+
+
+def run(request: Input) -> Output:
+    """Normalize then count words in a fixed sequence, without persistence or I/O."""
+    workflow_steps()
+    normalized = normalize(request)
+    return Output(text=normalized.text, word_count=len(normalized.text.split()))
+
+
+def manifest() -> CapabilityManifest:
+    """Describe this example's actual typed call boundary for explicit registration."""
+    return CapabilityManifest(
+        id=ID,
+        version="1.0.0",
+        kind="workflow",
+        description="Typed whitespace normalization example (workflow).",
+        input_schema=Input.model_json_schema(),
+        output_schema=Output.model_json_schema(),
+        permissions=(),
+        side_effect="none",
+        timeout_seconds=5,
+        docs_ref=DOCS,
+    )
