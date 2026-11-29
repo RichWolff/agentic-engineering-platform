@@ -9,12 +9,13 @@ from uuid import UUID, uuid4
 from alembic import command
 from alembic.config import Config
 from alembic.runtime.migration import MigrationContext
+from alembic.util import CommandError
 from pydantic import ConfigDict, JsonValue, RootModel, TypeAdapter, ValidationError
 from sqlalchemy import Engine, create_engine, select, update
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
-from sqlalchemy.pool import StaticPool
+from sqlalchemy.pool import NullPool, StaticPool
 
 from app.contracts.artifacts import ArtifactRef
 from app.contracts.runtime import (
@@ -53,13 +54,22 @@ class RunRepository:
     Call migrate explicitly. SQLite file URLs must be absolute and outside Git
     checkouts; choose their external location yourself. There is no implicit
     database, user data deletion, or distributed exactly-once guarantee.
+    A prebuilt Engine requires trusted_engine=True: its location, pool and
+    credentials are an explicit trusted-caller responsibility. Use user-owned
+    storage; path checks are not a hostile multi-user filesystem sandbox.
     """
 
     def __init__(
-        self, database: str | Engine, *, clock: Callable[[], datetime] = utc_now
+        self,
+        database: str | Engine,
+        *,
+        clock: Callable[[], datetime] = utc_now,
+        trusted_engine: bool = False,
     ) -> None:
         self.clock = clock
         if isinstance(database, Engine):
+            if not trusted_engine:
+                raise RuntimeFailure(ErrorCode.INVALID_CONFIG)
             self.engine = database
         else:
             parsed = make_url(database)
@@ -75,16 +85,24 @@ class RunRepository:
                     "",
                     ":memory:",
                 }:
-                    path = Path(parsed.database)
+                    selected = Path(parsed.database)
+                    if not selected.is_absolute():
+                        raise RuntimeFailure(ErrorCode.INVALID_CONFIG)
+                    path = selected.resolve()
                     if not path.is_absolute() or any(
                         (parent / ".git").is_file() or (parent / ".git/HEAD").is_file()
                         for parent in (path.parent, *path.parents)
                     ):
                         raise RuntimeFailure(ErrorCode.INVALID_CONFIG)
                     self._sqlite_path = path
+                    database = parsed.set(database=str(path)).render_as_string(
+                        hide_password=False
+                    )
                 options["connect_args"] = {"check_same_thread": False}
                 if parsed.database in {None, "", ":memory:"}:
                     options["poolclass"] = StaticPool
+                else:
+                    options["poolclass"] = NullPool
             self.engine = create_engine(database, **options)
         if not hasattr(self, "_sqlite_path"):
             self._sqlite_path = None
@@ -95,7 +113,7 @@ class RunRepository:
             with Session(self.engine, expire_on_commit=False) as session:
                 with session.begin():
                     yield session
-        except SQLAlchemyError, ValidationError:
+        except SQLAlchemyError, ValueError, TypeError:
             raise RuntimeFailure(ErrorCode.STORAGE_UNAVAILABLE) from None
 
     def migrate(self, revision: str = "head") -> None:
@@ -118,7 +136,7 @@ class RunRepository:
         try:
             with self.engine.connect() as connection:
                 return MigrationContext.configure(connection).get_current_revision()
-        except SQLAlchemyError:
+        except SQLAlchemyError, CommandError:
             raise RuntimeFailure(ErrorCode.STORAGE_UNAVAILABLE) from None
 
     def is_ready(self) -> bool:
@@ -402,6 +420,18 @@ class RunRepository:
         with self._session() as session:
             run = self._row(session, identifier)
             if run.status != RunStatus.RUNNING:
+                raise RuntimeFailure(ErrorCode.INVALID_STATE)
+            unfinished = session.scalar(
+                select(StepRow.id)
+                .where(
+                    StepRow.run_id == run.id,
+                    StepRow.status.notin_(
+                        [StepStatus.SUCCEEDED.value, StepStatus.SKIPPED.value]
+                    ),
+                )
+                .limit(1)
+            )
+            if unfinished is not None:
                 raise RuntimeFailure(ErrorCode.INVALID_STATE)
             run.status = RunStatus.SUCCEEDED.value
             run.output = sanitized(output)

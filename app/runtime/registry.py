@@ -14,16 +14,47 @@ def tool_name(identifier: str) -> str:
 
 
 def canonical_schema(schema: object) -> str:
-    """Compare schema meaning after SDK removal of descriptive model titles."""
+    """Ignore title annotations while preserving property names and literals."""
+    schema_maps = {
+        "properties",
+        "patternProperties",
+        "$defs",
+        "definitions",
+        "dependentSchemas",
+    }
+    schema_lists = {"allOf", "anyOf", "oneOf", "prefixItems"}
+    schema_values = {
+        "items",
+        "additionalProperties",
+        "contains",
+        "not",
+        "if",
+        "then",
+        "else",
+        "propertyNames",
+        "unevaluatedProperties",
+        "unevaluatedItems",
+        "contentSchema",
+    }
 
-    def strip(value: object) -> object:
-        if isinstance(value, dict):
-            return {key: strip(item) for key, item in value.items() if key != "title"}
-        if isinstance(value, list):
-            return [strip(item) for item in value]
-        return value
+    def normalize(value: object) -> object:
+        if not isinstance(value, dict):
+            return value
+        result: dict[str, object] = {}
+        for key, item in value.items():
+            if key == "title":
+                continue
+            if key in schema_maps and isinstance(item, dict):
+                result[key] = {name: normalize(child) for name, child in item.items()}
+            elif key in schema_lists and isinstance(item, list):
+                result[key] = [normalize(child) for child in item]
+            elif key in schema_values:
+                result[key] = normalize(item)
+            else:
+                result[key] = item
+        return result
 
-    return json.dumps(strip(schema), sort_keys=True, separators=(",", ":"))
+    return json.dumps(normalize(schema), sort_keys=True, separators=(",", ":"))
 
 
 class CapabilityRegistry:
@@ -71,6 +102,16 @@ class ToolRegistry[DepsT]:
 
     def register(self, manifest: CapabilityManifest, tool: Tool[DepsT]) -> None:
         """Check manifest/signature drift before exposing an implementation."""
+        self._check_schema(manifest, tool)
+        if tool.name in self._names and self._names[tool.name] != manifest.id:
+            raise RuntimeFailure(ErrorCode.DUPLICATE_CAPABILITY)
+        self.capabilities.register(manifest)
+        tool.timeout = manifest.timeout_seconds
+        tool.max_retries = 1 if manifest.retryable else 0
+        self._tools[(manifest.id, manifest.version)] = tool
+        self._names[tool.name] = manifest.id
+
+    def _check_schema(self, manifest: CapabilityManifest, tool: Tool[DepsT]) -> None:
         if (
             manifest.kind != "tool"
             or tool.name != tool_name(manifest.id)
@@ -85,13 +126,6 @@ class ToolRegistry[DepsT]:
             tool.function_schema.return_schema
         ) != canonical_schema(manifest.output_schema):
             raise RuntimeFailure(ErrorCode.SCHEMA_DRIFT)
-        if tool.name in self._names and self._names[tool.name] != manifest.id:
-            raise RuntimeFailure(ErrorCode.DUPLICATE_CAPABILITY)
-        self.capabilities.register(manifest)
-        tool.timeout = manifest.timeout_seconds
-        tool.max_retries = 1 if manifest.retryable else 0
-        self._tools[(manifest.id, manifest.version)] = tool
-        self._names[tool.name] = manifest.id
 
     def select(
         self,
@@ -108,5 +142,7 @@ class ToolRegistry[DepsT]:
             )
             if not set(manifest.permissions).issubset(granted_permissions):
                 raise RuntimeFailure(ErrorCode.PERMISSION_DENIED)
-            selected.append(self._tools[(identifier, manifest.version)])
+            tool = self._tools[(identifier, manifest.version)]
+            self._check_schema(manifest, tool)
+            selected.append(tool)
         return selected

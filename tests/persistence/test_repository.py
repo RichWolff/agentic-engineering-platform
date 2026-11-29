@@ -201,3 +201,73 @@ def test_unmigrated_or_divergent_database_is_not_ready(tmp_path: Path) -> None:
     assert not repo.is_ready()
     with pytest.raises(RuntimeFailure):
         repo.migrate()
+
+
+def test_success_cannot_be_claimed_with_unfinished_steps(tmp_path: Path) -> None:
+    """Partial operational work cannot become a successful run."""
+    repo = repository(tmp_path)
+    run = create(repo)
+    repo.bind_steps(run.id, [StepSpec(id="step", capability_id="sample.step")])
+    repo.start(run.id)
+    with pytest.raises(RuntimeFailure) as error:
+        repo.finish(run.id, {"report": "claimed done"})
+    assert error.value.code == ErrorCode.INVALID_STATE
+
+
+def test_corrupted_state_does_not_leak_its_contents(tmp_path: Path) -> None:
+    """Malformed stored metadata produces a sanitized storage failure."""
+    repo = repository(tmp_path)
+    run = create(repo)
+    with repo.engine.begin() as connection:
+        connection.execute(
+            text("UPDATE runs SET status=:status WHERE id=:id"),
+            {"status": "sensitive-invalid-status", "id": str(run.id)},
+        )
+    with pytest.raises(RuntimeFailure) as error:
+        repo.get(run.id)
+    assert error.value.code == ErrorCode.STORAGE_UNAVAILABLE
+    assert "sensitive" not in str(error.value)
+
+
+def test_multiple_migration_heads_are_not_reported_ready(tmp_path: Path) -> None:
+    """Divergent revision metadata blocks readiness and migration."""
+    repo = repository(tmp_path)
+    with repo.engine.begin() as connection:
+        connection.execute(
+            text("INSERT INTO alembic_version(version_num) VALUES ('0001_initial')")
+        )
+    assert not repo.is_ready()
+    with pytest.raises(RuntimeFailure):
+        repo.migrate()
+
+
+def test_direct_sqlite_url_cannot_escape_into_checkout_through_symlink(
+    tmp_path: Path,
+) -> None:
+    """Direct URLs receive the same resolved-location protection as settings."""
+    checkout = tmp_path / "checkout"
+    (checkout / ".git").mkdir(parents=True)
+    (checkout / ".git/HEAD").write_text("ref: refs/heads/main\n")
+    alias = tmp_path / "alias"
+    (checkout / "data").mkdir()
+    alias.symlink_to(checkout / "data", target_is_directory=True)
+    with pytest.raises(RuntimeFailure) as error:
+        RunRepository(f"sqlite+pysqlite:///{alias}/state.sqlite3")
+    assert error.value.code == ErrorCode.INVALID_CONFIG
+    assert not (checkout / "data/state.sqlite3").exists()
+
+
+def test_injected_engine_requires_explicit_trust(tmp_path: Path) -> None:
+    """A configured engine is an intentional caller-owned security/pool decision."""
+    from sqlalchemy import create_engine
+
+    engine = create_engine("sqlite://")
+    try:
+        with pytest.raises(RuntimeFailure):
+            RunRepository(engine)
+        trusted = RunRepository(engine, trusted_engine=True)
+        trusted.migrate()
+        assert create(trusted).status == RunStatus.QUEUED
+        trusted.close()
+    finally:
+        engine.dispose()

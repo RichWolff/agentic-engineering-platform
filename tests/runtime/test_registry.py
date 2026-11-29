@@ -93,3 +93,30 @@ def test_registry_catches_tool_schema_and_name_drift() -> None:
             manifest(input_schema={"type": "object", "properties": {}}),
             Tool(echo, name="echo"),
         )
+
+
+def test_selected_tool_schema_is_rechecked_after_registration() -> None:
+    """Mutable SDK tool metadata cannot silently diverge from approved schemas."""
+    registry: ToolRegistry[None] = ToolRegistry()
+    tool = Tool(echo, name="echo")
+    registry.register(manifest(), tool)
+    tool.function_schema.json_schema = {"type": "object", "properties": {}}
+    with pytest.raises(RuntimeFailure) as error:
+        registry.select(["echo"], granted_permissions={"text:read"})
+    assert error.value.code == ErrorCode.SCHEMA_DRIFT
+
+
+def test_schema_canonicalization_preserves_property_names_and_literal_constants() -> (
+    None
+):
+    """A property or literal named title is data, not a schema annotation."""
+    from app.runtime.registry import canonical_schema
+
+    assert canonical_schema(
+        {"type": "object", "properties": {"title": {"type": "string"}}}
+    ) != canonical_schema(
+        {"type": "object", "properties": {"title": {"type": "integer"}}}
+    )
+    assert canonical_schema({"const": {"title": "first"}}) != canonical_schema(
+        {"const": {"title": "second"}}
+    )
