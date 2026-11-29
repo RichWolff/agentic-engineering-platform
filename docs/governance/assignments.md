@@ -29,3 +29,17 @@ in its PR; a template copy does not inherit completed work or approval.
 - Work: feature branches and isolated worktrees for implementation agents.
 - Review: independent exact-SHA review pending; no remote publication/settings change.
 - Rollback: restore prior source/lock; preserve all external storage and user volumes.
+
+
+## Documentation navigation order
+
+- Owner: Codex, following the user's explicit navigation order request.
+- Baseline: f376ac83d394f72a0e63bb909432c49ff683c1a9.
+- Branch: feature/docs-navigation-order; no parallel work.
+- Scope: docs/index.rst, docs/README.md, and this routine assignment record.
+- Acceptance: Start here → Architecture → Build & operate → Governance decisions
+  → ADRs; retain every page and group ADR0001–0008 together. Strict Sphinx and
+  desktop/narrow sidebar inspection precede publication.
+- Validation: strict Sphinx passed; rendered sidebars inspected at1440px and
+  390px with all five captions in order and all eight ADR links retained.
+- Policy/approval controls are unchanged.

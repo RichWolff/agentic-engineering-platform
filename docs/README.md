@@ -4,7 +4,8 @@ Task-oriented onboarding, folder guides, architecture, API reference, governance
 
 ## Contents and boundaries
 
-index.rst is the front door; foundations.md explains tasks, skills, evals, providers, and external history; operations.md covers the ops handoff, remote browser access, and background previews; security.md includes the canonical root SECURITY.md. conf.py composes Sphinx, publishes existing READMEs into ignored generated folder guides, and generates offline catalog/schema/API/CLI references. Missing folder READMEs do not block the build.
+index.rst is the front door, with navigation ordered Start here → Architecture →
+Build & operate → Governance decisions → ADRs; foundations.md explains tasks, skills, evals, providers, and external history; operations.md covers the ops handoff, remote browser access, and background previews; security.md includes the canonical root SECURITY.md. conf.py composes Sphinx, publishes existing READMEs into ignored generated folder guides, and generates offline catalog/schema/API/CLI references. Missing folder READMEs do not block the build.
 
 ## Child folders
 

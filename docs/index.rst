@@ -41,18 +41,6 @@ perimeter are installed. Instructions do not sandbox coding agents.
 
 .. toctree::
    :maxdepth: 1
-   :caption: Build and operate
-
-   application/quickstart
-   application/configuration
-   application/extensions
-   application/security
-   application/operations
-   application/upgrades
-   generated/index
-
-.. toctree::
-   :maxdepth: 1
    :caption: Start here
 
    getting-started/create-project
@@ -75,7 +63,19 @@ perimeter are installed. Instructions do not sandbox coding agents.
 
 .. toctree::
    :maxdepth: 1
-   :caption: Governance and adoption
+   :caption: Build & operate
+
+   application/quickstart
+   application/configuration
+   application/extensions
+   application/security
+   application/operations
+   application/upgrades
+   generated/index
+
+.. toctree::
+   :maxdepth: 1
+   :caption: Governance decisions
 
    getting-started/customization
    security
@@ -84,12 +84,12 @@ perimeter are installed. Instructions do not sandbox coding agents.
    governance/assignments
    governance/documentation-standards
    hosting
-   architecture/decisions/0001-scaffold-foundations
 
 .. toctree::
    :maxdepth: 1
-   :caption: Application decisions
+   :caption: ADRs
 
+   architecture/decisions/0001-scaffold-foundations
    architecture/decisions/0002-application-layout-and-packaging
    architecture/decisions/0003-bounded-reference-orchestration
    architecture/decisions/0004-operational-state-and-external-storage
