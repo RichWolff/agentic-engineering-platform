@@ -1,6 +1,8 @@
 # Published project guidance
 
-Task-oriented onboarding, folder guides, architecture, API reference, governance, optional foundations, and operations.
+Task-oriented onboarding, folder guides, architecture, API reference, governance,
+optional foundations and operations, including a provider-specific live-model
+quick start for the bounded research agent.
 
 ## Contents and boundaries
 

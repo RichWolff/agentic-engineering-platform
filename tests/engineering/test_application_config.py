@@ -28,6 +28,44 @@ def test_toml_profiles_are_selected_without_environment_key_fallback(
     assert settings.selected_model().api_key is None
 
 
+def test_dotenv_provider_catalog_lists_models_and_resolves_provider_credentials(
+    tmp_path: Path, monkeypatch: object
+) -> None:
+    """A private dotenv catalog exposes several models without serializing keys."""
+    from app.config.application import load_provider_catalog
+
+    path = tmp_path / ".env"
+    path.write_text(
+        "SCAFFOLD_OPENAI_MODELS=gpt-fast,gpt-reasoning\n"
+        "SCAFFOLD_ANTHROPIC_MODELS=claude-sonnet,claude-haiku\n"
+        "SCAFFOLD_OLLAMA_MODELS=qwen3,llama-local\n"
+        "SCAFFOLD_OPENAI_API_KEY=openai-secret\n"
+        "SCAFFOLD_ANTHROPIC_API_KEY=anthropic-secret\n"
+    )
+
+    catalog = load_provider_catalog(path)
+    assert catalog.models_for("openai") == ("gpt-fast", "gpt-reasoning")
+    assert catalog.models_for("anthropic") == ("claude-sonnet", "claude-haiku")
+    assert catalog.models_for("ollama") == ("qwen3", "llama-local")
+    selected = catalog.select("anthropic", "claude-sonnet")
+    assert selected.provider == "anthropic"
+    assert selected.api_key is not None
+    assert "anthropic-secret" not in selected.model_dump_json()
+
+
+def test_provider_catalog_rejects_models_not_listed(tmp_path: Path) -> None:
+    """CLI selection only accepts model IDs the user made available."""
+    import pytest
+
+    from app.config.application import load_provider_catalog
+
+    path = tmp_path / ".env"
+    path.write_text("SCAFFOLD_OLLAMA_MODELS=qwen3\n")
+    catalog = load_provider_catalog(path)
+    with pytest.raises(ValueError, match="model is not configured"):
+        catalog.select("ollama", "unlisted-model")
+
+
 def test_reviewed_mcp_search_uses_real_stdio_server_and_typed_urls() -> None:
     """Optional search uses the approved namespaced hash and fixed admin profile."""
 

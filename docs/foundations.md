@@ -105,16 +105,26 @@ Core startup works without installing model SDKs.
 uv sync --locked --group models
 ```
 
-`app.config.models.ModelSettings` reads exported `SCAFFOLD_MODEL_*` variables,
-or accepts explicit constructor values. `.env.example` is a reference, not an
-automatically loaded file. Set these through your environment/secret manager:
+`app.config.provider_catalog.ProviderCatalog` reads the local `.env` file for
+comma-separated model catalogs and provider credentials. Start by copying
+`.env.example` to `.env`; the latter is excluded from Git. `workflow run` and
+`agentctl chat` load it for provider/model selection and display the selected
+provider's available IDs in `--help`/`-h`:
 
 | Setting | Required when | Purpose |
 | --- | --- | --- |
-| `SCAFFOLD_MODEL_PROVIDER` | Configuring a model | `openai`, `anthropic`, or `openai-compatible` |
-| `SCAFFOLD_MODEL_MODEL` | Any selected provider | Explicit model identifier; no paid model default |
-| `SCAFFOLD_MODEL_API_KEY` | Hosted providers | Explicit credential; excluded from settings repr/dumps |
-| `SCAFFOLD_MODEL_BASE_URL` | Compatible endpoints | Explicit endpoint URL; optional hosted override; no embedded credentials/query |
+| `SCAFFOLD_OPENAI_MODELS` | OpenAI selection | Comma-separated allowed model IDs |
+| `SCAFFOLD_OPENAI_API_KEY` | OpenAI selection | Provider credential; never shown in CLI help |
+| `SCAFFOLD_ANTHROPIC_MODELS` | Anthropic selection | Comma-separated allowed model IDs |
+| `SCAFFOLD_ANTHROPIC_API_KEY` | Anthropic selection | Provider credential; never shown in CLI help |
+| `SCAFFOLD_OLLAMA_MODELS` | Ollama selection | Comma-separated local model IDs |
+| `SCAFFOLD_OLLAMA_BASE_URL` | Ollama selection | Local OpenAI-compatible URL; defaults to loopback |
+
+When choosing from the local catalog, pass `--provider` and `--model` together;
+the CLI rejects a model not listed for that provider. TOML profiles and direct
+`SCAFFOLD_MODEL_*` settings remain available to other compositions. `.env`
+catalog values do not configure the HTTP adapter; use its explicit
+`AGENT_CONFIG`/environment composition.
 
 Your future composition code calls `build_model(ModelSettings())`, injects the
 result into an application agent, and owns provider client shutdown. For a

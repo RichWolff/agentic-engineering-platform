@@ -108,13 +108,16 @@ scope, robots policies and report omissions; bounded discovery is not a complete
 website inventory. CLI exposes page/depth limits; the typed API additionally
 exposes byte/time/concurrency settings.
 
-For live inference, install `uv sync --locked --all-groups` (or the optional
-`models` group), choose provider/model and export credentials through your secret
-manager. A named nonsecret TOML configuration can select `research_profile`,
-`profiles`, state/history/artifact settings and approved MCP search. Use
-`workflow run --config /absolute/config.toml --use-model ...` or set
-`AGENT_CONFIG=/absolute/config.toml` for the HTTP adapter. Never place API keys,
-DB credentials or authorization tokens in TOML. No automatic dotenv loading occurs.
+For CLI live inference, copy `.env.example` to Git-ignored `.env`, add its
+provider model lists and hosted API keys, then select both `--provider` and
+`--model`. Provider-specific CLI help lists the configured IDs. `agentctl chat`
+sends direct messages without a workflow, tools or saved history. The workflow
+and chat commands load `.env` only for their CLI provider catalog; the HTTP
+adapter does not load dotenv files. Set HTTP provider credentials through the
+process environment and select a model using `AGENT_CONFIG` or explicit
+application settings. A named nonsecret TOML configuration can select
+`research_profile`, `profiles`, state/history/artifact settings and approved MCP
+search. Never place API keys, DB credentials or authorization tokens in TOML.
 
 `--fixture` intentionally ignores live provider/config credentials and stays on
 bundled TestModel/website data. Review [security](security.md) before sending

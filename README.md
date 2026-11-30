@@ -33,6 +33,64 @@ configured state. Without AGENT_STATE_ROOT only the core API is available;
 execution explicitly returns `not_configured`. This is a single-operator
 service: add your deployment's authentication and authorization perimeter.
 
+## Connect a model and run the agent
+
+The reference workflow is a bounded research agent. Install provider support,
+configure model IDs and credentials in `.env`, then run an objective against a
+public seed URL. The full journey, provider notes, expected report fields and
+troubleshooting are in the [live-model quick start](docs/application/quickstart.md).
+
+```sh
+cp .env.example .env
+uv sync --locked --group models
+```
+
+Add available model IDs as comma-separated lists in `.env`, for example:
+
+```sh
+SCAFFOLD_OLLAMA_MODELS=qwen3,llama3.3
+SCAFFOLD_OPENAI_MODELS=your-openai-model-id
+SCAFFOLD_ANTHROPIC_MODELS=your-anthropic-model-id
+```
+
+Start Ollama and pull tool-capable models; add OpenAI and Anthropic API keys to
+their `SCAFFOLD_OPENAI_API_KEY` and `SCAFFOLD_ANTHROPIC_API_KEY` `.env` settings.
+`.env` is ignored by Git. Select a provider to see its configured choices in CLI
+help, then use one model:
+
+```sh
+uv run agentctl workflow run --provider ollama --help
+```
+
+Then execute the live workflow:
+
+```sh
+uv run agentctl workflow run \
+  --state-root "$HOME/.local/share/my-agent-state" \
+  --seed https://example.com/ \
+  --objective "Find the support contact and quote the source" \
+  --provider ollama \
+  --model qwen3 \
+  --use-model
+```
+
+It retrieves the page, asks the selected model to extract evidence, verifies
+quotes, and prints a cited JSON report. This makes live website and model
+requests; fixture mode above is the offline path and does not validate provider
+credentials. Choose `openai` or `anthropic` with `--provider` for hosted models;
+Claude web subscriptions do not provide Anthropic API access.
+
+For direct model chat without research, try a one-shot prompt or start an
+interactive session (enter `/exit` to leave):
+
+```sh
+uv run agentctl chat --provider ollama --model qwen3 "Hi, what can you help with?"
+uv run agentctl chat --provider ollama --model qwen3
+```
+
+Chat calls the selected model directly, has no tools, and keeps conversation
+history only until the process exits. See [chat and model setup](docs/application/quickstart.md).
+
 ## Create your project
 
 Use GitHub's template flow **after an administrator enables the template flag**,

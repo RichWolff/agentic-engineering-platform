@@ -7,7 +7,9 @@ from typing import Annotated
 import typer
 
 from app.commands.common import safe_errors
-from app.config.application import load_settings
+from app.commands.provider_help import ProviderAwareCommand, show_help_after_options
+from app.config.application import load_provider_catalog, load_settings
+from app.config.provider_catalog import ProviderName
 from app.contracts.research import ResearchRequest
 from app.skills.research import plan_research
 from app.workflows.research import create_research_service
@@ -17,7 +19,7 @@ cli = typer.Typer(
 )
 
 
-@cli.command("run")
+@cli.command("run", cls=ProviderAwareCommand, add_help_option=False)
 def run(
     state_root: Annotated[Path, typer.Option(help="Absolute external storage root.")],
     seed: Annotated[
@@ -38,6 +40,24 @@ def run(
         Path | None,
         typer.Option(help="Optional nonsecret TOML model/MCP configuration."),
     ] = None,
+    provider: Annotated[
+        ProviderName | None,
+        typer.Option(help="Provider whose configured model to use."),
+    ] = None,
+    model: Annotated[
+        str | None,
+        typer.Option(help="Model ID listed for --provider in .env."),
+    ] = None,
+    help: Annotated[
+        bool,
+        typer.Option(
+            "--help",
+            "-h",
+            is_eager=False,
+            callback=show_help_after_options,
+            help="Show this message and exit.",
+        ),
+    ] = False,
 ) -> None:
     """Produce cited JSON plus external source/report artifacts and checkpoints."""
     with safe_errors():
@@ -52,10 +72,27 @@ def run(
         )
 
         async def execute() -> None:
+            has_cli_selection = provider is not None or model is not None
+            settings = None
+            if has_cli_selection:
+                if fixture:
+                    raise ValueError(
+                        "provider/model selection cannot be used with fixture mode"
+                    )
+                if provider is None or model is None:
+                    raise ValueError("select both --provider and --model")
+                selected = load_provider_catalog().select(provider, model)
+                settings = load_settings(
+                    config,
+                    validate_model=False,
+                    model_override=selected,
+                ).model_copy(update={"research_profile": None})
+            elif not fixture:
+                settings = load_settings(config)
             service = create_research_service(
                 state_root,
                 fixture=fixture,
-                settings=load_settings(config) if not fixture else None,
+                settings=settings,
             )
             try:
                 report = await service.run(request, idempotency_key=idempotency_key)

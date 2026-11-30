@@ -43,3 +43,63 @@ in its PR; a template copy does not inherit completed work or approval.
 - Validation: strict Sphinx passed; rendered sidebars inspected at1440px and
   390px with all five captions in order and all eight ADR links retained.
 - Policy/approval controls are unchanged.
+
+
+## Live LLM provider quick start
+
+- Owner: Codex, assigned by the user's provider onboarding request.
+- Baseline: `3365120ffc3ffb19e74e932207a1a1504a350523`.
+- Branch: workspace is on `main`; local Git metadata is read-only, so a feature
+  branch could not be created.
+- Scope: `README.md`, `docs/README.md`, `docs/application/`, and this assignment.
+- Acceptance: document copyable, explicit setup for Ollama, OpenAI, and Claude
+  via Anthropic API; show the fastest supported CLI path to interact with the
+  bounded research agent; explain expected output and live/offline distinction.
+- Validation: strict Sphinx HTML build passed. No diagrams or UI changed, so
+  browser layout inspection was not applicable.
+- Review: independent human review of the final SHA remains pending.
+- Rollback: revert the documentation commit.
+
+
+## Local provider catalog and CLI selection
+
+- Owner: Codex, assigned by the user's multi-provider selection request.
+- Baseline: `3365120ffc3ffb19e74e932207a1a1504a350523`.
+- Branch: workspace is on `main`; local Git metadata is read-only, so a feature
+  branch could not be created.
+- Scope: `.env.example`, `.gitignore`, `app/config/`, `app/commands/`,
+  `tests/engineering/`, `docs/application/`, `docs/foundations.md`, folder guides,
+  and this assignment.
+- Acceptance: load a git-ignored `.env` catalog with multiple configured models
+  per provider, allow workflow CLI provider/model selection, show configured
+  model IDs in provider-selected help, preserve offline/no-default behavior,
+  and keep credentials out of command arguments and output.
+- Validation: initial catalog tests failed because the loader did not exist;
+  provider-help test failed because Click's built-in eager help ran before the
+  provider option. After implementation, 16 config/CLI tests passed with the
+  unrelated MCP stdio timeout test deselected. Ruff, Black, Mypy and strict
+  Sphinx passed. `.env` ignore behavior confirmed with `git check-ignore`.
+- Review: independent human review of the final SHA remains pending.
+- Rollback: revert this change; preserve and do not inspect user `.env` files.
+
+
+## Direct model chat CLI
+
+- Owner: Codex, assigned by the user's direct chat command request.
+- Baseline: `3365120ffc3ffb19e74e932207a1a1504a350523` plus the current
+  uncommitted provider catalog work in this workspace.
+- Branch: workspace is on `main`; local Git metadata is read-only, so a feature
+  branch could not be created.
+- Scope: `app/commands/`, `app/cli.py`, `app/README.md`,
+  `tests/engineering/`, command folder guides, and root/application usage
+  documentation.
+- Acceptance: add a `chat` command that sends prompts directly to the selected
+  configured provider/model, supports one-shot and interactive messages without
+  invoking a workflow or granting tools, keeps conversation only in process,
+  and has deterministic offline coverage.
+- Validation: initial chat tests failed because the command/module did not exist.
+  After implementation, 19 CLI/config tests passed with the known local MCP
+  stdio timeout test deselected. Ruff, Mypy and strict Sphinx passed; changed
+  Python files passed Black.
+- Review: independent human review of the final SHA remains pending.
+- Rollback: revert the chat command and related docs/tests.

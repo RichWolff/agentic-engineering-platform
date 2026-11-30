@@ -62,6 +62,93 @@ def test_cli_validation_is_safe(tmp_path: Path) -> None:
     assert "Traceback" not in result.output
 
 
+def test_provider_selection_help_lists_only_configured_models(
+    tmp_path: Path, monkeypatch: object
+) -> None:
+    """Provider-selected long and short help show that provider's dotenv model IDs."""
+    import pytest
+
+    assert isinstance(monkeypatch, pytest.MonkeyPatch)
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / ".env").write_text(
+        "SCAFFOLD_OPENAI_MODELS=gpt-fast,gpt-reasoning\n"
+        "SCAFFOLD_OLLAMA_MODELS=qwen3,llama-local\n"
+    )
+    for help_option in ("--help", "-h"):
+        result = runner.invoke(
+            cli, ["workflow", "run", "--provider", "ollama", help_option]
+        )
+        assert result.exit_code == 0, result.output
+        assert "qwen3" in result.output
+        assert "llama-local" in result.output
+        assert "gpt-fast" not in result.output
+
+
+def test_cli_workflow_uses_selected_provider_and_model(
+    tmp_path: Path, monkeypatch: object
+) -> None:
+    """Explicit CLI selection resolves the chosen provider/model from local config."""
+    import pytest
+
+    assert isinstance(monkeypatch, pytest.MonkeyPatch)
+    from app.config.runtime import AppSettings
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("SCAFFOLD_MODEL_PROVIDER", "openai")
+    (tmp_path / ".env").write_text("SCAFFOLD_OLLAMA_MODELS=qwen3\n")
+    config = tmp_path / "app.toml"
+    config.write_text('research_profile = "an-unselected-profile"\n')
+    selected_settings: list[AppSettings] = []
+
+    class FakeReport:
+        def model_dump_json(self, *, indent: int) -> str:
+            return "{}"
+
+    class FakeService:
+        async def run(
+            self, request: object, *, idempotency_key: str | None
+        ) -> FakeReport:
+            return FakeReport()
+
+        async def aclose(self) -> None:
+            return None
+
+    def fake_create_research_service(
+        state_root: Path, *, fixture: bool, settings: AppSettings
+    ) -> FakeService:
+        selected_settings.append(settings)
+        return FakeService()
+
+    monkeypatch.setattr(
+        "app.commands.workflows.create_research_service", fake_create_research_service
+    )
+    result = runner.invoke(
+        cli,
+        [
+            "workflow",
+            "run",
+            "--state-root",
+            str(tmp_path / "state"),
+            "--seed",
+            "https://example.com/",
+            "--objective",
+            "Find the support contact",
+            "--config",
+            str(config),
+            "--provider",
+            "ollama",
+            "--model",
+            "qwen3",
+            "--use-model",
+        ],
+    )
+    assert result.exit_code == 0, result.output
+    selected = selected_settings[0]
+    assert selected.model.provider == "openai-compatible"
+    assert selected.model.model == "qwen3"
+    assert str(selected.model.base_url) == "http://127.0.0.1:11434/v1"
+
+
 def test_cli_migration_and_document_analysis(tmp_path: Path) -> None:
     """Operational setup and pure document skills are callable without a server."""
     migrated = runner.invoke(cli, ["migrate", "--state-root", str(tmp_path / "state")])

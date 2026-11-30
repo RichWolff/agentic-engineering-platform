@@ -1,25 +1,35 @@
 # Select models, state and MCP dependencies
 
-Start with `config/application.example.toml` and `uv run agentctl doctor`. Nothing selects
-a hosted model automatically. Pass a nonsecret TOML file with `workflow run
---config FILE` or set `AGENT_CONFIG` for the HTTP service. Fixture mode ignores
-host model/database credentials and uses bundled pages, TestModel and local state.
+Copy `.env.example` to `.env` to configure local provider catalogs and credentials.
+The file is Git-ignored. Keep nonsecret workflow/MCP configuration in
+`config/application.example.toml`; pass it with `workflow run --config FILE` or
+set `AGENT_CONFIG` for the HTTP service. Fixture mode uses bundled pages,
+TestModel and local state, and does not consume live provider selection.
 
 ## Models and profiles
 
-Install optional SDKs with `uv sync --locked --group models`. ModelSettings supports
-`openai`, `anthropic` and `openai-compatible`; every selection needs an explicit
-model. Hosted providers need `SCAFFOLD_MODEL_API_KEY`. Compatible endpoints need
-an explicit `SCAFFOLD_MODEL_BASE_URL`. A keyless compatible endpoint uses a
-nonsecret sentinel instead of silently reading a host OpenAI key.
+Install optional SDKs with `uv sync --locked --group models`. In `.env`, list
+available model IDs using comma-separated `SCAFFOLD_OPENAI_MODELS`,
+`SCAFFOLD_ANTHROPIC_MODELS`, and `SCAFFOLD_OLLAMA_MODELS`. Set
+`SCAFFOLD_OPENAI_API_KEY` and `SCAFFOLD_ANTHROPIC_API_KEY` for hosted providers.
+Ollama uses `SCAFFOLD_OLLAMA_BASE_URL`, which defaults to its local
+OpenAI-compatible API at `http://127.0.0.1:11434/v1`. Each provider can expose
+multiple model IDs; the CLI has no implicit model choice.
+
+Choose an ID from the selected provider's help output and run the workflow:
 
 ```sh
-export SCAFFOLD_MODEL_PROVIDER=openai-compatible
-export SCAFFOLD_MODEL_MODEL=your-local-model
-export SCAFFOLD_MODEL_BASE_URL=http://127.0.0.1:11434/v1
+uv run agentctl workflow run --provider ollama --help
 uv run agentctl workflow run --state-root /absolute/user-owned-state \
-  --seed https://example.com/ --objective "Find service details" --use-model
+  --seed https://example.com/ --objective "Find service details" \
+  --provider ollama --model qwen3 --use-model
 ```
+
+Use `--provider openai --help` or `--provider anthropic --help` for those
+catalogs. Unknown IDs and models omitted from `.env` are rejected. Existing
+single-model `SCAFFOLD_MODEL_*` environment settings and named TOML profiles
+remain available for explicit integrations; keys belong only in environment or
+secret-manager configuration, never TOML.
 
 Choose a named profile with top-level `research_profile = "local"` and
 `[profiles.profiles.local.settings]` in TOML. Provider construction sends no
