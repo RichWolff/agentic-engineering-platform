@@ -2,9 +2,11 @@
 
 `factory.py` builds actual Pydantic AI Agents from validated AgentSpec and a
 permission-filtered ToolRegistry. `research.py` extracts typed exact quotes from
-supplied snapshots using only its declared evidence tool. SDK usage/deadline
-limits bound requests, tool calls and tokens. The deterministic fixture uses
-TestModel; unsupported claims are rejected after model output validation.
+supplied snapshots using only its declared evidence tool. The separate CLI chat
+command constructs a tool-free agent for direct model messages and keeps history
+in process memory only. SDK usage/deadline limits bound research requests, tool
+calls and tokens. The deterministic fixture uses TestModel; unsupported claims
+are rejected after model output validation.
 
 These are application agents, distinct from coding roles in `.engineering/`.
 Use injected dependencies, explicit profiles and tools; imports make no model

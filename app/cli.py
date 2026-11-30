@@ -8,6 +8,8 @@ import typer
 
 from app.config.application import load_settings, load_state_settings
 from app.commands.common import open_repository, safe_errors
+from app.commands.chat import chat as chat_command
+from app.commands.provider_help import ProviderAwareCommand
 from app.commands.workflows import cli as workflows
 from app.commands.runs import cli as runs
 from app.commands.mcp import cli as mcp
@@ -27,6 +29,7 @@ cli = typer.Typer(
 )
 
 
+cli.command("chat", cls=ProviderAwareCommand, add_help_option=False)(chat_command)
 cli.add_typer(workflows, name="workflow")
 cli.add_typer(runs, name="runs")
 cli.add_typer(mcp, name="mcp")
